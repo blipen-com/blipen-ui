@@ -38,4 +38,4 @@ Em inglês: `Built with Blipen UI, by Blipen.`
 
 ---
 
-[Blipen UI](../README.pt-BR.md)
+[Blipen UI](README.pt-BR.md)

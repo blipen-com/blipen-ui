@@ -34,4 +34,4 @@
 
 ---
 
-[Blipen UI](../README.pt-BR.md) · Antes: [Tamanhos](sizes.pt-BR.md) · Depois: [Ícones](icons.pt-BR.md)
+[Blipen UI](../docs/README.pt-BR.md) · Antes: [Tamanhos](sizes.pt-BR.md) · Depois: [Ícones](icons.pt-BR.md)

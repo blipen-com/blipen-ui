@@ -17,4 +17,4 @@
 
 ---
 
-[Blipen UI](../README.pt-BR.md) · Antes: [Tipografia](typography.pt-BR.md) · Depois: [Raio dos cantos](radius.pt-BR.md)
+[Blipen UI](../docs/README.pt-BR.md) · Antes: [Tipografia](typography.pt-BR.md) · Depois: [Raio dos cantos](radius.pt-BR.md)

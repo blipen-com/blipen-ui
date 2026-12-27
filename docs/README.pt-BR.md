@@ -1,6 +1,6 @@
 # Blipen UI
 
-[English](README.md) · **Português**
+[English](../README.md) · **Português**
 
 Os componentes React e as regras visuais de todos os produtos do Blipen. O visual se chama **Relevo**: tudo é da cor do fundo e se separa por luz e sombra, com um laranja como única cor de marca.
 
@@ -26,9 +26,9 @@ import "@blipen-com/ui/blipen-ui.css";
 import { Button } from "@blipen-com/ui";
 ```
 
-Ponha a classe `ob` na raiz e pinte o fundo da página com `var(--color-page)`. O tema vem de `data-theme` (`dark` ou `light`) e o idioma, de `lang`, os dois no `<html>`. Precisa de um empacotador e do React 18 ou mais novo; no Next.js, React 19, com o passo a passo em [`docs/nextjs.pt-BR.md`](docs/nextjs.pt-BR.md).
+Ponha a classe `ob` na raiz e pinte o fundo da página com `var(--color-page)`. O tema vem de `data-theme` (`dark` ou `light`) e o idioma, de `lang`, os dois no `<html>`. Precisa de um empacotador e do React 18 ou mais novo; no Next.js, React 19, com o passo a passo em [`docs/nextjs.pt-BR.md`](nextjs.pt-BR.md).
 
-> Antes da 1.0.0, uma versão nova pode quebrar algo. Instale com o número exato e leia o [CHANGELOG](CHANGELOG.md) antes de subir.
+> Antes da 1.0.0, uma versão nova pode quebrar algo. Instale com o número exato e leia o [CHANGELOG](../CHANGELOG.md) antes de subir.
 
 | Endereço | O que é |
 | --- | --- |
@@ -40,24 +40,24 @@ Ponha a classe `ob` na raiz e pinte o fundo da página com `var(--color-page)`. 
 | `@blipen-com/ui/tokens.json` | Os mesmos tokens, para outras ferramentas |
 | `@blipen-com/ui/fonts/*` | A fonte Inter |
 
-Para apps de iPhone e Android em Expo, há uma versão React Native em [`native/`](native/README.md).
+Para apps de iPhone e Android em Expo, há uma versão React Native em [`native/`](../native/README.md).
 
 ## As regras
 
 | Assunto | Em uma frase |
 | --- | --- |
-| [Cores](rules/colors.pt-BR.md) | A base é uma cor só. O laranja marca um detalhe, nunca preenche um botão. |
-| [Tipografia](rules/typography.pt-BR.md) | Inter em tudo. A ênfase vem do peso; o título é grande e apertado. |
-| [Espaçamento](rules/spacing.pt-BR.md) | O relevo precisa de ar: 12px entre botões, 22px entre painéis. |
-| [Raio dos cantos](rules/radius.pt-BR.md) | O que se toca é redondo. Cartão tem 24px; painel e diálogo, 36px. |
-| [Sombras](rules/shadows.pt-BR.md) | O que se toca sobe, o que guarda um valor afunda, o que cobre a tela flutua. |
-| [Tamanhos](rules/sizes.pt-BR.md) | Controles de 30, 36 e 44px. No celular, nada que se toca tem menos de 44px. |
-| [Duração e curvas](rules/motion.pt-BR.md) | Apertar é afundar. O que entra animado também sai animado. |
-| [Ícones](rules/icons.pt-BR.md) | Linha de 1,9px em grade de 24, na cor do texto. |
-| [Textos e idiomas](rules/writing.pt-BR.md) | Frase curta, verbo no botão, seis idiomas. |
-| [Componentes](rules/components.pt-BR.md) | As 61 peças. O foco, o erro e o progresso são iguais em todas. |
+| [Cores](../rules/colors.pt-BR.md) | A base é uma cor só. O laranja marca um detalhe, nunca preenche um botão. |
+| [Tipografia](../rules/typography.pt-BR.md) | Inter em tudo. A ênfase vem do peso; o título é grande e apertado. |
+| [Espaçamento](../rules/spacing.pt-BR.md) | O relevo precisa de ar: 12px entre botões, 22px entre painéis. |
+| [Raio dos cantos](../rules/radius.pt-BR.md) | O que se toca é redondo. Cartão tem 24px; painel e diálogo, 36px. |
+| [Sombras](../rules/shadows.pt-BR.md) | O que se toca sobe, o que guarda um valor afunda, o que cobre a tela flutua. |
+| [Tamanhos](../rules/sizes.pt-BR.md) | Controles de 30, 36 e 44px. No celular, nada que se toca tem menos de 44px. |
+| [Duração e curvas](../rules/motion.pt-BR.md) | Apertar é afundar. O que entra animado também sai animado. |
+| [Ícones](../rules/icons.pt-BR.md) | Linha de 1,9px em grade de 24, na cor do texto. |
+| [Textos e idiomas](../rules/writing.pt-BR.md) | Frase curta, verbo no botão, seis idiomas. |
+| [Componentes](../rules/components.pt-BR.md) | As 61 peças. O foco, o erro e o progresso são iguais em todas. |
 
-Cada página traz a regra e, junto, a tabela com os valores. As tabelas são geradas de [`tokens/tokens.json`](tokens/tokens.json).
+Cada página traz a regra e, junto, a tabela com os valores. As tabelas são geradas de [`tokens/tokens.json`](../tokens/tokens.json).
 
 ## Princípios
 
@@ -75,8 +75,8 @@ Cada página traz a regra e, junto, a tabela com os valores. As tabelas são ger
 
 ## Mexer na biblioteca
 
-Montar, testar e publicar: [`docs/contributing.pt-BR.md`](docs/contributing.pt-BR.md). Mudanças de cada versão: [`CHANGELOG.md`](CHANGELOG.md).
+Montar, testar e publicar: [`docs/contributing.pt-BR.md`](contributing.pt-BR.md). Mudanças de cada versão: [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## Licença
 
-[MIT com a Commons Clause](LICENSE): use em projetos seus ou de clientes, inclusive pagos; não venda a biblioteca. O nome e o símbolo do Blipen não entram na permissão. O que pode, como dar crédito e os avisos de terceiros estão em [`docs/license.pt-BR.md`](docs/license.pt-BR.md).
+[MIT com a Commons Clause](../LICENSE): use em projetos seus ou de clientes, inclusive pagos; não venda a biblioteca. O nome e o símbolo do Blipen não entram na permissão. O que pode, como dar crédito e os avisos de terceiros estão em [`docs/license.pt-BR.md`](license.pt-BR.md).

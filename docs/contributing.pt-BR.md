@@ -11,7 +11,7 @@
 
 ## Documentação
 
-- `README.md`, `docs/` e `rules/` têm uma página em inglês e outra em português, com `.pt-BR` no nome. Mudou uma, mude a outra: `npm test` compara as duas.
+- `README.md`, `docs/` e `rules/` têm uma página em inglês e outra em português, com `.pt-BR` no nome. O README em português fica em `docs/`: com dois na raiz, o npm pode mostrar o errado. Mudou uma, mude a outra: `npm test` compara as duas.
 - As tabelas de `rules/` e as amostras de cor são geradas por `npm run build`. O valor e o texto em português vêm de `tokens/tokens.json`; o texto em inglês, de `tokens/usage.en.json`. Peça nova entra em um grupo em `build/regras.mjs`.
 - As figuras de `rules/img/` são feitas com as peças de verdade. Refaça com `node build/imagens.mjs` quando o visual mudar; ele usa o Playwright de `exemplos/next`.
 - A documentação de cada peça, a do React Native e o `CHANGELOG.md` estão só em português.
@@ -43,4 +43,4 @@ Toda peça começa pelo item gratuito da affectUI, na variante clean. Item pago 
 
 ---
 
-[Blipen UI](../README.pt-BR.md)
+[Blipen UI](README.pt-BR.md)

@@ -44,4 +44,4 @@ Dois padrões usam só classes, com as peças dentro:
 
 ---
 
-[Blipen UI](../README.pt-BR.md) · Antes: [Textos e idiomas](writing.pt-BR.md)
+[Blipen UI](../docs/README.pt-BR.md) · Antes: [Textos e idiomas](writing.pt-BR.md)

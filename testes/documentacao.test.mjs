@@ -2,8 +2,7 @@
 import assert from "node:assert/strict"; import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"; import { dirname, join, relative } from "node:path"; import test from "node:test";
 const raiz = join(import.meta.dirname, ".."), le = (f) => readFileSync(join(raiz, f), "utf8");
 const paginas = ["README.md", ...["docs", "rules"].flatMap((d) => readdirSync(join(raiz, d)).filter((f) => f.endsWith(".md")).map((f) => `${d}/${f}`))];
-if (existsSync(join(raiz, "README.pt-BR.md"))) paginas.push("README.pt-BR.md");
-const ingles = paginas.filter((f) => !f.endsWith(".pt-BR.md")), par = (f) => f.replace(/\.md$/, ".pt-BR.md");
+const ingles = paginas.filter((f) => !f.endsWith(".pt-BR.md")), par = (f) => (f === "README.md" ? "docs/README.pt-BR.md" : f.replace(/\.md$/, ".pt-BR.md"));
 const semCodigo = (t) => t.replace(/^```[\s\S]*?^```/gm, "");
 // O que as duas versões têm de igual: títulos, itens, linhas de tabela, blocos de código e os nomes de token citados
 const forma = (f) => {
@@ -12,6 +11,8 @@ const forma = (f) => {
 };
 const tokens = (f) => new Set(le(f).match(/`(?:color|text|shadow|radius|duration|ease|control|row|site)-[a-z0-9-]+`/g));
 test("cada página existe nos dois idiomas", () => { assert.deepEqual(paginas.filter((f) => f.endsWith(".pt-BR.md")).sort(), ingles.map(par).sort()); });
+// O npm mostra o primeiro README* que acha na raiz, sem ordem certa: um segundo ali tomaria o lugar do inglês
+test("a raiz tem um README só, o que o npm mostra", () => { assert.deepEqual(readdirSync(raiz).filter((f) => /^readme/i.test(f)), ["README.md"]); });
 for (const f of ingles) test(`${f}: as mesmas partes em inglês e em português`, () => { assert.deepEqual(forma(par(f)), forma(f)); assert.deepEqual([...tokens(par(f))].sort(), [...tokens(f)].sort()); });
 
 const ancora = (t) => t.replace(/<[^>]+>|[`*]/g, "").toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, "").trim().replace(/ /g, "-");

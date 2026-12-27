@@ -1,6 +1,6 @@
 # Blipen UI
 
-**English** · [Português](README.pt-BR.md)
+**English** · [Português](docs/README.pt-BR.md)
 
 The React components and visual rules behind every Blipen product. The look is called **Relevo**, Portuguese for relief: everything takes the color of the background and is separated by light and shadow, with orange as the only brand color.
 

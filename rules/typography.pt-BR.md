@@ -30,4 +30,4 @@
 
 ---
 
-[Blipen UI](../README.pt-BR.md) · Antes: [Cores](colors.pt-BR.md) · Depois: [Espaçamento](spacing.pt-BR.md)
+[Blipen UI](../docs/README.pt-BR.md) · Antes: [Cores](colors.pt-BR.md) · Depois: [Espaçamento](spacing.pt-BR.md)

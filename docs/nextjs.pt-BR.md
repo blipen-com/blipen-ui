@@ -169,4 +169,4 @@ Cada página carrega só as peças que usa. Um botão soma cerca de 13 KB compri
 
 ---
 
-[Blipen UI](../README.pt-BR.md)
+[Blipen UI](README.pt-BR.md)

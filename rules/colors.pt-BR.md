@@ -66,4 +66,4 @@ Cada amostra mostra o escuro à esquerda e o claro à direita.
 
 ---
 
-[Blipen UI](../README.pt-BR.md) · Depois: [Tipografia](typography.pt-BR.md)
+[Blipen UI](../docs/README.pt-BR.md) · Depois: [Tipografia](typography.pt-BR.md)

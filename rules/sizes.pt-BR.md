@@ -37,4 +37,4 @@
 
 ---
 
-[Blipen UI](../README.pt-BR.md) · Antes: [Sombras](shadows.pt-BR.md) · Depois: [Duração e curvas](motion.pt-BR.md)
+[Blipen UI](../docs/README.pt-BR.md) · Antes: [Sombras](shadows.pt-BR.md) · Depois: [Duração e curvas](motion.pt-BR.md)

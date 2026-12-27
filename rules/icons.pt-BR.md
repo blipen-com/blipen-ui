@@ -13,4 +13,4 @@
 
 ---
 
-[Blipen UI](../README.pt-BR.md) · Antes: [Duração e curvas](motion.pt-BR.md) · Depois: [Textos e idiomas](writing.pt-BR.md)
+[Blipen UI](../docs/README.pt-BR.md) · Antes: [Duração e curvas](motion.pt-BR.md) · Depois: [Textos e idiomas](writing.pt-BR.md)

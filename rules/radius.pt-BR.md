@@ -18,4 +18,4 @@
 
 ---
 
-[Blipen UI](../README.pt-BR.md) · Antes: [Espaçamento](spacing.pt-BR.md) · Depois: [Sombras](shadows.pt-BR.md)
+[Blipen UI](../docs/README.pt-BR.md) · Antes: [Espaçamento](spacing.pt-BR.md) · Depois: [Sombras](shadows.pt-BR.md)

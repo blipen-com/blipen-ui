@@ -45,4 +45,4 @@ Os valores, que mudam com o tema, estão em [`tokens/tokens.json`](../tokens/tok
 
 ---
 
-[Blipen UI](../README.pt-BR.md) · Antes: [Raio dos cantos](radius.pt-BR.md) · Depois: [Tamanhos](sizes.pt-BR.md)
+[Blipen UI](../docs/README.pt-BR.md) · Antes: [Raio dos cantos](radius.pt-BR.md) · Depois: [Tamanhos](sizes.pt-BR.md)

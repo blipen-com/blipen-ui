@@ -19,4 +19,4 @@ As peças já vêm em português, inglês, espanhol, francês, alemão e italian
 
 ---
 
-[Blipen UI](../README.pt-BR.md) · Antes: [Ícones](icons.pt-BR.md) · Depois: [Componentes](components.pt-BR.md)
+[Blipen UI](../docs/README.pt-BR.md) · Antes: [Ícones](icons.pt-BR.md) · Depois: [Componentes](components.pt-BR.md)
