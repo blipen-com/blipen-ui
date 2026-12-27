@@ -1,6 +1,6 @@
 "use client";
 /*!
- * Blipen UI | Copyright (c) 2026 Blipen | MIT License: see LICENSE
+ * Blipen UI | Copyright (c) 2026 Blipen | MIT License with Commons Clause: see LICENSE
  * The Blipen name and symbol are not covered by the license: see TRADEMARKS.md
  */
 // Gerado por `npm run build` na blipen-ui. Não edite aqui.

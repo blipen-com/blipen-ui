@@ -1,5 +1,5 @@
 // O aviso de licença no alto de cada arquivo de dist/. Começa com /*! para o empacotador de quem instala poder guardá-lo.
-const casa = "Blipen UI | Copyright (c) 2026 Blipen | MIT License: see LICENSE";
+const casa = "Blipen UI | Copyright (c) 2026 Blipen | MIT License with Commons Clause: see LICENSE";
 const terceiros = "Includes affectUI, Copyright (c) 2026 Florian Höller (adfects), and Hugeicons, Copyright (c) 2025 Hugeicons | MIT License: see THIRD_PARTY_NOTICES.md";
 const marca = "The Blipen name and symbol are not covered by the license: see TRADEMARKS.md";
 export function avisoDe(arquivo) {

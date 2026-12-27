@@ -1,6 +1,6 @@
 # Avisos de terceiros
 
-A Blipen UI inclui o material abaixo, cada um sob a própria licença. Estes avisos acompanham o código e o pacote.
+A Blipen UI inclui o material abaixo, cada um sob a própria licença. A Commons Clause da `LICENSE` não se aplica a ele. Estes avisos acompanham o código e o pacote.
 
 ## affectUI
 

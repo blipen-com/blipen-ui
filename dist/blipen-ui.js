@@ -1,5 +1,5 @@
 /*!
- * Blipen UI | Copyright (c) 2026 Blipen | MIT License: see LICENSE
+ * Blipen UI | Copyright (c) 2026 Blipen | MIT License with Commons Clause: see LICENSE
  * Includes affectUI, Copyright (c) 2026 Florian Höller (adfects), and Hugeicons, Copyright (c) 2025 Hugeicons | MIT License: see THIRD_PARTY_NOTICES.md
  * The Blipen name and symbol are not covered by the license: see TRADEMARKS.md
  */

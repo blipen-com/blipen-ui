@@ -1,6 +1,6 @@
 # Marca
 
-O nome Blipen, o nome Blipen UI, o logotipo e o símbolo da Blipen são marcas da Blipen. A licença MIT vale para o código e **não dá permissão para usar a marca**.
+O nome Blipen, o nome Blipen UI, o logotipo e o símbolo da Blipen são marcas da Blipen. A licença do código, a MIT com a Commons Clause, vale só para ele e **não dá permissão para usar a marca**.
 
 Isso inclui o desenho do símbolo no componente `BlipenMark`, em `src/pecas.jsx`, e o que é gerado a partir dele em `dist/`.
 
@@ -10,4 +10,4 @@ Isso inclui o desenho do símbolo no componente `BlipenMark`, em `src/pecas.jsx`
 
 ---
 
-The Blipen and Blipen UI names, the logo and the Blipen symbol, including its drawing in the `BlipenMark` component, are trademarks of Blipen. The MIT license covers the code and does **not** grant any right to use them. You may say that your project uses Blipen UI.
+The Blipen and Blipen UI names, the logo and the Blipen symbol, including its drawing in the `BlipenMark` component, are trademarks of Blipen. The code license (MIT with the Commons Clause) covers the code only and does **not** grant any right to use them. You may say that your project uses Blipen UI.

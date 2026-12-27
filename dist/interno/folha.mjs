@@ -1,5 +1,5 @@
 "use client";
-/*! Blipen UI | Copyright (c) 2026 Blipen | MIT License: see LICENSE */
+/*! Blipen UI | Copyright (c) 2026 Blipen | MIT License with Commons Clause: see LICENSE */
 // Gerado por `npm run build` na blipen-ui. Não edite aqui.
 import { quieto, solta } from "../interno/movimento.mjs";
 const PARTE = 1 / 3, VELOCIDADE = 0.5;

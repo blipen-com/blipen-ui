@@ -4,4 +4,5 @@ Toda versão publicada tem uma entrada aqui. Números no formato [semver](https:
 
 ## 0.1.0
 
-- Primeira versão pública: componentes React com tema claro e escuro, textos em seis idiomas, tipos, tokens, a fonte Inter e suporte ao Next.js com App Router. Licença MIT.
+- Primeira versão pública: componentes React com tema claro e escuro, textos em seis idiomas, tipos, tokens, a fonte Inter e suporte ao Next.js com App Router.
+- Licença: MIT com a Commons Clause, que não permite vender a biblioteca. Os dois primeiros commits do repositório, `4fc7524` e `226c1a0`, saíram só com a MIT.

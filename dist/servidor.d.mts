@@ -1,4 +1,4 @@
-/*! Blipen UI | Copyright (c) 2026 Blipen | MIT License: see LICENSE */
+/*! Blipen UI | Copyright (c) 2026 Blipen | MIT License with Commons Clause: see LICENSE */
 // Tipos de servidor.mjs: o idioma e o tema do pedido, para página do servidor, proxy.ts e rota.
 /** Os idiomas que vêm com as peças. */
 export declare function getLocales(): string[];

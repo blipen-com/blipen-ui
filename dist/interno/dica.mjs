@@ -1,5 +1,5 @@
 "use client";
-/*! Blipen UI | Copyright (c) 2026 Blipen | MIT License: see LICENSE */
+/*! Blipen UI | Copyright (c) 2026 Blipen | MIT License with Commons Clause: see LICENSE */
 // Gerado por `npm run build` na blipen-ui. Não edite aqui.
 const ESPERA = 500, SEGUIDA = 300;
 let alvo = null, dica = null, relogio = 0, morna = 0, vigia = null;
