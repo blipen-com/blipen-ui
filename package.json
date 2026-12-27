@@ -1,6 +1,6 @@
 {
   "name": "@blipen-com/ui",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Componentes React da Blipen: tema claro e escuro, seis idiomas e Next.js.",
   "keywords": [
     "react",
@@ -32,7 +32,10 @@
       "types": "./dist/pecas/*.d.mts",
       "import": "./dist/pecas/*.mjs"
     },
-    "./apoio.mjs": { "types": "./dist/apoio.d.mts", "import": "./dist/apoio.mjs" },
+    "./apoio.mjs": {
+      "types": "./dist/apoio.d.mts",
+      "import": "./dist/apoio.mjs"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./blipen-ui.css": "./dist/blipen-ui.css",
     "./tokens.json": "./dist/tokens.json",

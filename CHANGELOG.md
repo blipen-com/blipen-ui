@@ -2,6 +2,13 @@
 
 Toda versão publicada tem uma entrada aqui. Números no formato [semver](https://semver.org/lang/pt-BR/): antes da 1.0.0, uma mudança que quebra algo sobe o número do meio.
 
+## 0.1.4
+
+- Clicar em um arquivo o mostra, a permissão negada risca o ícone e o ScrollSelect chega ao React Native
+- Nova saída `apoio.mjs`: o traço, o anel e o movimento das peças, para quem faz a sua sobre a biblioteca
+- Teste da permissão negada não depende mais da velocidade da máquina
+- Teste de ver o arquivo não lê mais o mesmo canvas várias vezes
+
 ## 0.1.3
 
 - Peças novas: ArcSlider, Calendar, Dropzone, FileItem, FileUpload, Keypad, PermissionDial, PermissionFlow, PermissionRow, PricingTable, ScrollSelect e StepDots; e a versão React Native, em native/
