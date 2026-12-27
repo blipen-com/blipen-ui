@@ -1,5 +1,6 @@
 /*! Blipen UI | Copyright (c) 2026 Blipen | MIT License with Commons Clause: see LICENSE */
 // Gerado por `npm run build` na blipen-ui. Não edite aqui.
+export { ActionButton } from "./pecas/ActionButton.mjs";
 export { AlertDialog } from "./pecas/AlertDialog.mjs";
 export { ArcSlider } from "./pecas/ArcSlider.mjs";
 export { AskBar } from "./pecas/AskBar.mjs";
@@ -16,11 +17,14 @@ export { CardFooter } from "./pecas/CardFooter.mjs";
 export { CardHeader } from "./pecas/CardHeader.mjs";
 export { Checkbox } from "./pecas/Checkbox.mjs";
 export { CodeBlock } from "./pecas/CodeBlock.mjs";
+export { Conversation } from "./pecas/Conversation.mjs";
+export { DayStrip } from "./pecas/DayStrip.mjs";
 export { Dial } from "./pecas/Dial.mjs";
 export { Dialog } from "./pecas/Dialog.mjs";
 export { DropdownMenu } from "./pecas/DropdownMenu.mjs";
 export { Dropzone } from "./pecas/Dropzone.mjs";
 export { EmptyState } from "./pecas/EmptyState.mjs";
+export { FeatureGrid } from "./pecas/FeatureGrid.mjs";
 export { FileItem } from "./pecas/FileItem.mjs";
 export { FileUpload } from "./pecas/FileUpload.mjs";
 export { FormField } from "./pecas/FormField.mjs";
@@ -66,6 +70,8 @@ export { ToggleGroup } from "./pecas/ToggleGroup.mjs";
 export { Tooltip } from "./pecas/Tooltip.mjs";
 export { TreeView } from "./pecas/TreeView.mjs";
 export { TrendChart } from "./pecas/TrendChart.mjs";
+export { VoiceBar } from "./pecas/VoiceBar.mjs";
+export { VoiceDial } from "./pecas/VoiceDial.mjs";
 export { addMessages } from "./interno/idiomas.mjs";
 export { formatNumber } from "./interno/idiomas.mjs";
 export { getLocale } from "./interno/idiomas.mjs";

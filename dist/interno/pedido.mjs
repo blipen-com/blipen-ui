@@ -4,20 +4,9 @@
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../itens/button.mjs";
-import { useLinha } from "../interno/corre.mjs";
 import { t, useLocale } from "../interno/idiomas.mjs";
-import { ICONS } from "../interno/icones.mjs";
-const Desenho = ({ nome }) => /* @__PURE__ */ jsx("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", focusable: "false", children: ICONS[nome]() });
-function Espera() {
-  const anel = useRef(null);
-  useLinha(anel, "espera", () => ({ raio: 6.5, grosso: 2, centro: 9 }));
-  return /* @__PURE__ */ jsx("span", { className: "ob-giro", "aria-hidden": "true", children: /* @__PURE__ */ jsx("span", { ref: anel, className: "ob-anel", style: { "--anel": "18px" } }) });
-}
-const junta = (...refs) => (el) => refs.forEach((r) => {
-  if (typeof r === "function") r(el);
-  else if (r) r.current = el;
-});
-export function AskBar({ onAsk, onApply, onUndo, onDiscard, suggestions = [], value, defaultValue = "", onChange, label, placeholder, disabled = false, className, style, ref, ...rest }) {
+import { Desenho, Envia, junta } from "../interno/miudos.mjs";
+export function AskBar({ onAsk, onApply, onUndo, onDiscard, suggestions = [], onDictate, dictating = false, value, defaultValue = "", onChange, label, placeholder, disabled = false, className, style, ref, ...rest }) {
   useLocale();
   const [dentro, setDentro] = useState(defaultValue), texto = value ?? dentro;
   const [fase, setFase] = useState("livre"), [resposta, setResposta] = useState(null), [ocupado, setOcupado] = useState(false), [falhou, setFalhou] = useState(false);
@@ -129,7 +118,7 @@ export function AskBar({ onAsk, onApply, onUndo, onDiscard, suggestions = [], va
     }, children: [
       /* @__PURE__ */ jsx(Desenho, { nome: "wand" }),
       /* @__PURE__ */ jsx("input", { ...rest, disabled, ref: junta(campo, ref), type: "text", autoComplete: "off", enterKeyHint: "send", "aria-label": label ?? t("aui.ask.label"), placeholder: placeholder ?? t("aui.ask.placeholder"), value: texto, onChange: (e) => escreve(e.target.value) }),
-      /* @__PURE__ */ jsx("button", { ref: envio, type: "submit", className: "ob-pede__envia", "aria-label": t("aui.ask.send"), "aria-disabled": semTexto || void 0, children: fase === "pensa" ? /* @__PURE__ */ jsx(Espera, {}) : /* @__PURE__ */ jsx(Desenho, { nome: "arrow-right" }) })
+      /* @__PURE__ */ jsx(Envia, { botao: envio, rotulo: t("aui.ask.send"), vazio: !texto.trim(), parado: semTexto, espera: fase === "pensa", onDictate, dictating, disabled })
     ] }),
     suggestions.length > 0 && fase !== "confere" && /* @__PURE__ */ jsx("div", { className: "ob-pede__ideias", children: suggestions.map((s) => /* @__PURE__ */ jsx(Button, { size: "sm", variant: "secondary", disabled, onClick: () => {
       envio.current.focus({ preventScroll: true });

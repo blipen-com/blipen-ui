@@ -7,12 +7,12 @@ const le = (f) => fs.readFileSync(path.join(raiz, f), "utf8"), T = JSON.parse(le
 
 // Toda peça de components/ está em um grupo. O nome do grupo vem em inglês e em português.
 const PECAS = [
-  ["Buttons", "Botões", "Button IconButton"],
-  ["Fields", "Campos", "TextField TextArea NumberInput OtpInput TagInput Keypad AskBar FormField"],
+  ["Buttons", "Botões", "Button IconButton ActionButton"],
+  ["Fields", "Campos", "TextField TextArea NumberInput OtpInput TagInput Keypad AskBar Conversation FormField"],
   ["Choices", "Escolhas", "Checkbox Switch SegmentedControl ToggleGroup Select ScrollSelect ArcSlider Calendar PeriodPicker ThemeSwitch"],
   ["Files", "Arquivos", "Dropzone FileItem FileUpload"],
-  ["Status", "Estado", "Badge Spinner Skeleton Loading EmptyState NotificationStack ProgressBar ProgressTracker StepDots Dial"],
-  ["Numbers and plans", "Números e planos", "StatCard TrendChart GoalGauge RankBars StageFunnel PricingTable"],
+  ["Status", "Estado", "Badge Spinner Skeleton Loading EmptyState NotificationStack ProgressBar ProgressTracker StepDots Dial VoiceDial VoiceBar"],
+  ["Numbers and plans", "Números e planos", "StatCard TrendChart GoalGauge RankBars StageFunnel PricingTable FeatureGrid DayStrip"],
   ["Overlays", "Sobreposição", "Dialog AlertDialog StepDialog DropdownMenu Popover Tooltip"],
   ["Navigation", "Navegação", "NavItem TabItem TreeView Breadcrumb"],
   ["Structure", "Estrutura", "Card CardHeader CardContent CardFooter Separator ScrollArea Avatar AvatarGroup Kbd CodeBlock"],

@@ -120,6 +120,7 @@ export const ICONS = {
     /* @__PURE__ */ jsx("path", { d: "M4 19.500h11.500a3.750 3.750 0 0 0 0-7.500h-7a3.750 3.750 0 0 1 0-7.500H16" }),
     /* @__PURE__ */ jsx("circle", { cx: "19", cy: "4.500", r: "1.800", fill: "currentColor" })
   ] }),
+  "mic": () => /* @__PURE__ */ jsx(Fragment, { children: /* @__PURE__ */ jsx("path", { d: "M12 3a3 3 0 0 1 3 3v5.500a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3" }) }),
   "volume": () => /* @__PURE__ */ jsx(Fragment, { children: /* @__PURE__ */ jsx("path", { d: "M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9.200a4 4 0 0 1 0 5.600M18 6.700a7.500 7.500 0 0 1 0 10.600" }) }),
   "volume-off": () => /* @__PURE__ */ jsx(Fragment, { children: /* @__PURE__ */ jsx("path", { d: "M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5" }) }),
   "more": () => /* @__PURE__ */ jsxs(Fragment, { children: [

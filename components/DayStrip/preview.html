@@ -1,0 +1,35 @@
+<!-- @dsCard group="Blipen UI" height=390 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DayStrip — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { DayStrip, Button } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const desenho = (d) => /* @__PURE__ */ h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ h("path", { d }));
+const TREINO = desenho("M7 7v10M17 7v10M7 12h10M4 9.500v5M20 9.500v5"), CAFE = desenho("M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.500h1.500a2.500 2.500 0 0 1 0 5H16M9 3v2.500M12.500 3v2.500");
+const dia = (time, was) => [{ id: "treino", time, was, label: "Treino", icon: TREINO }, { id: "cafe", time: "08:30", label: "Caf\xE9", icon: CAFE }, { id: "reuniao", time: "09:30", label: "Reuni\xE3o", icon: "people" }];
+function Demo() {
+  const [cedo, setCedo] = React.useState(false);
+  return /* @__PURE__ */ h("div", { style: { display: "grid", gap: 24, justifyItems: "center" } }, /* @__PURE__ */ h(DayStrip, { label: "Manh\xE3", now: "06:10", items: cedo ? dia("06:30", "07:00") : dia("07:00"), style: { width: "100%" } }), /* @__PURE__ */ h(Button, { size: "sm", variant: "secondary", onClick: () => setCedo(!cedo) }, cedo ? "Voltar \xE0s 7h" : "Mudar o treino para 6h30"));
+}
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(Demo, null), /* @__PURE__ */ h(DayStrip, { label: "Manh\xE3, \xE0s 9h05", now: "09:05", items: dia("07:00") }), /* @__PURE__ */ h(DayStrip, { loading: true })));
+</script>
+</body>
+</html>

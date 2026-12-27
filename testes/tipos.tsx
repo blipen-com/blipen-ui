@@ -1,4 +1,4 @@
-// Confere os tipos das 66 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
+// Confere os tipos das 72 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
 // Cada @ts-expect-error é um uso errado que os tipos têm de recusar.
 import { createRef, type ReactNode } from "react";
 import * as UI from "../dist/blipen-ui.mjs";
@@ -9,6 +9,7 @@ import { getLocales, isRtl, matchLocale, requestLocale, requestTheme } from "../
 
 const nada = () => {}, botao = createRef<HTMLButtonElement>(), campo = createRef<HTMLInputElement>(), salvar: ButtonProps = { variant: "primary", icon: "check", children: "Salvar" };
 export const PECAS: Record<string, ReactNode> = {
+  ActionButton: <><UI.ActionButton onAction={nada}>Adicionar</UI.ActionButton><UI.ActionButton ref={botao} icon="star" onAction={async () => 1} onUndo={async () => {}} busyLabel="Adicionando" doneLabel="Feito" errorText={(e) => String(e)} defaultDone disabled id="a">Adicionar</UI.ActionButton></>,
   AlertDialog: <UI.AlertDialog title="Excluir?" danger confirmLabel="Excluir" onConfirm={async () => {}} trigger={<button>Excluir</button>} />,
   AskBar: <><UI.AskBar onAsk={(p) => p.trim()} /><UI.AskBar ref={campo} name="pedido" suggestions={["Comparar"]} onAsk={async (p, { signal }) => (signal.aborted ? p : { changes: [{ label: "Terça", to: "4" }], dias: [22] })} onApply={(r) => { r.dias.at(0)?.toFixed(); }} onUndo={async () => {}} /></>,
   Avatar: <UI.Avatar name="Marina" size={32} status="online" />,
@@ -25,10 +26,13 @@ export const PECAS: Record<string, ReactNode> = {
   Checkbox: <UI.Checkbox label="Lembrar" indeterminate variant="card" onChange={(e) => e.target.checked} />,
   CodeBlock: <UI.CodeBlock code="a" highlightLines={[1]} />,
   Dial: <><UI.Dial state="reading" label="Entrar" onClick={nada} /><UI.Dial value={80} caption="de 100" /></>,
+  Conversation: <><UI.Conversation messages={[]} onSend={(m) => m.length} /><UI.Conversation ref={campo} messages={[{ id: 1, from: "me", text: "Oi" }, { id: "b", from: "them", text: <b>Oi</b> }]} onSend={async () => {}} waiting theirName="Rui" onDictate={nada} dictating value="" onChange={(v) => v.length} suggestions={["Oi"]} /></>,
+  DayStrip: <><UI.DayStrip loading /><UI.DayStrip label="Manhã" now={new Date()} items={[{ time: "07:00", label: "Treino", icon: "bolt", was: "06:30" }, { id: 2, time: "08:00", label: "Café", icon: <svg /> }]} format={(h) => h.slice(0, 5)} doneText="Fim" /></>,
   Dialog: <UI.Dialog open onOpenChange={(aberto: boolean) => void aberto} title="Novo" footer={<b />} />,
   DropdownMenu: <UI.DropdownMenu trigger={({ triggerProps }) => <Button {...triggerProps}>Mais</Button>} items={[{ label: "Copiar", onSelect: nada }]} />,
   Dropzone: <UI.Dropzone accept=".pdf,image/*" maxSize={20e6} onFiles={(f) => f.map((x) => x.name)} onReject={(r) => r.some((x) => x.reason === "size")} />,
   EmptyState: <UI.EmptyState title="Vazio" icon="search" />,
+  FeatureGrid: <UI.FeatureGrid label="Incluído" items={[{ label: "Site", icon: "globe", main: true }, { id: 2, label: "Dados" }]} />,
   FileItem: <UI.FileItem name="a.pdf" file={new File([], "a.pdf")} size={10} loaded={4} onOpen={() => {}} onRemove={() => {}} />,
   FileUpload: <UI.FileUpload files={[{ id: "1", name: "a.pdf", size: 10, status: "waiting" }]} onAdd={(f) => f.length} onOpen={(id) => id.slice(1)} onRemove={(id) => id.slice(1)} onDone={() => {}} />,
   FormField: <><UI.FormField label="Nome"><input /></UI.FormField><UI.FormField label="Tipo">{(c) => <input id={c.id} />}</UI.FormField></>,
@@ -76,6 +80,8 @@ export const PECAS: Record<string, ReactNode> = {
   Tooltip: <UI.Tooltip content="Copiar" shortcut="⌘C"><button>x</button></UI.Tooltip>,
   TreeView: <UI.TreeView items={[{ id: "a", label: "A", children: [] }]} onSelect={(id, no) => id + no.label} />,
   TrendChart: <><UI.TrendChart label="Nota" labels={["jan", "fev"]} current={[1, null]} previous={[2, 3]} unit="%" height={160} initialPoint={1} /><UI.TrendChart compact label="Nota" labels={[]} current={[]} /></>,
+  VoiceBar: <UI.VoiceBar ref={botao} state="speaking" level={0.4} text="Oi" onClick={nada} />,
+  VoiceDial: <><UI.VoiceDial /><UI.VoiceDial ref={botao} state="listening" level={() => 0.4} text="Oi" hint="Toque" onClick={nada} disabled /></>,
 };
 export const errados = <>
   {/* @ts-expect-error não existe essa variante */}
@@ -114,6 +120,12 @@ export const errados = <>
   <UI.StatCard label="Nota" change="6 pontos" />
   {/* @ts-expect-error quem ouve a tela precisa do nome do gráfico */}
   <UI.TrendChart labels={["jan"]} current={[1]} />
+  {/* @ts-expect-error o estado é um dos quatro */}
+  <UI.VoiceDial state="ouvindo" />
+  {/* @ts-expect-error a mensagem diz de quem é */}
+  <UI.Conversation messages={[{ id: 1, text: "Oi" }]} onSend={nada} />
+  {/* @ts-expect-error o botão precisa fazer algo */}
+  <UI.ActionButton>Adicionar</UI.ActionButton>
   {/* @ts-expect-error valor é número */}
   <UI.TrendChart label="Nota" labels={["jan"]} current={["1"]} />
 </>;

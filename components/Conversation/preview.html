@@ -1,0 +1,51 @@
+<!-- @dsCard group="Blipen UI" height=480 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Conversation — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { Conversation } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const PEDIDO = "Mude o treino para 6h30";
+const INICIO = [{ id: 1, from: "me", text: "Planeje minha manh\xE3 em volta do treino" }, { id: 2, from: "them", text: "Treino \xE0s 7h, caf\xE9 \xE0s 8h30 e reuni\xE3o \xE0s 9h30. Quer mudar algo?" }];
+function Demo() {
+  const [messages, setMessages] = React.useState(INICIO), [waiting, setWaiting] = React.useState(false), [value, setValue] = React.useState(""), [dictating, setDictating] = React.useState(false);
+  const entra = (from, text) => setMessages((l) => [...l, { id: l.length + 1, from, text }]);
+  const envia = (texto) => {
+    entra("me", texto);
+    setWaiting(true);
+    setTimeout(() => {
+      setWaiting(false);
+      entra("them", texto === PEDIDO ? "Pronto. O treino agora \xE9 \xE0s 6h30, e sobra uma hora at\xE9 o caf\xE9." : "Este exemplo s\xF3 responde ao pedido abaixo.");
+    }, 1200);
+  };
+  React.useEffect(() => {
+    if (!dictating) return;
+    const id = setTimeout(() => {
+      setValue(PEDIDO);
+      setDictating(false);
+    }, 1200);
+    return () => clearTimeout(id);
+  }, [dictating]);
+  return /* @__PURE__ */ h(Conversation, { messages, waiting, onSend: envia, value, onChange: setValue, dictating, onDictate: () => setDictating(!dictating), suggestions: messages.length > 2 ? [] : [PEDIDO], placeholder: "Pe\xE7a uma mudan\xE7a" });
+}
+mount(/* @__PURE__ */ h("div", { style: { maxWidth: 420 } }, /* @__PURE__ */ h(Demo, null)));
+</script>
+</body>
+</html>

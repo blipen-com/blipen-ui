@@ -1,0 +1,49 @@
+<!-- @dsCard group="Blipen UI" height=400 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>VoiceDial — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { VoiceDial } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const FRASE = "Planeje minha manh\xE3 em volta do treino", RESPOSTA = "Treino \xE0s 7h, caf\xE9 \xE0s 8h30 e reuni\xE3o \xE0s 9h30.";
+const SEGUE = { idle: "listening", listening: "thinking", thinking: "idle", speaking: "idle" };
+const som = () => {
+  const t = performance.now() / 1e3;
+  return 0.12 + 0.88 * Math.abs(Math.sin(t * 2.3) * Math.sin(t * 5.1));
+};
+function Demo({ comeca, texto }) {
+  const [state, setState] = React.useState(comeca), [text, setText] = React.useState(texto);
+  React.useEffect(() => {
+    if (state !== "thinking") return;
+    const id = setTimeout(() => {
+      setText(RESPOSTA);
+      setState("speaking");
+    }, 1600);
+    return () => clearTimeout(id);
+  }, [state]);
+  return /* @__PURE__ */ h(VoiceDial, { state, level: som, text, onClick: () => {
+    if (state === "idle") setText(FRASE);
+    setState(SEGUE[state]);
+  } });
+}
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(Demo, { comeca: "idle" }), /* @__PURE__ */ h(Demo, { comeca: "listening", texto: FRASE })));
+</script>
+</body>
+</html>

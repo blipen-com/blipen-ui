@@ -167,6 +167,73 @@ const entende = (pedido) => new Promise((r) => setTimeout(() => r(pedido === PRE
   : pedido === COMPARAR ? "Dezembro está R$ 12 mil acima de novembro." : "Este exemplo só responde aos dois pedidos abaixo."), 900));
 mount(<div style={{ maxWidth: 460 }}><AskBar onAsk={entende} onApply={() => {}} onUndo={() => {}} suggestions={[PREENCHER, COMPARAR]} /></div>);`];
 P.PeriodPicker = [320, T`mount(<PeriodPicker label="Resultados" defaultValue="2026-10" max="2026-12" min="2024-03" defaultOpen />);`];
+P.VoiceDial = [400, T`const FRASE = "Planeje minha manhã em volta do treino", RESPOSTA = "Treino às 7h, café às 8h30 e reunião às 9h30.";
+const SEGUE = { idle: "listening", listening: "thinking", thinking: "idle", speaking: "idle" };
+// volume de exemplo: no produto, vem do microfone ou da voz que responde
+const som = () => { const t = performance.now() / 1000; return 0.12 + 0.88 * Math.abs(Math.sin(t * 2.3) * Math.sin(t * 5.1)); };
+function Demo({ comeca, texto }) {
+  const [state, setState] = React.useState(comeca), [text, setText] = React.useState(texto);
+  React.useEffect(() => {
+    if (state !== "thinking") return;
+    const id = setTimeout(() => { setText(RESPOSTA); setState("speaking"); }, 1600);
+    return () => clearTimeout(id);
+  }, [state]);
+  return <VoiceDial state={state} level={som} text={text} onClick={() => { if (state === "idle") setText(FRASE); setState(SEGUE[state]); }} />;
+}
+mount(<div ${LARGO}><Demo comeca="idle" /><Demo comeca="listening" texto={FRASE} /></div>);`];
+P.VoiceBar = [220, T`const FRASE = "Planeje minha manhã em volta do treino", RESPOSTA = "Treino às 7h, café às 8h30 e reunião às 9h30.";
+const SEGUE = { idle: "listening", listening: "thinking", thinking: "idle", speaking: "idle" };
+// volume de exemplo: no produto, vem do microfone ou da voz que responde
+const som = () => { const t = performance.now() / 1000; return 0.12 + 0.88 * Math.abs(Math.sin(t * 2.3) * Math.sin(t * 5.1)); };
+function Demo({ comeca, texto }) {
+  const [state, setState] = React.useState(comeca), [text, setText] = React.useState(texto);
+  React.useEffect(() => {
+    if (state !== "thinking") return;
+    const id = setTimeout(() => { setText(RESPOSTA); setState("speaking"); }, 1600);
+    return () => clearTimeout(id);
+  }, [state]);
+  return <VoiceBar state={state} level={som} text={text} onClick={() => { if (state === "idle") setText(FRASE); setState(SEGUE[state]); }} />;
+}
+mount(<div ${LARGO}><Demo comeca="idle" /><Demo comeca="listening" texto={FRASE} /></div>);`];
+P.Conversation = [480, T`const PEDIDO = "Mude o treino para 6h30";
+const INICIO = [{ id: 1, from: "me", text: "Planeje minha manhã em volta do treino" }, { id: 2, from: "them", text: "Treino às 7h, café às 8h30 e reunião às 9h30. Quer mudar algo?" }];
+function Demo() {
+  const [messages, setMessages] = React.useState(INICIO), [waiting, setWaiting] = React.useState(false), [value, setValue] = React.useState(""), [dictating, setDictating] = React.useState(false);
+  const entra = (from, text) => setMessages((l) => [...l, { id: l.length + 1, from, text }]);
+  const envia = (texto) => {
+    entra("me", texto); setWaiting(true);
+    setTimeout(() => { setWaiting(false); entra("them", texto === PEDIDO ? "Pronto. O treino agora é às 6h30, e sobra uma hora até o café." : "Este exemplo só responde ao pedido abaixo."); }, 1200);
+  };
+  React.useEffect(() => {
+    if (!dictating) return;
+    const id = setTimeout(() => { setValue(PEDIDO); setDictating(false); }, 1200);
+    return () => clearTimeout(id);
+  }, [dictating]);
+  return <Conversation messages={messages} waiting={waiting} onSend={envia} value={value} onChange={setValue} dictating={dictating} onDictate={() => setDictating(!dictating)} suggestions={messages.length > 2 ? [] : [PEDIDO]} placeholder="Peça uma mudança" />;
+}
+mount(<div style={{ maxWidth: 420 }}><Demo /></div>);`];
+P.DayStrip = [390, T`const desenho = (d) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+const TREINO = desenho("M7 7v10M17 7v10M7 12h10M4 9.500v5M20 9.500v5"), CAFE = desenho("M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.500h1.500a2.500 2.500 0 0 1 0 5H16M9 3v2.500M12.500 3v2.500");
+const dia = (time, was) => [{ id: "treino", time, was, label: "Treino", icon: TREINO }, { id: "cafe", time: "08:30", label: "Café", icon: CAFE }, { id: "reuniao", time: "09:30", label: "Reunião", icon: "people" }];
+function Demo() {
+  const [cedo, setCedo] = React.useState(false);
+  return <div style={{ display: "grid", gap: 24, justifyItems: "center" }}>
+    <DayStrip label="Manhã" now="06:10" items={cedo ? dia("06:30", "07:00") : dia("07:00")} style={{ width: "100%" }} />
+    <Button size="sm" variant="secondary" onClick={() => setCedo(!cedo)}>{cedo ? "Voltar às 7h" : "Mudar o treino para 6h30"}</Button>
+  </div>;
+}
+mount(<div ${LARGO}><Demo /><DayStrip label="Manhã, às 9h05" now="09:05" items={dia("07:00")} /><DayStrip loading /></div>);`];
+P.ActionButton = [230, T`const espera = (ms, falha) => () => new Promise((ok, nao) => setTimeout(falha ? nao : ok, ms));
+const NO = { busyLabel: "Adicionando", doneLabel: "No seu calendário" };
+mount(<div ${LARGO}>
+  <ActionButton {...NO} onAction={espera(1200)} onUndo={espera(500)}>Adicionar ao calendário</ActionButton>
+  <ActionButton {...NO} defaultDone onAction={espera(1200)} onUndo={espera(500)}>Adicionar ao calendário</ActionButton>
+  <ActionButton {...NO} onAction={espera(900, true)} errorText="Sem conexão. Nada foi adicionado.">Adicionar sem conexão</ActionButton>
+</div>);`];
+P.FeatureGrid = [330, T`mount(<div style={{ maxWidth: 420 }}><FeatureGrid label="O que está incluído" items={[
+  { label: "Aplicativo", icon: "device", main: true }, { label: "Site", icon: "globe", main: true }, { label: "Automação", icon: "bolt", main: true },
+  { label: "Arquivos", icon: "archive" }, { label: "Dados", icon: "vault" }, { label: "Segurança", icon: "shield" }, { label: "Contas", icon: "people" }, { label: "Publicação", icon: "open" }, { label: "Avisos", icon: "bell" },
+]} /></div>);`];
 const modelo = fs.readFileSync(path.join(raiz, "components/Button/preview.html"), "utf8"), ini = modelo.indexOf("var h = React.createElement");
 for (const [nome, [altura, fonte]] of Object.entries(P)) {
   const usa = [...new Set([...fonte.matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]))].filter((n) => n !== "Demo").concat(nome === "LocaleRoot" ? ["useLocale", "setLocale"] : []);

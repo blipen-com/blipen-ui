@@ -55,7 +55,7 @@ Para apps de iPhone e Android em Expo, há uma versão React Native em [`native/
 | [Duração e curvas](../rules/motion.pt-BR.md) | Apertar é afundar. O que entra animado também sai animado. |
 | [Ícones](../rules/icons.pt-BR.md) | Linha de 1,9px em grade de 24, na cor do texto. |
 | [Textos e idiomas](../rules/writing.pt-BR.md) | Frase curta, verbo no botão, seis idiomas. |
-| [Componentes](../rules/components.pt-BR.md) | As 66 peças. O foco, o erro e o progresso são iguais em todas. |
+| [Componentes](../rules/components.pt-BR.md) | As 72 peças. O foco, o erro e o progresso são iguais em todas. |
 
 Cada página traz a regra e, junto, a tabela com os valores. As tabelas são geradas de [`tokens/tokens.json`](../tokens/tokens.json).
 

@@ -930,11 +930,106 @@ export type AskBarProps<R extends AskBarProposal = AskBarProposal> = Omit<Compon
     value?: string;
     defaultValue?: string;
     onChange?: (value: string) => void;
+    /** Começa e para o ditado. Com ela, o botão do campo vazio é um microfone. Quem ouve é o produto, que escreve em `value` */
+    onDictate?: () => void;
+    /** O produto está ouvindo: o botão vira o de parar */
+    dictating?: boolean;
     /** O nome do campo para o leitor de tela. Sem ele, "Faça um pedido" */
     label?: string;
     placeholder?: string;
 };
 export declare function AskBar<R extends AskBarProposal = AskBarProposal>(props: AskBarProps<R>): JSX.Element;
+
+// ---- VoiceDial
+export type VoiceDialState = "idle" | "listening" | "thinking" | "speaking";
+export type VoiceDialProps = Omit<ComponentPropsWithRef<"button">, "children" | "type"> & {
+    /** Em que ponto a conversa está. Quem muda é o produto, em `onClick` e quando a voz começa ou acaba */
+    state?: VoiceDialState;
+    /** O volume da voz, de 0 a 1, do microfone ou da resposta. Uma função é lida a cada quadro, sem refazer a tela. Sem ele, um balanço calmo */
+    level?: number | (() => number);
+    /** O que se ouviu até agora, ou o que o assistente está dizendo. Pode crescer aos poucos: só as palavras novas entram */
+    text?: string;
+    /** A frase de quando está parado e sem texto. Sem ela, "Toque e diga o que precisa" */
+    hint?: string;
+};
+export declare function VoiceDial(props: VoiceDialProps): JSX.Element;
+
+// ---- VoiceBar
+export type VoiceBarProps = VoiceDialProps;
+export declare function VoiceBar(props: VoiceBarProps): JSX.Element;
+
+// ---- Conversation
+export type ConversationMessage = { /** Diferente em cada uma, e o mesmo enquanto o texto cresce */ id: string | number; from: "me" | "them"; text: ReactNode };
+export type ConversationProps = Omit<ComponentPropsWithRef<"input">, "type" | "value" | "defaultValue" | "onChange" | "placeholder" | "aria-label"> & {
+    /** Da mais antiga à mais nova */
+    messages: readonly ConversationMessage[];
+    /** A pessoa enviou. Se devolver uma promessa, o campo espera por ela; se falhar, o texto volta e a peça avisa */
+    onSend: (text: string) => unknown;
+    /** A resposta está sendo escrita: três pontos no lugar dela */
+    waiting?: boolean;
+    /** Quem responde, para o leitor de tela. Sem ele, "Resposta" */
+    theirName?: string;
+    /** O nome da conversa para o leitor de tela */
+    label?: string;
+    /** Mensagens prontas, em botões abaixo do campo */
+    suggestions?: readonly string[];
+    /** Começa e para o ditado. Com ela, o botão do campo vazio é um microfone. Quem ouve é o produto, que escreve em `value` */
+    onDictate?: () => void;
+    /** O produto está ouvindo: o botão vira o de parar */
+    dictating?: boolean;
+    /** O texto do campo. Com ele, passe também `onChange` */
+    value?: string;
+    defaultValue?: string;
+    onChange?: (value: string) => void;
+    placeholder?: string;
+};
+export declare function Conversation(props: ConversationProps): JSX.Element;
+
+// ---- DayStrip
+export type DayStripItem = { id?: string | number; /** A hora, como "07:30", em 24 horas */ time: string; /** O nome, em uma ou duas palavras */ label: string; icon?: IconName | ReactElement; /** A hora de antes, se ela mudou */ was?: string };
+export type DayStripProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "aria-label"> & {
+    /** Em qualquer ordem. De um a quatro; se forem mais, aparecem o que acabou de passar e os três seguintes */
+    items?: readonly DayStripItem[];
+    /** A hora de agora, como "06:10" ou uma data. Sem ela, o relógio do aparelho */
+    now?: string | Date;
+    /** O nome da lista para o leitor de tela */
+    label?: string;
+    /** O que se lê quando não há mais nada. Sem ele, "Nada mais por hoje" */
+    doneText?: string;
+    loading?: boolean;
+    /** Escreve a hora. Sem ela, o formato do idioma em uso */
+    format?: (time: string) => string;
+};
+export declare function DayStrip(props: DayStripProps): JSX.Element;
+
+// ---- ActionButton
+export type ActionButtonProps = Omit<ComponentPropsWithRef<"button">, "type" | "onClick" | "children"> & {
+    /** O que o botão faz: "Adicionar ao calendário" */
+    children: ReactNode;
+    icon?: IconName | ReactElement;
+    /** Faz. Se devolver uma promessa, a peça espera; se ela falhar, a peça avisa e deixa tentar de novo */
+    onAction: () => unknown;
+    /** Volta ao que era. Sem ela, não há botão Desfazer */
+    onUndo?: () => unknown;
+    /** Enquanto faz: "Adicionando". Sem ele, o rótulo continua */
+    busyLabel?: string;
+    /** O que se lê depois: "No seu calendário". Sem ele, "Pronto" */
+    doneLabel?: string;
+    /** O que houve e o que fazer. Uma função recebe o erro. Sem ele, "Não deu certo agora. Tente de novo." */
+    errorText?: string | ((error: unknown) => string);
+    /** Já estava feito quando a tela abriu */
+    defaultDone?: boolean;
+};
+export declare function ActionButton(props: ActionButtonProps): JSX.Element;
+
+// ---- FeatureGrid
+export type FeatureGridItem = { id?: string | number; label: string; icon?: IconName | ReactElement; /** Um dos principais: vai em cima, no azulejo grande */ main?: boolean };
+export type FeatureGridProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "aria-label"> & {
+    items: readonly FeatureGridItem[];
+    /** O nome da lista para o leitor de tela: "O que está incluído" */
+    label?: string;
+};
+export declare function FeatureGrid(props: FeatureGridProps): JSX.Element;
 
 // ---- PeriodPicker
 export type PeriodPickerProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "onChange" | "aria-label"> & {
@@ -1267,7 +1362,7 @@ export declare function TrendChart(props: TrendChartProps): JSX.Element;
 
 // ---- Blipen UI
 /** Nome de um ícone do conjunto da Blipen UI. */
-export type IconName = "search" | "scan" | "fill" | "key" | "lock" | "card" | "note" | "identity" | "person" | "passkey" | "terminal" | "ship" | "snake" | "volume" | "volume-off" | "copy" | "eye" | "eye-off" | "refresh" | "star" | "shield" | "plus" | "chevron-down" | "back" | "settings" | "vault" | "open" | "alert" | "check" | "backspace" | "x" | "minus" | "square" | "fingerprint" | "face" | "share" | "edit" | "all" | "wand" | "archive" | "trash" | "tag" | "people" | "history" | "link" | "globe" | "download" | "device" | "bolt" | "more" | "clip" | "arrow-right" | "bell" | "pin" | "camera" | "sun" | "moon";
+export type IconName = "search" | "scan" | "fill" | "key" | "lock" | "card" | "note" | "identity" | "person" | "passkey" | "terminal" | "ship" | "snake" | "mic" | "volume" | "volume-off" | "copy" | "eye" | "eye-off" | "refresh" | "star" | "shield" | "plus" | "chevron-down" | "back" | "settings" | "vault" | "open" | "alert" | "check" | "backspace" | "x" | "minus" | "square" | "fingerprint" | "face" | "share" | "edit" | "all" | "wand" | "archive" | "trash" | "tag" | "people" | "history" | "link" | "globe" | "download" | "device" | "bolt" | "more" | "clip" | "arrow-right" | "bell" | "pin" | "camera" | "sun" | "moon";
 /** `icon` de Button, IconButton, Badge e EmptyState aceita também um IconName, ou "blipen" para o símbolo da marca; TextField ganha `prefixIcon` e `suffixIcon`. */
 /** Os nomes do conjunto, na ordem do arquivo. */
 export declare const iconNames: readonly IconName[];

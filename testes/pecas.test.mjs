@@ -12,8 +12,8 @@ test("tipos: cada nome exportado tem tipo, e cada tipo tem um nome exportado", (
   assert.deepEqual([...le("types/apoio.d.ts").matchAll(/declare function (\w+)/g)].map((m) => m[1]).sort(), Object.keys(apoio).sort());
 });
 test("tipos: IconName é igual ao conjunto de ícones", () => { assert.deepEqual([.../type IconName = ([^;]*);/.exec(tipos)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort(), [...UI.iconNames].sort()); });
-test("as 66 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
-  assert.equal(PECAS.length, 66);
+test("as 72 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
+  assert.equal(PECAS.length, 72);
   const usos = le("testes/tipos.tsx");
   for (const n of PECAS.filter((x) => x !== "StepDialog")) {
     assert.ok(UI[n], n); assert.match(usos, new RegExp(`^  ${n}: `, "m"));
@@ -165,6 +165,44 @@ test("PeriodPicker: o mês é um texto, e o botão o escreve no idioma do pedido
 test("AskBar: o servidor escreve no idioma do pedido", () => {
   const p = { onAsk() {}, suggestions: ["Comparar"] };
   assert.match(desenha("AskBar", p), /aria-label="Faça um pedido" placeholder="O que você quer ver\?".*aria-label="Enviar pedido" aria-disabled="true".*Comparar/s); assert.match(desenha("AskBar", p, "it"), /Fai una richiesta/);
+});
+test("VoiceDial: cada estado tem o seu nome e o que o toque faz; o volume fica entre 0 e 1", async () => {
+  const { gota, volume } = await import("../dist/interno/voz.mjs"), html = (p, l) => desenha("VoiceDial", p, l);
+  assert.match(html({}), /aria-label="Falar com o assistente".*data-estado="idle".*Pronto.*Toque e diga o que precisa/s); assert.match(html({ state: "listening", text: "Oi, tudo bem" }), /aria-label="Parar de ouvir".*Ouvindo.*>Oi,</s);
+  assert.match(html({ state: "thinking" }), /aria-label="Cancelar".*Pensando/s); assert.match(html({ state: "speaking" }, "de"), /aria-label="Antwort stoppen".*Spricht/s); assert.match(html({ state: "outro" }), /data-estado="idle"/);
+  assert.equal(volume(3, 0), 1); assert.equal(volume(() => -1, 0), 0); assert.equal(volume(0.4, 0), 0.4); for (const v of [undefined, null, NaN, () => undefined]) assert.ok(volume(v, 1) > 0.1 && volume(v, 1) < 0.5);
+  assert.match(gota(1, 2, 0), /^M[\d.]+ [\d.]+(Q[\d.]+ [\d.]+ [\d.]+ [\d.]+){28}Z$/);
+});
+test("VoiceBar: os mesmos estados, com microfone parada e o de parar nos outros", () => {
+  const icone = (state) => /<button[^>]*>(.*?)<\/button>/s.exec(desenha("VoiceBar", { state }))[1];
+  assert.match(desenha("VoiceBar", { state: "speaking" }), /aria-label="Parar a resposta".*Falando/s); assert.equal(desenha("VoiceBar", {}).match(/<i><\/i>/g).length, 30);
+  assert.notEqual(icone("idle"), icone("listening")); assert.equal(icone("listening"), icone("thinking"));
+});
+test("Conversation: quem falou, a espera e o botão do campo", () => {
+  const html = (p, l) => desenha("Conversation", { onSend() {}, messages: [{ id: 1, from: "me", text: "Oi" }, { id: 2, from: "them", text: "Olá" }], ...p }, l);
+  assert.match(html({}), /role="log" aria-label="Conversa".*data-de="me">.*Você: .*Oi.*data-de="them">.*Resposta: .*Olá/s); assert.match(html({ theirName: "Marina" }), /Marina: /); assert.doesNotMatch(html({}), /data-entra|Escrevendo/);
+  assert.match(html({ waiting: true }), /Escrevendo/); assert.match(html({}), /type="submit"[^>]*aria-label="Enviar mensagem" aria-disabled="true"/); assert.match(html({ onDictate() {} }), /type="button"[^>]*aria-label="Ditar"/);
+  assert.match(html({ onDictate() {}, defaultValue: "a" }), /type="submit"[^>]*aria-label="Enviar mensagem"/); assert.match(html({ onDictate() {}, dictating: true, defaultValue: "a" }), /aria-label="Parar de ditar"/); assert.match(html({}, "fr"), /Vous : /);
+});
+test("DayStrip: o que passou, o próximo, a janela de quatro e a hora de cada idioma", async () => {
+  const { emMinutos, duracao, monta } = await import("../dist/interno/dia.mjs"), it = (...h) => h.map((time) => ({ time, label: "c" + time }));
+  assert.equal(emMinutos("7:05"), 425); assert.equal(emMinutos("00:00"), 0); for (const ruim of ["24:00", "7h", "07:60", "", null, undefined, new Date(NaN)]) assert.equal(emMinutos(ruim), null, String(ruim));
+  assert.deepEqual(monta(it("09:30", "07:00", "08:30"), 425).map((x) => [x.time, x.passou, x.proximo]), [["07:00", true, false], ["08:30", false, true], ["09:30", false, false]]);
+  const seis = it("06:00", "07:00", "08:00", "09:00", "10:00", "11:00"), vistos = (n) => monta(seis, n).map((x) => +x.time.slice(0, 2)).join();
+  assert.equal(vistos(500), "8,9,10,11"); assert.equal(vistos(430), "7,8,9,10"); assert.equal(vistos(0), "6,7,8,9"); assert.equal(vistos(1200), "8,9,10,11"); assert.equal(vistos(null), "6,7,8,9"); assert.equal(monta([], 10).length, 0);
+  const html = (p, l) => semDuro(desenha("DayStrip", p, l)), itens = [{ id: 1, time: "7:00", label: "Treino" }, { id: 2, time: "13:30", label: "Aula" }];
+  assert.match(html({ now: "06:10", items: itens }), /dateTime="07:00"[^>]*>7:00<.*<b>Treino<\/b> em 50 min/s); assert.match(html({ now: "09:55", items: itens }), /já passou.*<b>Aula<\/b> em 3 h 35 min/s); assert.match(html({ now: "20:00", items: itens }), /Nada mais por hoje/);
+  assert.match(html({ now: "06:00", items: itens }, "en"), /<span>1:30<\/span> <small>PM<\/small>.*<b>Treino<\/b> in 1 hr</s); assert.match(html({ now: "06:10", items: [{ ...itens[0], time: "6:30", was: "7:00" }] }), /<b>Treino<\/b> mudou: <s>7:00<\/s>.*<b>6:30<\/b>/s);
+  assert.doesNotMatch(html({ now: "08:00", items: [{ ...itens[0], was: "6:00" }] }), /mudou/); assert.doesNotMatch(html({ items: itens }), /data-passou|data-proximo|Nada mais/); assert.match(html({ loading: true }), /aria-busy="true".*Carregando/s); assert.equal(duracao(60).replace(/\s/g, " "), "1 hr"); // fora de uma página, vale o inglês
+});
+test("ActionButton: antes e depois, com e sem volta", () => {
+  const html = (p, l) => desenha("ActionButton", { onAction() {}, children: "Adicionar", ...p }, l);
+  assert.match(html({}), /<button type="button" class="ob-acao__peca">.*Adicionar/s); assert.doesNotMatch(html({}), /Desfazer/); assert.match(html({ defaultDone: true, onUndo() {} }), /ob-acao__peca" data-feito="".*Pronto.*Desfazer/s); assert.match(html({ defaultDone: true, doneLabel: "No calendário" }), /No calendário/);
+});
+test("FeatureGrid: os principais em cima, e nenhuma linha com buraco", async () => {
+  const { vao } = await import("../dist/interno/incluido.mjs");
+  for (const porLinha of [2, 3]) for (let n = 1; n <= 12; n++) { let linha = 0; for (let i = 0; i < n; i++) { linha += vao(i, n, porLinha); assert.ok(linha <= 6, `${n} de ${porLinha}`); if (linha === 6) linha = 0; } assert.equal(linha, 0, `${n} de ${porLinha}`); }
+  assert.match(desenha("FeatureGrid", { label: "Incluído", items: [{ label: "Dados" }, { label: "Site", main: true }] }), /aria-label="Incluído">.*data-grande.*Site.*Dados/s);
 });
 test("os seis idiomas têm as mesmas chaves", () => {
   const chaves = le("src/i18n.jsx").split("\nconst KEYS")[0].split(/\n  (?:"pt-BR"|\w\w): \{/).slice(1).map((b) => [...b.matchAll(/^    "(aui\.[^"]+)":/gm)].map((m) => m[1]).sort());

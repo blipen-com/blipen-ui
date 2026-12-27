@@ -2,20 +2,11 @@
 // peça cuida do campo, da espera e da regra: nada muda antes de a pessoa ver o que vai mudar e aplicar.
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@ui/button-clean";
-import { useLinha } from "./corre.js";
 import { t, useLocale } from "./i18n.jsx";
-import { ICONS } from "./icons.jsx";
-
-const Desenho = ({ nome }) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{ICONS[nome]()}</svg>;
-function Espera() {
-  const anel = useRef(null);
-  useLinha(anel, "espera", () => ({ raio: 6.5, grosso: 2, centro: 9 }));
-  return <span className="ob-giro" aria-hidden="true"><span ref={anel} className="ob-anel" style={{ "--anel": "18px" }} /></span>;
-}
-const junta = (...refs) => (el) => refs.forEach((r) => { if (typeof r === "function") r(el); else if (r) r.current = el; });
+import { Desenho, Envia, junta } from "./miudos.jsx";
 
 /** Um campo para pedir com as próprias palavras. O que o pedido muda aparece antes, para aplicar ou descartar. */
-export function AskBar({ onAsk, onApply, onUndo, onDiscard, suggestions = [], value, defaultValue = "", onChange, label, placeholder, disabled = false, className, style, ref, ...rest }) {
+export function AskBar({ onAsk, onApply, onUndo, onDiscard, suggestions = [], onDictate, dictating = false, value, defaultValue = "", onChange, label, placeholder, disabled = false, className, style, ref, ...rest }) {
   useLocale();
   const [dentro, setDentro] = useState(defaultValue), texto = value ?? dentro;
   const [fase, setFase] = useState("livre"), [resposta, setResposta] = useState(null), [ocupado, setOcupado] = useState(false), [falhou, setFalhou] = useState(false);
@@ -78,7 +69,7 @@ export function AskBar({ onAsk, onApply, onUndo, onDiscard, suggestions = [], va
       <form className="ob-pede__campo" onSubmit={(e) => { e.preventDefault(); if (!semTexto) pede(texto); }}>
         <Desenho nome="wand" />
         <input {...rest} disabled={disabled} ref={junta(campo, ref)} type="text" autoComplete="off" enterKeyHint="send" aria-label={label ?? t("aui.ask.label")} placeholder={placeholder ?? t("aui.ask.placeholder")} value={texto} onChange={(e) => escreve(e.target.value)} />
-        <button ref={envio} type="submit" className="ob-pede__envia" aria-label={t("aui.ask.send")} aria-disabled={semTexto || undefined}>{fase === "pensa" ? <Espera /> : <Desenho nome="arrow-right" />}</button>
+        <Envia botao={envio} rotulo={t("aui.ask.send")} vazio={!texto.trim()} parado={semTexto} espera={fase === "pensa"} onDictate={onDictate} dictating={dictating} disabled={disabled} />
       </form>
       {suggestions.length > 0 && fase !== "confere" && (
         <div className="ob-pede__ideias">{suggestions.map((s) => <Button key={s} size="sm" variant="secondary" disabled={disabled} onClick={() => { envio.current.focus({ preventScroll: true }); escreve(s); pede(s); }}>{s}</Button>)}</div>
