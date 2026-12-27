@@ -2,4 +2,6 @@
 /*! Blipen UI | Copyright (c) 2026 Blipen | MIT License with Commons Clause: see LICENSE */
 // Gerado por `npm run build` na blipen-ui. Não edite aqui.
 import "../interno/comportamentos.mjs";
-export { Skeleton } from "../itens/skeleton.mjs";
+import { Skeleton as Peca } from "../itens/skeleton.mjs";
+const Skeleton = Peca;
+export { Skeleton };

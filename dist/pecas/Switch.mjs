@@ -2,4 +2,6 @@
 /*! Blipen UI | Copyright (c) 2026 Blipen | MIT License with Commons Clause: see LICENSE */
 // Gerado por `npm run build` na blipen-ui. Não edite aqui.
 import "../interno/comportamentos.mjs";
-export { Switch } from "../itens/switch.mjs";
+import { Switch as Peca } from "../itens/switch.mjs";
+const Switch = Peca;
+export { Switch };

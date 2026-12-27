@@ -2,4 +2,6 @@
 /*! Blipen UI | Copyright (c) 2026 Blipen | MIT License with Commons Clause: see LICENSE */
 // Gerado por `npm run build` na blipen-ui. Não edite aqui.
 import "../interno/comportamentos.mjs";
-export { Calendar } from "../interno/calendario.mjs";
+import { Calendar as Peca } from "../interno/calendario.mjs";
+const Calendar = Peca;
+export { Calendar };

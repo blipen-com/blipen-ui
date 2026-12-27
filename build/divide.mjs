@@ -88,8 +88,10 @@ export function divide({ esbuild, ts, raiz }) {
     }
   }
   for (const [nome, slug] of deItem) if (!publicos.has(nome)) publicos.set(nome, `itens/${slug}.mjs`);
-  // toda peça pública tem o seu arquivo em pecas/, com os comportamentos da página junto
-  for (const [nome, arq] of publicos) if (/^[A-Z]/.test(nome) && !arq.startsWith("pecas/")) { grava(`pecas/${nome}.mjs`, `import "../interno/comportamentos.mjs";\nexport { ${nome} } from "../${arq}";\n`); publicos.set(nome, `pecas/${nome}.mjs`); }
+  // Toda peça pública tem o seu arquivo em pecas/, com os comportamentos da página junto. A peça vira uma const daqui, em vez de
+  // `export { X } from`: arquivo que só repassa é pulado pelo empacotador do Next, e os comportamentos se perdem com ele.
+  // O LocaleRoot fica sem eles: não é peça de tela e vai em todas as páginas, também nas que não usam peça nenhuma.
+  for (const [nome, arq] of publicos) if (/^[A-Z]/.test(nome) && !arq.startsWith("pecas/")) { grava(`pecas/${nome}.mjs`, nome === "LocaleRoot" ? `export { ${nome} } from "../${arq}";\n` : `import "../interno/comportamentos.mjs";\nimport { ${nome} as Peca } from "../${arq}";\nconst ${nome} = Peca;\nexport { ${nome} };\n`); publicos.set(nome, `pecas/${nome}.mjs`); }
   const porNome = [...publicos].sort(([a], [b]) => (a < b ? -1 : 1));
   saida.set("blipen-ui.mjs", aviso + porNome.map(([nome, arq]) => `export { ${nome} } from "./${arq}";\n`).join(""));
   // o que roda no servidor: sem "use client", com a lista de idiomas posta aqui

@@ -2,4 +2,6 @@
 /*! Blipen UI | Copyright (c) 2026 Blipen | MIT License with Commons Clause: see LICENSE */
 // Gerado por `npm run build` na blipen-ui. Não edite aqui.
 import "../interno/comportamentos.mjs";
-export { Loading } from "../itens/skeleton.mjs";
+import { Loading as Peca } from "../itens/skeleton.mjs";
+const Loading = Peca;
+export { Loading };

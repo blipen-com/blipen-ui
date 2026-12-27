@@ -22,6 +22,12 @@ test("as 61 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", 
   }
   assert.doesNotMatch(le("dist/blipen-ui.mjs"), /use client/); // com ele, uma página carregaria as peças de todas
 });
+test("cada peça de pecas/ traz os comportamentos da página e tem código próprio: o que só repassa é pulado pelo empacotador", () => {
+  for (const f of readdirSync(join(raiz, "dist/pecas")).filter((x) => x.endsWith(".mjs") && x !== "LocaleRoot.mjs")) {
+    const codigo = le("dist/pecas/" + f);
+    assert.match(codigo, /^import "\.\.\/interno\/comportamentos\.mjs";$/m, f); assert.doesNotMatch(codigo, /^export .* from /m, f);
+  }
+});
 const senha = h(UI.TextField, { type: "password", label: "x", optional: true });
 const NOME = { "pt-BR": "Mostrar senha", en: "Show password", es: "Mostrar contraseña", fr: "Afficher le mot de passe", de: "Passwort anzeigen", it: "Mostra password" };
 test("servidor: cada LocaleRoot no seu idioma, e sem ele, inglês", () => {
