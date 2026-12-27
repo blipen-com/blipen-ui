@@ -1,7 +1,7 @@
 // Testes que não precisam de navegador: node --test. A hidratação, o visual e o peso estão em exemplos/next/testes.
 import assert from "node:assert/strict"; import { execFileSync } from "node:child_process"; import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path"; import test from "node:test"; import { createElement as h, Suspense, use } from "react"; import { renderToString, renderToReadableStream } from "react-dom/server";
-import * as UI from "../dist/blipen-ui.mjs"; import * as servidor from "../dist/servidor.mjs";
+import * as UI from "../dist/blipen-ui.mjs"; import * as servidor from "../dist/servidor.mjs"; import * as apoio from "../dist/apoio.mjs";
 const raiz = join(import.meta.dirname, ".."), le = (f) => readFileSync(join(raiz, f), "utf8"), tipos = le("types/index.d.ts");
 const PECAS = readdirSync(join(raiz, "components")).filter((n) => /^[A-Z]/.test(n));
 
@@ -9,6 +9,7 @@ test("tipos: TypeScript estrito aceita os usos certos e recusa os errados", () =
 test("tipos: cada nome exportado tem tipo, e cada tipo tem um nome exportado", () => {
   assert.deepEqual([...tipos.matchAll(/declare (?:function|const) (\w+)/g)].map((m) => m[1]).sort(), Object.keys(UI).sort());
   assert.deepEqual([...le("types/servidor.d.ts").matchAll(/declare function (\w+)/g)].map((m) => m[1]).sort(), Object.keys(servidor).sort());
+  assert.deepEqual([...le("types/apoio.d.ts").matchAll(/declare function (\w+)/g)].map((m) => m[1]).sort(), Object.keys(apoio).sort());
 });
 test("tipos: IconName é igual ao conjunto de ícones", () => { assert.deepEqual([.../type IconName = ([^;]*);/.exec(tipos)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort(), [...UI.iconNames].sort()); });
 test("as 61 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {

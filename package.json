@@ -32,6 +32,7 @@
       "types": "./dist/pecas/*.d.mts",
       "import": "./dist/pecas/*.mjs"
     },
+    "./apoio.mjs": { "types": "./dist/apoio.d.mts", "import": "./dist/apoio.mjs" },
     "./tokens.css": "./dist/tokens.css",
     "./blipen-ui.css": "./dist/blipen-ui.css",
     "./tokens.json": "./dist/tokens.json",

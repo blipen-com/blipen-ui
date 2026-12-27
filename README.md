@@ -105,6 +105,7 @@ body { background: var(--color-page); color: var(--color-ink); }
 ```
 
 - **Ordem do CSS:** `tokens.css`, `blipen-ui.css` e depois o do produto. O CSS de cada item vem junto com a peça.
+- **Peça do produto feita sobre a biblioteca:** `@blipen-com/ui/apoio.mjs` traz o traço, o anel e o movimento das peças daqui (`Anel`, `traco`, `useTraco`, `reta`, `useEntraEmFoco`, `quieto`), para a sua se mexer igual. Só em componente do cliente.
 - **Fonte:** `tokens.css` já declara a Inter; o `preload` só faz ela chegar mais cedo. Não use `next/font`: ele cria outro nome de família.
 - **`suppressHydrationWarning`** só no `<html>`: as peças marcam ali se a pessoa usa mouse ou teclado, antes de o React chegar.
 

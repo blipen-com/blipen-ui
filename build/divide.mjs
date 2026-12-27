@@ -4,6 +4,7 @@
 //   blipen-ui.mjs         só repassa os nomes. Sem "use client": uma página do servidor alcança cada peça sozinha
 //   pecas/<Nome>.mjs      uma peça
 //   servidor.mjs          idioma e tema do pedido, para página do servidor e proxy.ts
+//   apoio.mjs             o traço, o anel e o movimento das peças, para quem faz uma peça de produto em cima da lib
 //   itens/<item>.mjs      os itens affectUI, já com os textos trocados
 //   interno/<parte>.mjs   idiomas, ícones, traço, ajudantes e os comportamentos da página (dica, foco, saída, folha, etapa, aba)
 import fs from "node:fs"; import path from "node:path";
@@ -96,6 +97,11 @@ export function divide({ esbuild, ts, raiz }) {
   const idiomas = textos.statements.flatMap((n) => n.declarationList?.declarations ?? []).find((d) => d.name.text === "MESSAGES").initializer.properties.map((p) => p.name.text);
   saida.set("servidor.mjs", aviso + js(le("src/servidor.js").replace("__LOCALES__", JSON.stringify(idiomas)), "js"));
   saida.set("servidor.d.mts", le("types/servidor.d.ts"));
+  // o que uma peça de produto usa por dentro para se mexer igual às daqui
+  const APOIO = { Anel: "Anel", reta: "reta", useTraco: "useTraco", traco: "traco", quieto: "movimento", useEntraEmFoco: "movimento" };
+  for (const arq of Object.values(APOIO)) if (!saida.has(`interno/${arq}.mjs`)) throw new Error(`divide: apoio.mjs pede interno/${arq}.mjs, que não existe mais`);
+  saida.set("apoio.mjs", aviso + Object.entries(APOIO).map(([nome, arq]) => `export { ${nome} } from "./interno/${arq}.mjs";\n`).join(""));
+  saida.set("apoio.d.mts", le("types/apoio.d.ts"));
   // os tipos ao lado de cada peça
   const tipos = le("types/index.d.ts");
   for (const [nome, arq] of porNome) if (arq === `pecas/${nome}.mjs`) {

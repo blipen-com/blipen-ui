@@ -4,6 +4,7 @@ import { createRef, type ReactNode } from "react";
 import * as UI from "../dist/blipen-ui.mjs";
 import { Button, type ButtonProps } from "../dist/pecas/Button.mjs";
 import { SegmentedControl } from "../dist/pecas/SegmentedControl.mjs";
+import { Anel, quieto, reta, traco, useEntraEmFoco, useTraco } from "../dist/apoio.mjs";
 import { getLocales, isRtl, matchLocale, requestLocale, requestTheme } from "../dist/servidor.mjs";
 
 const nada = () => {}, botao = createRef<HTMLButtonElement>(), campo = createRef<HTMLInputElement>(), salvar: ButtonProps = { variant: "primary", icon: "check", children: "Salvar" };
@@ -107,3 +108,11 @@ UI.addMessages("pt-BR", { "produto.itens": { one: "{count} item", other: "{count
 UI.trocaTema(nada, null);
 export const textos: string[] = [UI.t("produto.itens", { count: 2 }), UI.getLocale(), UI.setLocale("en"), UI.formatNumber(2), ...UI.getLocales(), ...UI.iconNames, ...getLocales(), requestLocale({ chosen: null }), requestTheme(undefined)];
 export const outros: (string | null | boolean)[] = [UI.matchLocale("pt"), matchLocale(null), isRtl("ar"), UI.isRtl()];
+// apoio.mjs: uma peça de produto, com o traço e o movimento daqui
+export function PecaDeProduto({ valor }: { valor: number }) {
+  const barra = createRef<HTMLSpanElement>(), texto = useEntraEmFoco(valor);
+  useTraco(barra, valor, (el) => traco([el], () => ({ ...reta(el), fim: 13 }), { direto: !quieto() }));
+  // @ts-expect-error o destino é um número
+  useTraco(barra, "metade", () => null);
+  return <><span ref={barra} /><b ref={texto}>{valor}</b><Anel destino={valor} size={28} raio={10.5} grosso={3} chapado /></>;
+}
