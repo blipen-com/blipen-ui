@@ -87,7 +87,8 @@ test("imagem em pé e comprida cabe nos 44 px, na linha e no voo", async ({ page
   await envio.locator('input[type="file"]').setInputFiles(await Promise.all([["em-pe.png", 300, 500], ["tira.png", 200, 4000], ["faixa.png", 4000, 200]].map(async ([n, w, h]) => ({ name: n as string, mimeType: "image/png", buffer: Buffer.from(await faz(w as number, h as number), "base64") }))));
   for (const n of ["em-pe.png", "tira.png", "faixa.png"]) {
     const linha = envio.getByRole("group", { name: n }), c = linha.locator("canvas"); await expect(c).toBeVisible();
-    const r = (await linha.boundingBox())!, q = (await c.boundingBox())!; expect([q.width, q.height]).toEqual([44, 44]); expect(q.y - r.y).toBeCloseTo((r.height - 44) / 2, 0);
+    // as duas medidas de uma vez: a lista ainda pode estar crescendo
+    const [r, q] = await linha.evaluate((l) => [l, l.querySelector("canvas")!].map((e) => { const { y, width, height } = e.getBoundingClientRect(); return { y, width, height }; })); expect([q.width, q.height]).toEqual([44, 44]); expect(q.y - r.y).toBeCloseTo((r.height - 44) / 2, 0);
   }
   const voo = await page.evaluate(() => { const s = document.querySelector(".ob-solta")!, v = document.createElement("span"); v.className = "ob-solta__voo"; const c = document.createElement("canvas"); c.width = 144; c.height = 216; v.append(c); s.append(v); const r = [c.offsetWidth, c.offsetHeight]; v.remove(); return r; });
   expect(voo).toEqual([58, 72]);

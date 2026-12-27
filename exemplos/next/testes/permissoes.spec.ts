@@ -23,11 +23,14 @@ for (const movimento of ["reduce", "no-preference"] as const) test(`permitir e s
 test("negada, o ícone se cala, fica riscado e o risco sai ao pedir de novo", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const queixas = ouve(page), f = page.locator(".ob-fluxo").first(), disco = f.locator(".ob-sinal").nth(1), risco = disco.locator(".ob-sinal__risco"), chave = f.getByRole("switch", { name: "Localização" });
+  // anota cada animação quando ela começa: olhar as que estão no ar depende de chegar a tempo, e máquina lenta não chega
+  await disco.evaluate((e) => { const w = window as unknown as { comecou: string[] }; w.comecou = []; e.addEventListener("animationstart", (a) => w.comecou.push((a as AnimationEvent).animationName)); });
   await f.getByRole("button", { name: "Continuar" }).click(); await expect(risco).toHaveCount(0); // sem pedir, sem risco
   for (const vez of [1, 2]) {
+    await page.evaluate(() => { (window as unknown as { comecou: string[] }).comecou = []; });
     await chave.click(); await expect(f.locator(".ob-permissao").nth(1)).toContainText("Aguardando"); await expect(risco).toHaveCount(0);
     await expect(disco, `vez ${vez}`).toHaveAttribute("data-cala", "true");
-    expect(await disco.evaluate((e) => e.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName))).toEqual(expect.arrayContaining(["ob-sinal-tomba", "ob-sinal-risca"]));
+    await expect.poll(() => page.evaluate(() => (window as unknown as { comecou: string[] }).comecou)).toEqual(expect.arrayContaining(["ob-sinal-tomba", "ob-sinal-risca"]));
     await expect(risco).toHaveCount(1); await expect(chave).not.toBeChecked(); await expect(f.locator(".ob-permissao").nth(1)).toContainText("Não permitido");
   }
   await page.emulateMedia({ reducedMotion: "reduce" }); expect(await disco.evaluate((e) => e.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation).length)).toBe(0);
