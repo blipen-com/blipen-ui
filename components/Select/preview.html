@@ -1,0 +1,33 @@
+<!-- @dsCard group="Blipen UI" height=268 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Select — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+HTMLElement.prototype.focus = (function (f) { return function () { return f.call(this, { preventScroll: true }); }; })(HTMLElement.prototype.focus);
+var h = React.createElement, Fragment = React.Fragment, O = window.BlipenUI;
+var { Select } = O;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+function Pergunta() {
+  var par = React.useState(null);
+  return /* @__PURE__ */ h(Select, { label: "Pergunta de recupera\xE7\xE3o", placeholder: "Escolher", value: par[0], onChange: par[1], error: par[0] ? null : "Escolha uma pergunta.", options: [{ value: "e", label: "Primeira escola" }, { value: "r", label: "Rua da inf\xE2ncia" }] });
+}
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 280px))", gap: 24 } }, /* @__PURE__ */ h(Select, { label: "Espa\xE7o", defaultValue: "p", options: [{ value: "p", label: "Pessoal" }, { value: "f", label: "Fam\xEDlia", description: "4 pessoas" }, { value: "t", label: "Trabalho" }] }), /* @__PURE__ */ h(Select, { label: "Bloquear depois de", placeholder: "Escolha\u2026", hint: "Vale para este dispositivo.", options: [{ value: "5", label: "5 minutos" }, { value: "15", label: "15 minutos" }, { value: "60", label: "1 hora" }] }), /* @__PURE__ */ h(Pergunta, null)));
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!-- @dsCard group="Blipen UI" height=168 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Button — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment, O = window.BlipenUI;
+var { Button, IconButton } = O;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+mount(/* @__PURE__ */ h("div", { className: "col", style: { gap: 16 } }, /* @__PURE__ */ h("div", { className: "row" }, /* @__PURE__ */ h(Button, { size: "lg" }, "Desbloquear"), /* @__PURE__ */ h(Button, { size: "lg", variant: "secondary", icon: "copy" }, "Copiar senha"), /* @__PURE__ */ h(Button, { size: "lg", variant: "ghost" }, "Agora n\xE3o"), /* @__PURE__ */ h(Button, { size: "lg", variant: "destructive" }, "Excluir item"), /* @__PURE__ */ h(Button, { size: "lg", disabled: true }, "Salvar")), /* @__PURE__ */ h("div", { className: "row" }, /* @__PURE__ */ h(Button, null, "Preencher"), /* @__PURE__ */ h(Button, { variant: "secondary", icon: "plus" }, "Novo item"), /* @__PURE__ */ h(Button, { size: "sm", variant: "secondary" }, "Editar"), /* @__PURE__ */ h(IconButton, { icon: "copy", label: "Copiar" }), /* @__PURE__ */ h(IconButton, { icon: "eye", label: "Mostrar" }), /* @__PURE__ */ h(IconButton, { icon: "star", label: "Favoritar", variant: "secondary" }), /* @__PURE__ */ h(IconButton, { icon: "settings", label: "Configura\xE7\xF5es", size: "sm" }))));
+</script>
+</body>
+</html>

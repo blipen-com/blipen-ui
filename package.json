@@ -1,0 +1,72 @@
+{
+  "name": "@blipen/ui",
+  "version": "0.1.0",
+  "description": "Componentes React da Blipen: tema claro e escuro, seis idiomas e Next.js.",
+  "keywords": [
+    "react",
+    "components",
+    "design-system",
+    "nextjs",
+    "ui"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/blipen-com/blipen-ui#readme",
+  "bugs": "https://github.com/blipen-com/blipen-ui/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blipen-com/blipen-ui.git"
+  },
+  "type": "module",
+  "main": "./dist/blipen-ui.mjs",
+  "types": "./dist/blipen-ui.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/blipen-ui.d.mts",
+      "import": "./dist/blipen-ui.mjs"
+    },
+    "./servidor.mjs": {
+      "types": "./dist/servidor.d.mts",
+      "import": "./dist/servidor.mjs"
+    },
+    "./pecas/*.mjs": {
+      "types": "./dist/pecas/*.d.mts",
+      "import": "./dist/pecas/*.mjs"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./blipen-ui.css": "./dist/blipen-ui.css",
+    "./tokens.json": "./dist/tokens.json",
+    "./fonts/*": "./dist/fonts/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "!dist/blipen-ui.js",
+    "!dist/index.d.ts",
+    "!**/.DS_Store",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "TRADEMARKS.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node build/build.mjs",
+    "check": "node build/build.mjs --check",
+    "test": "node --test testes/*.test.mjs",
+    "prepack": "node build/confere-publicacao.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3"
+  }
+}

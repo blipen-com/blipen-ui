@@ -1,0 +1,28 @@
+<!-- @dsCard group="Blipen UI" height=620 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>StepDialog — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { TextField, Button } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+mount(/* @__PURE__ */ h("div", { className: "ob", style: { position: "relative", height: 560, borderRadius: 24, overflow: "hidden", display: "flex", flexDirection: "column", background: "var(--color-page)" } }, /* @__PURE__ */ h("div", { className: "ob ob-etapa" }, /* @__PURE__ */ h("div", { className: "ob-scrim" }), /* @__PURE__ */ h("div", { className: "ob-etapa__rola" }, /* @__PURE__ */ h("div", { className: "ob-step", role: "dialog", "aria-modal": "true", "aria-label": "Confirme seu e-mail" }, /* @__PURE__ */ h("div", { className: "col", style: { gap: 6 } }, /* @__PURE__ */ h("h2", { className: "text-heading", style: { margin: 0 } }, "Confirme seu e-mail"), /* @__PURE__ */ h("p", { className: "ob-muted", style: { margin: 0, fontSize: 14, lineHeight: 1.5 } }, "Enviamos um c\xF3digo de seis d\xEDgitos.")), /* @__PURE__ */ h(TextField, { label: "C\xF3digo" }), /* @__PURE__ */ h("div", { style: { display: "flex", justifyContent: "space-between", gap: 12 } }, /* @__PURE__ */ h(Button, { variant: "secondary" }, "Voltar"), /* @__PURE__ */ h(Button, null, "Continuar")))))));
+</script>
+</body>
+</html>

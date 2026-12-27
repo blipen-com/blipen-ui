@@ -1,0 +1,28 @@
+<!-- @dsCard group="Blipen UI" height=260 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ScrollArea — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { ScrollArea } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+mount(/* @__PURE__ */ h("div", { className: "ob-card ob-card--well", style: { width: 360, padding: 12, borderRadius: 28 } }, /* @__PURE__ */ h(ScrollArea, { type: "always", fade: true, maxHeight: 180, "aria-label": "Vers\xF5es" }, /* @__PURE__ */ h("div", { className: "col", style: { padding: "4px 18px 4px 10px", gap: 14 } }, ["hoje", "h\xE1 3 dias", "h\xE1 2 semanas", "h\xE1 1 m\xEAs", "h\xE1 3 meses", "h\xE1 6 meses", "h\xE1 1 ano"].map((q, i) => /* @__PURE__ */ h("div", { key: q, className: "row", style: { justifyContent: "space-between" } }, /* @__PURE__ */ h("span", null, "Vers\xE3o " + (7 - i)), /* @__PURE__ */ h("span", { className: "ob-muted" }, q)))))));
+</script>
+</body>
+</html>

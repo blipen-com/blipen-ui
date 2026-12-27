@@ -1,0 +1,63 @@
+<!-- @dsCard group="Blipen UI" height=340 width=1160 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Dial — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+.ob .cap.cap { margin: 0 0 14px; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment, O = window.BlipenUI;
+var { Button, Dial } = O;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+function Live() {
+  var st = React.useState("idle"), state = st[0], set = st[1];
+  var read = function() {
+    if (state !== "idle") return;
+    set("reading");
+    setTimeout(function() {
+      set("done");
+    }, 1400);
+    setTimeout(function() {
+      set("idle");
+    }, 3400);
+  };
+  return /* @__PURE__ */ h(Dial, { state, label: "Usar Touch ID", onClick: read });
+}
+function Seguir() {
+  var st = React.useState("idle"), state = st[0], set = st[1];
+  var go = function() {
+    if (state !== "idle") return;
+    set("reading");
+    setTimeout(function() {
+      set("done");
+    }, 1050);
+    setTimeout(function() {
+      set("idle");
+    }, 3e3);
+  };
+  return /* @__PURE__ */ h(O.NextButton, { state, label: "Desbloquear", onClick: go });
+}
+function Nota() {
+  var st = React.useState(72), n = st[0], set = st[1];
+  return /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h(Dial, { value: n, caption: "de 100", label: "Nota: " + n + " de 100" }), /* @__PURE__ */ h("div", { style: { marginTop: 20 } }, /* @__PURE__ */ h(Button, { variant: "secondary", size: "sm", onClick: function() {
+    set(n === 72 ? 94 : n === 94 ? 38 : 72);
+  } }, "Mudar a nota")));
+}
+mount(/* @__PURE__ */ h("div", { style: { display: "flex", gap: 22, alignItems: "flex-start" } }, /* @__PURE__ */ h("div", null, /* @__PURE__ */ h("p", { className: "cap" }, "Digital: toque para ver"), /* @__PURE__ */ h(Live, null)), /* @__PURE__ */ h("div", null, /* @__PURE__ */ h("p", { className: "cap" }, "Aberto"), /* @__PURE__ */ h(Dial, { state: "done", label: "Pronto" })), /* @__PURE__ */ h("div", null, /* @__PURE__ */ h("p", { className: "cap" }, "Face ID"), /* @__PURE__ */ h(Dial, { icon: "face", label: "Usar Face ID" })), /* @__PURE__ */ h("div", null, /* @__PURE__ */ h("p", { className: "cap" }, "Sem biometria"), /* @__PURE__ */ h(Dial, { icon: "lock", label: "Usar a senha" })), /* @__PURE__ */ h("div", { style: { display: "grid", justifyItems: "center" } }, /* @__PURE__ */ h("p", { className: "cap", style: { justifySelf: "start" } }, "Medidor"), /* @__PURE__ */ h(Nota, null)), /* @__PURE__ */ h("div", null, /* @__PURE__ */ h("p", { className: "cap" }, "Seguir"), /* @__PURE__ */ h("div", { style: { padding: "60px 8px" } }, /* @__PURE__ */ h(Seguir, null)))));
+</script>
+</body>
+</html>

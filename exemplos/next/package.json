@@ -1,0 +1,27 @@
+{
+  "name": "blipen-ui-exemplo-next",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Blipen UI em um projeto Next.js: todas as peças, tema e idiomas.",
+  "scripts": {
+    "pacote": "node scripts/pacote.mjs && node scripts/previas.mjs",
+    "dev": "npm run -s pacote && next dev --port 3331",
+    "build": "npm run -s pacote && next build",
+    "start": "next start --port 3330",
+    "tipos": "next typegen && tsc --noEmit",
+    "test": "playwright test",
+    "verify": "npm run build && npm run tipos && npm test"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^22",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

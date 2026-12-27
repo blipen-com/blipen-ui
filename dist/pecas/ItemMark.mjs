@@ -1,0 +1,12 @@
+"use client";
+/*! Blipen UI | Copyright (c) 2026 Blipen | MIT License: see LICENSE */
+// Gerado por `npm run build` na blipen-ui. Não edite aqui.
+import "../interno/comportamentos.mjs";
+import { Icon } from "../pecas/Icon.mjs";
+import { jsx } from "react/jsx-runtime";
+function ItemMark({ initial, icon, src, size = "md" }) {
+  const px = size === "lg" ? 30 : size === "sm" ? 18 : 22;
+  const cls = "ob-tile ob-tile--mark" + (size !== "md" ? " ob-tile--" + size : "");
+  return /* @__PURE__ */ jsx("span", { className: cls, "aria-hidden": "true", children: src ? /* @__PURE__ */ jsx("img", { src, alt: "", width: px, height: px }) : icon ? /* @__PURE__ */ jsx(Icon, { name: icon, size: px }) : initial });
+}
+export { ItemMark };

@@ -1,0 +1,28 @@
+<!-- @dsCard group="Blipen UI" height=140 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CardHeader — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment, O = window.BlipenUI;
+var { IconButton, Icon, Card, CardHeader } = O;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+mount(/* @__PURE__ */ h(Card, { style: { width: 400 } }, /* @__PURE__ */ h(CardHeader, { icon: /* @__PURE__ */ h(Icon, { name: "device" }), title: "MacBook da Marina", description: "Usado h\xE1 5 minutos", action: /* @__PURE__ */ h(IconButton, { size: "sm", icon: "more", label: "Mais a\xE7\xF5es" }) })));
+</script>
+</body>
+</html>

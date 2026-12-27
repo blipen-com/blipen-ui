@@ -1,0 +1,40 @@
+<!-- @dsCard group="Blipen UI" height=248 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>OtpInput — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment, O = window.BlipenUI;
+var { OtpInput } = O;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+function Errado(p) {
+  var par = React.useState("idle");
+  React.useEffect(function() {
+    var id = setTimeout(function() {
+      par[1]("error");
+    }, 500);
+    return function() {
+      clearTimeout(id);
+    };
+  }, []);
+  return /* @__PURE__ */ h(OtpInput, { ...p, status: par[0] });
+}
+mount(/* @__PURE__ */ h("div", { style: { width: 320 } }, /* @__PURE__ */ h(OtpInput, { label: "C\xF3digo de verifica\xE7\xE3o", separator: true, defaultValue: "482" }), /* @__PURE__ */ h("p", { className: "text-caption ob-muted", style: { marginTop: 12, marginBottom: 32 } }, "Enviamos um c\xF3digo para marina@exemplo.com."), /* @__PURE__ */ h(Errado, { label: "C\xF3digo de verifica\xE7\xE3o", separator: true, defaultValue: "482913", clearOnError: false, errorMessage: "C\xF3digo incorreto. Confira e tente de novo." })));
+</script>
+</body>
+</html>

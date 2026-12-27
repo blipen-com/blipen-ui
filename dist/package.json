@@ -1,0 +1,14 @@
+{
+  "type": "module",
+  "sideEffects": [
+    "./interno/comportamentos.mjs",
+    "./interno/movimento.mjs",
+    "./interno/dica.mjs",
+    "./interno/foco.mjs",
+    "./interno/folha.mjs",
+    "./interno/aba.mjs",
+    "./interno/etapa.mjs",
+    "./*.css",
+    "./blipen-ui.js"
+  ]
+}

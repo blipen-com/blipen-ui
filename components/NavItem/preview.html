@@ -1,0 +1,36 @@
+<!-- @dsCard group="Blipen UI" height=230 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>NavItem — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment, O = window.BlipenUI;
+var { NavItem } = O;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+var LUGARES = [["all", "Todos os itens", "128"], ["star", "Favoritos", "12"], ["shield", "Seguran\xE7a", "9"], ["archive", "Arquivo", "3"], ["trash", "Exclu\xEDdos h\xE1 pouco"]];
+function Menu() {
+  const [aberto, abre] = React.useState("all");
+  return /* @__PURE__ */ h("nav", { "aria-label": "Lugares", className: "col", style: { width: 240, gap: 4 } }, LUGARES.map(([icon, label, count]) => /* @__PURE__ */ h(NavItem, { key: icon, icon, label, count, current: aberto === icon, onClick: (e) => {
+    e.preventDefault();
+    abre(icon);
+  } })));
+}
+mount(/* @__PURE__ */ h(Menu, null));
+</script>
+</body>
+</html>

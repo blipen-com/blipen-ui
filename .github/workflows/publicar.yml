@@ -1,0 +1,24 @@
+# Publica no npm quando um lançamento é criado no GitHub. A prova de identidade é a do próprio GitHub (OIDC):
+# não existe chave do npm guardada aqui. O npm precisa ter este arquivo cadastrado como publicador confiável do pacote.
+name: Publicar
+on:
+  release: { types: [published] }
+permissions: { contents: read }
+concurrency: { group: publicar, cancel-in-progress: false }
+jobs:
+  testes:
+    uses: ./.github/workflows/testes.yml
+  publicar:
+    needs: testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, registry-url: "https://registry.npmjs.org", package-manager-cache: false }
+      - run: npm install --global npm@12.2.3 # a publicação confiável pede 11.5.1 ou mais novo
+      - run: npm ci
+      - run: npm publish --access public

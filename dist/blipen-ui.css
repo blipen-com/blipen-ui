@@ -1,0 +1,1035 @@
+/*! Blipen UI | Copyright (c) 2026 Blipen | MIT License: see LICENSE */
+/*
+ * Blipen UI: classes compartilhadas dos produtos do Blipen. Carregado depois de tokens.css; só tokens.
+ * Botões, campos, selos e controles são os itens de blipen-ui.js (window.BlipenUI); estas classes são o visual deles, o Relevo.
+ * @fim-da-cabeca */
+
+/* Em :root e em qualquer elemento com data-theme: um var() se resolve onde é declarado,
+   então um trecho da página com outro tema precisa redeclarar os apelidos. */
+:root, [data-theme] {
+  /* Fora do tokens.json: color-mix não é um valor de token. */
+  --color-surface-hover: color-mix(in srgb, var(--color-surface) 94%, var(--color-ink));
+
+  /* affectUI design tokens: os itens de src/components/ui leem estes valores. */
+  --aui-font: var(--font-sans);
+  --aui-font-mono: var(--font-mono);
+  --aui-radius-sm: var(--radius-sm);
+  --aui-radius: var(--radius-xl);
+  --aui-radius-lg: var(--radius-lg);
+  --aui-ink: var(--color-ink);
+  --aui-muted: var(--color-muted);
+  --aui-placeholder: var(--color-placeholder);
+  --aui-surface: var(--color-surface);
+  --aui-subtle: var(--color-subtle);
+  --aui-overlay: var(--color-overlay);
+  --aui-border: var(--color-border);
+  --aui-border-strong: var(--color-border-strong);
+  --aui-primary: var(--color-primary);
+  --aui-on-primary: var(--color-on-primary);
+  --aui-focus: var(--color-focus);
+  --aui-danger: var(--color-danger);
+  --aui-danger-soft: var(--color-danger-soft);
+  --aui-warning: var(--color-warning);
+  --aui-warning-soft: var(--color-warning-soft);
+  --aui-success: var(--color-success);
+  --aui-success-soft: var(--color-success-soft);
+  --aui-info: var(--color-info);
+  --aui-info-soft: var(--color-info-soft);
+  --aui-blue: var(--color-blue);
+  --aui-green: var(--color-green);
+  --aui-amber: var(--color-amber);
+  --aui-orange: var(--color-orange);
+  --aui-red: var(--color-red);
+  --aui-pink: var(--color-pink);
+  --aui-purple: var(--color-purple);
+  --aui-teal: var(--color-teal);
+  --aui-cyan: var(--color-cyan);
+  --aui-shadow-card: var(--shadow-card);
+  --aui-shadow-popover: var(--shadow-popover);
+  --aui-ease: var(--ease-out);
+}
+
+/* ---------- Base ---------- */
+
+.ob, .ob *, .ob *::before, .ob *::after { box-sizing: border-box; }
+
+.ob {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+.ob ::selection { background: var(--color-accent-soft); }
+
+.ob h1, .ob h2, .ob h3, .ob p { margin: 0; }
+
+.ob-muted { color: var(--color-muted); }
+.ob-mono { font-family: var(--font-mono); }
+.ob-num { font-variant-numeric: tabular-nums; }
+.ob-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ob-link { color: var(--color-link); text-decoration: none; }
+.ob-link:hover { text-decoration: underline; }
+.ob-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.ob-icon { display: block; flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ob-mark { display: block; flex: none; height: 16px; width: auto; fill: currentColor; }
+
+/* ---------- Pill ---------- */
+
+.ob-pill { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 12px; border-radius: var(--radius-full); background: var(--color-page); color: var(--color-muted); font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; border: 0; box-shadow: var(--sombra-tecla); }
+.ob-pill > .ob-truncate { min-width: 0; line-height: 1.5; } /* nome longo termina em reticências */
+.ob .kv dd:has(> .ob-pill) { overflow: visible; } /* a sombra da pill passa da linha */
+
+/* ---------- Superfícies ---------- */
+
+.ob-card { padding: 20px; border-radius: var(--radius-lg); background: var(--color-page); box-shadow: var(--shadow-card); border: 0; }
+.ob-card--flush { padding: 0; overflow: hidden; }
+/* Conteúdo só de leitura: afunda, para não parecer uma peça que se aperta. */
+.ob-card--well.ob-card--well { box-shadow: var(--shadow-inset-sm); }
+.ob-card--danger { border-color: color-mix(in srgb, var(--color-danger) 35%, transparent); }
+.ob-sep { height: 1px; margin: 0; border: 0; background: var(--color-border); }
+.ob-notice { display: flex; align-items: flex-start; gap: 8px; padding: 12px 18px; border-radius: 20px; background: var(--color-warning-soft); color: var(--color-warning); font-size: 13px; font-weight: 500; line-height: 20px; }
+.ob-notice > svg { flex: none; margin-top: 2px; }
+.ob-notice--danger { background: var(--color-danger-soft); color: var(--color-danger); }
+
+/* ---------- Marca do item ---------- */
+
+.ob-tile { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-raised-sm); color: var(--color-ink); font-size: 14px; font-weight: 700; line-height: 1; border: 0; }
+.ob-tile--sm { width: 28px; height: 28px; font-size: 12px; }
+.ob-tile--lg { width: 56px; height: 56px; font-size: 22px; }
+.ob-tile img { display: block; border-radius: 3px; }
+/* ---------- Lista ---------- */
+
+.ob-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ob-group { padding: 14px 12px 6px; color: var(--color-muted); font-size: 12px; font-weight: 500; line-height: 1.4; }
+/* ---------- Navegação lateral ---------- */
+
+.ob-nav { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 12px; border-radius: 999px; background: transparent; color: var(--color-muted); font-size: 13px; font-weight: 500; line-height: 1.4; letter-spacing: -0.005em; text-align: start; text-decoration: none; cursor: pointer; transition: background-color var(--duration-instant, 120ms) ease, color var(--duration-instant, 120ms) ease; }
+.ob-nav:hover { background: var(--color-page); box-shadow: var(--shadow-raised-sm); color: var(--color-ink); }
+.ob-nav > svg { flex: none; }
+.ob-nav[aria-current="page"] { background: none; color: var(--color-ink); box-shadow: none; font-weight: 600; }
+.ob-nav[aria-current="page"] > svg, .ob-nav[aria-current="page"] .ob-nav__count { color: var(--color-accent); }
+.ob-nav__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ob-nav__count { flex: none; max-width: 55%; margin-inline-start: auto; overflow: hidden; font-size: 12px; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.ob-nav:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: -2px; }
+/* o ícone de copiar da biblioteca é desenhado um terço de pixel para cima e para a esquerda */
+.ob .ui-codec__copy-icon { translate: 0.33px 0.33px; }
+/* giro: algo em andamento. O arco corre no sulco; dentro de botão destrutivo, fica na cor dele */
+.ob-giro { display: inline-flex; flex: none; vertical-align: middle; }
+/* O giro e a frase, no lugar do que ainda não chegou. Espera de até 150ms não mostra nada. Na linha de um cartão, o giro fica no lugar do ícone. */
+.ob-buscando { display: flex; align-items: center; gap: 10px; margin: 0 4px; color: var(--color-muted); font-size: 14px; line-height: 20px; animation: ob-buscando var(--duration-standard) var(--ease-out) 150ms both; }
+.ob-buscando > span:last-child { min-width: 0; }
+.ob-setrow > .ob-buscando { flex: 1; min-width: 0; gap: 16px; margin: 0; }
+.ob-setrow > .ob-buscando .ob-giro { width: 32px; justify-content: center; }
+@keyframes ob-buscando { from { opacity: 0; } }
+.ob .ui-buttonc[data-variant="destructive"] .ob-giro .ob-anel { color: inherit; }
+.ob .ui-buttonc.ui-buttonc[data-loading] .ui-buttonc__label { color: var(--color-muted); }
+/* o diálogo desenha o próprio giro: mesmo sulco, mesmo arco de pontas redondas */
+.ob .ui-dlgc__spin.ui-dlgc__spin { width: 18px; height: 18px; border: 0; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-inset-sm); animation: none; }
+.ob .ui-dlgc__spin::after { content: ""; position: absolute; inset: 1.5px; border-radius: inherit; animation: ob-gira 600ms linear infinite; background: radial-gradient(circle at 7.5px 1px, color-mix(in srgb, currentColor 50%, transparent) 0.9px, transparent 1.1px), radial-gradient(circle at 14px 8.3px, currentColor 0.9px, transparent 1.1px), conic-gradient(color-mix(in srgb, currentColor 50%, transparent), currentColor 97deg, transparent 97.5deg); -webkit-mask: radial-gradient(circle, transparent 5.4px, #000 5.6px, #000 7.4px, transparent 7.6px); mask: radial-gradient(circle, transparent 5.4px, #000 5.6px, #000 7.4px, transparent 7.6px); }
+@keyframes ob-gira { to { transform: rotate(1turn); } }
+/* sem movimento, o arco fica parado e pulsa devagar: ainda diz que algo está em andamento */
+@media (prefers-reduced-motion: reduce) { .ob-giro .ob-traco, .ob .ui-dlgc__spin::after { animation: ob-pulsa 2.4s ease-in-out infinite; } }
+@keyframes ob-pulsa { 50% { opacity: 0.45; } }
+/* ---------- Range ---------- */
+
+/* O sulco e o trecho laranja ficam atrás do controle, iguais à barra do ProgressTracker. */
+.ob-regua { position: relative; display: grid; align-items: center; }
+.ob-regua > * { grid-area: 1 / 1; }
+.ob-regua__trilho { position: relative; height: 10px; border-radius: 999px; background: var(--color-page); color: var(--color-primary); }
+.ob-strength__bars i::after, .ob-regua__trilho::after, .ob-barra__trilho::after, .ob .ui-progressc .ui-progressc__bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: none; box-shadow: var(--shadow-inset-sm); opacity: 1; animation: none; transform: none; pointer-events: none; }
+[dir="rtl"] .ob-regua__trilho .ob-traco, [dir="rtl"] .ob-barra__trilho .ob-traco, [dir="rtl"] .ob-anel .ob-traco, [dir="rtl"] .ob-etapas .ob-traco { transform: scaleX(-1); }
+.ob-range { position: relative; width: 100%; height: 26px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.ob-range::-webkit-slider-runnable-track { height: 26px; background: transparent; }
+.ob-range::-webkit-slider-thumb { box-sizing: border-box; width: 26px; height: 26px; border-radius: 999px; background: radial-gradient(circle closest-side, var(--color-primary) 32%, var(--color-page) 36%) border-box; -webkit-appearance: none; appearance: none; border: 0; box-shadow: var(--shadow-knob); }
+.ob-range::-moz-range-track { height: 26px; background: transparent; }
+.ob-range::-moz-range-thumb { box-sizing: border-box; width: 26px; height: 26px; border-radius: 999px; background: radial-gradient(circle closest-side, var(--color-primary) 32%, var(--color-page) 36%) border-box; border: 0; box-shadow: var(--shadow-knob); }
+.ob-range:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+/* ---------- ProgressBar ---------- */
+
+.ob-barra { display: grid; gap: 10px; min-width: 0; }
+.ob-barra__topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--color-ink); font-size: 13px; font-weight: 500; line-height: 18px; }
+.ob-barra__topo > :first-child { min-width: 0; }
+.ob-barra__valor { flex: none; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.ob-barra__trilho { position: relative; height: 10px; border-radius: 999px; background: var(--color-page); color: var(--color-primary); }
+.ob-barra__dica { margin: 0; color: var(--color-muted); font-size: 12px; line-height: 1.4; }
+/* sem valor: um trecho atravessa o sulco, com o degradê do traço em movimento */
+.ob-barra__trilho::before { content: ""; position: absolute; inset-block: 3px; left: 0; width: 34%; border-radius: 999px; opacity: 0; transform: translateX(-105%); transition: opacity 200ms ease; background: linear-gradient(90deg, color-mix(in srgb, currentColor 50%, transparent), currentColor); }
+.ob-barra[data-espera] .ob-barra__trilho { overflow: hidden; }
+.ob-barra[data-espera] .ob-barra__trilho::before { opacity: 1; animation: ob-barra-corre 1.5s cubic-bezier(0.45, 0.1, 0.4, 1) infinite; }
+@keyframes ob-barra-corre { from { transform: translateX(-105%); } to { transform: translateX(300%); } }
+[dir="rtl"] .ob-barra[data-espera] .ob-barra__trilho::before { animation-direction: reverse; background: linear-gradient(270deg, color-mix(in srgb, currentColor 50%, transparent), currentColor); }
+@media (prefers-reduced-motion: reduce) { .ob-barra[data-espera] .ob-barra__trilho::before { animation: none; left: 3px; width: calc(100% - 6px); transform: none; opacity: 0.5; } }
+.ob-form__topo { display: flex; align-items: center; gap: 12px; }
+.ob-form__nome { display: grid; flex: 1; gap: 2px; min-width: 0; }
+/* Janela mínima: o trilho e uma coluna. O item abre no lugar da lista, e a seção no lugar das seções, com "Voltar". */
+.ob-volta { display: none; }
+.ob-toolbar { display: flex; align-items: center; flex: none; gap: var(--element-gap); padding: 14px 12px 8px; }
+.ob-menu { width: var(--menu-width); padding: 10px; border-radius: 26px; background: var(--color-overlay); box-shadow: var(--shadow-popover); }
+.ob-menu__head { display: flex; align-items: center; gap: 6px; padding: 8px 8px 6px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+.ob-menu__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--element-gap); margin-top: 6px; padding-block: 6px 2px; padding-inline: 8px 4px; border-top: var(--border-width) solid var(--color-border); color: var(--color-muted); font-size: 12px; }
+.ob-menu__keys { display: flex; align-items: center; gap: 4px; }
+/* ---------- App mobile ---------- */
+
+/* .ob-touch liga as medidas de toque: linhas mais altas aqui, e as dos itens affectUI no fim do arquivo. */
+.ob-touch { --row-height: var(--row-height-field); }
+/* Passos para fazer fora do app: lista numerada em um sulco. */
+.ob-passos { display: grid; gap: 14px; margin: 0; padding: 18px 20px; border-radius: 24px; box-shadow: var(--shadow-inset); list-style: none; counter-reset: passo; font-size: 15px; line-height: 1.45; }
+.ob-passos li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; counter-increment: passo; }
+.ob-passos li::before { content: counter(passo); color: var(--color-accent); font-weight: 700; }
+
+.ob-app { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; background: var(--color-page); color: var(--color-ink); }
+.ob-appbar { display: flex; align-items: center; flex: none; gap: var(--element-gap); min-height: var(--appbar-height); padding: 0 var(--card-padding); padding-inline: 18px; }
+.ob-appbar__title { flex: 1; min-width: 0; overflow: hidden; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
+.ob-appbar--large { align-items: flex-end; min-height: 64px; padding-bottom: 6px; }
+.ob-appbar--large .ob-appbar__title { font-size: 28px; line-height: 1.15; letter-spacing: -0.025em; }
+.ob-app__body { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--field-padding) var(--card-padding); padding-inline: 18px; }
+.ob-app__pad { padding-inline: 18px; }
+.ob-chips { display: flex; flex: none; gap: var(--element-gap); overflow-x: auto; padding: 10px 18px 14px; scrollbar-width: none; }
+.ob-chips::-webkit-scrollbar { display: none; }
+.ob-chips > * { flex: none; }
+.ob-chips:has(.ob-fil) { overflow: visible; } /* a fileira já se resolve sozinha: a sombra fica inteira */
+
+.ob-tabbar { display: flex; flex: none; gap: 4px; padding: 6px; border-top: 0; background: var(--color-overlay); margin: 0 16px calc(10px + var(--safe-bottom, 0px)); border-radius: 28px; box-shadow: var(--shadow-popover); }
+.ob-tab { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: min-content; min-height: 52px; padding: 2px 6px; border: 0; border-radius: 22px; background: transparent; color: var(--color-muted); font-family: inherit; font-size: 11px; font-weight: 500; line-height: 1.3; cursor: pointer; }
+.ob-tab__icon { position: relative; display: grid; place-items: center; width: 44px; height: 24px; }
+.ob-tab__badge { position: absolute; top: -4px; inset-inline-end: -3px; }
+.ob-tab__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ob-tab[aria-current="page"] { color: var(--color-accent); }
+.ob-tab:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: -2px; }
+
+/* Rolagem no celular. O topo fica por cima do conteúdo: parado, some na página; com `data-rolou="sim"` em .ob-app vira uma gaveta presa no alto.
+   Com `data-recuou="sim"` o menu encolhe para uma pílula só com os ícones. O app liga os dois atributos. */
+.ob-app { --safe-top: 48px; }
+.ob-topo { position: absolute; z-index: 2; inset: 0 0 auto; }
+.ob-app:not([data-rolou="sim"]) .ob-topo { transform: translateY(var(--rolado, 0)); }
+.ob-appbar.ob-topo { min-height: calc(var(--safe-top) + 52px); padding-top: var(--safe-top); }
+.ob-appbar--large.ob-topo { min-height: 0; padding-top: calc(var(--safe-top) + 4px); }
+.ob-topo--busca { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "titulo conta mais" "busca busca busca" "filtros filtros filtros"; align-items: center; column-gap: 10px; padding: calc(var(--safe-top) + 10px) 18px 0; }
+.ob-topo--busca > .ob-appbar { display: contents; }
+.ob-topo--busca .ob-appbar__title { grid-area: titulo; }
+.ob-topo--busca .ui-icbc { grid-area: mais; }
+.ob-topo--busca .ob-app__pad { grid-area: busca; min-width: 0; padding: 12px 0 0; }
+.ob-topo--busca .ob-chips { grid-area: filtros; min-width: 0; margin: 0 -18px; }
+
+.ob-topo ~ .ob-app__body { isolation: isolate; padding-top: calc(var(--safe-top) + 52px + var(--respiro, 0px)); scrollbar-width: none; }
+.ob-topo ~ .ob-app__body::-webkit-scrollbar { display: none; }
+.ob-appbar--large.ob-topo ~ .ob-app__body { padding-top: calc(var(--safe-top) + 42px + var(--respiro, 0px)); }
+.ob-topo--busca ~ .ob-app__body { padding-top: calc(var(--safe-top) + 186px); }
+.ob-app:has(.ob-topo):has(.ob-tabbar) .ob-app__body { padding-bottom: 118px; }
+
+/* a gaveta: o tom e a sombra do que flutua */
+.ob-app[data-rolou="sim"] .ob-topo { --color-page: var(--color-overlay); --color-surface: var(--color-overlay); --aui-surface: var(--color-overlay); padding-top: calc(var(--safe-top) - 2px); border-radius: 0 0 34px 34px; background: var(--color-overlay); box-shadow: var(--shadow-popover); animation: ob-topo-prende 220ms ease both; }
+@keyframes ob-topo-prende { from { transform: translateY(-10px); opacity: 0.4; } }
+.ob-app[data-rolou="sim"] .ob-appbar.ob-topo { min-height: calc(var(--safe-top) + 56px); padding-bottom: 8px; }
+.ob-app[data-rolou="sim"] .ob-appbar--large.ob-topo { min-height: 0; padding-bottom: 16px; }
+.ob-app[data-rolou="sim"] .ob-topo .ob-appbar--large .ob-appbar__title, .ob-app[data-rolou="sim"] .ob-appbar--large.ob-topo .ob-appbar__title { padding-inline-start: 4px; font-size: 18px; letter-spacing: -0.015em; }
+.ob-app[data-rolou="sim"] .ob-topo--busca { padding-inline: 16px; }
+.ob-app[data-rolou="sim"] .ob-topo--busca .ob-app__pad { padding-top: 6px; }
+.ob-app[data-rolou="sim"] .ob-topo--busca :is(.ob-tfc-host, .ui-tfc.ui-tfc) { --h: 44px; }
+.ob-app[data-rolou="sim"] .ob-topo--busca .ob-chips { margin: 0 -16px; padding: 8px 16px 14px; border-radius: 0 0 34px 34px; }
+
+/* o menu: flutua sobre a lista, com o mesmo tom e a mesma sombra da gaveta */
+.ob-app:has(.ob-topo) .ob-tabbar { position: absolute; z-index: 2; inset: auto 0 0; transition: box-shadow 240ms ease, background-color 240ms ease, margin 240ms ease, padding 240ms ease, border-radius 240ms ease; }
+.ob-app:has(.ob-topo) .ob-tab { transition: min-height 240ms ease, color var(--duration-standard) ease; }
+.ob-app[data-recuou="sim"] .ob-tabbar { margin-inline: min(76px, max(16px, 50% - 119px)); padding: 2px 6px; border-radius: 999px; }
+.ob-app[data-recuou="sim"] .ob-tab { min-height: 44px; }
+.ob-app[data-recuou="sim"] .ob-tab__label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.ob-app:has(.ob-topo) :is(.ob-scrim, .ob-sheet) { z-index: 5; }
+
+/* Letra grande no celular. O app põe `data-letra="grande"` em .ob-app quando a letra do aparelho passa da comum, e `--topo` com a altura
+   do topo parado. Nada disto vale na letra comum. */
+.ob-app[data-letra="grande"] .ob-app__body > * { flex: none; }
+.ob-app[data-letra="grande"] :is(.ob-conta__texto > *, .ob-item__title, .ob-item__sub, .ob-hero__title, .ob-truncate, .ob-nav__label) { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
+.ob-app[data-letra="grande"] .ob-pill { line-height: 1.5; }
+.ob-app[data-letra="grande"] .ob-setrow { flex-wrap: wrap; row-gap: 8px; }
+.ob-app[data-letra="grande"] .ob-setrow .ob-setrow__text { flex: 1 0 55%; min-width: 0; overflow-wrap: anywhere; }
+.ob-app[data-letra="grande"] .ob-setrow .ob-setrow__end { margin-inline-start: auto; }
+.ob-app[data-letra="grande"] .ui-bdgc { height: auto; min-height: var(--h); padding-block: 2px; line-height: 1.3; white-space: normal; }
+/* o item de menu: o valor desce para baixo do nome */
+.ob-app[data-letra="grande"] .ob-app__body .ob-card--flush .ob-nav { flex-wrap: wrap; height: auto; min-height: 48px; padding-block: 10px; }
+.ob-app[data-letra="grande"] .ob-nav__label { flex: 1 1 60%; }
+/* a folha nunca passa do alto: quando não cabe, rola */
+.ob-app[data-letra="grande"] .ob-sheet { max-height: calc(100% - var(--safe-top)); overflow-y: auto; }
+/* o que ficava em duas colunas vai para uma */
+.ob-app[data-letra="grande"] { --colunas: minmax(0, 1fr); }
+/* a lista de escolha e a etiqueta mostram o texto inteiro */
+.ob-app[data-letra="grande"] .ui-selc :is(.ui-selc__trigger, .ui-selc__rosto) { height: auto; min-height: var(--h); padding-block: 6px; }
+.ob-app[data-letra="grande"] .ui-selc__value { overflow: visible; line-height: 1.3; overflow-wrap: anywhere; white-space: normal; }
+.ob-app[data-letra="grande"] .ui-tagc__text { overflow: visible; white-space: normal; }
+/* o título quebra e o conteúdo desce; preso no alto, volta a uma linha */
+.ob-app[data-letra="grande"]:not([data-rolou="sim"]) .ob-topo .ob-appbar__title { overflow: visible; overflow-wrap: break-word; line-height: 1.15; text-wrap-style: balance; white-space: normal; }
+.ob-app[data-letra="grande"]:not([data-rolou="sim"]) .ob-topo.ob-appbar { padding-bottom: 8px; }
+.ob-app[data-letra="grande"] .ob-topo ~ .ob-app__body { padding-top: calc(var(--topo, var(--safe-top) + 52px) + 4px + var(--respiro, 8px)); }
+/* a aba segurada, em tamanho grande (build/src/aba.js) */
+.ob-app[data-letra="grande"] .ob-tab { touch-action: none; user-select: none; -webkit-touch-callout: none; }
+.ob-aba-grande { position: absolute; z-index: 6; top: 50%; left: 50%; display: grid; justify-items: center; gap: 14px; box-sizing: border-box; min-width: 200px; max-width: calc(100% - 36px); padding: 28px 24px 24px; border-radius: 34px; background: var(--color-overlay); box-shadow: var(--shadow-popover); color: var(--color-ink); font-size: 34px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; text-align: center; transform: translate(-50%, -50%); pointer-events: none; animation: ob-aba-grande var(--duration-quick) ease; }
+.ob-aba-grande svg { width: 72px; height: 72px; }
+@keyframes ob-aba-grande { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ob-aba-grande { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ob-app .ob-topo { animation: none !important; } .ob-app :is(.ob-tabbar, .ob-tab) { transition-duration: 1ms !important; } }
+
+.ob-sheet { padding: 8px var(--card-padding) calc(var(--card-padding) + var(--safe-bottom, 0px)); border-radius: 36px 36px 0 0; background: var(--color-overlay); box-shadow: inset 0 2px 3px var(--folha-luz), 0 -10px 24px var(--folha-perto), 0 -28px 72px var(--folha-longe); }
+/* a barra: o traço tem 36 × 4px e fica 8px abaixo da borda; a área de toque é a largura da folha por touch-target.
+   --folha-vao é o espaço do traço ao título, o mesmo em todas as folhas. O gesto está em build/src/folha.js */
+/* --folha-letra: a partir desta letra, em vezes a comum, o texto de apoio rola com a lista. Quem usa é o app do celular. */
+.ob-sheet { --folha-vao: 20px; --folha-letra: 1.5; }
+.ob-sheet__grip { position: relative; height: var(--touch-target); margin: -8px calc(var(--card-padding) * -1) calc(12px + var(--folha-vao) - var(--touch-target)); cursor: grab; }
+.ob-sheet__grip::before { content: ""; position: absolute; top: 8px; left: calc(50% - 18px); width: 36px; height: 4px; border-radius: 2px; background: var(--color-border-strong); transition: scale var(--duration-quick) var(--ease-out), background-color var(--duration-quick) ease; }
+.ob-sheet__grip[data-toque]::before { scale: 1.3 1; background: var(--color-muted); }
+.ob-sheet__grip, .ob-sheet__grip + * { touch-action: none; user-select: none; -webkit-user-select: none; }
+.ob-sheet[data-puxa] .ob-sheet__grip { cursor: grabbing; }
+.ob-sheet[data-puxa]::after { content: ""; position: absolute; inset: calc(100% - 2px) 0 auto; height: 34px; background: inherit; } /* ao ceder para cima, a tela não aparece por baixo */
+@media (prefers-reduced-motion: reduce) { .ob-sheet__grip::before { transition: none; } .ob-sheet__grip[data-toque]::before { scale: none; } }
+/* na folha as peças ficam empilhadas: luz mais curta, para não virar fio branco entre uma e outra */
+.ob .ob-sheet, .ob-sheet { --shadow-raised-sm: -2px -2px 6px var(--folha-luz), 3px 3px 9px var(--folha-sombra); --folha-perto: rgba(0, 0, 0, 0.32); --folha-longe: rgba(0, 0, 0, 0.42); --folha-luz: rgba(255, 255, 255, 0.05); --folha-sombra: rgba(0, 0, 0, 0.5); }
+[data-theme="light"] .ob-sheet { --folha-perto: rgba(120, 110, 94, 0.18); --folha-longe: rgba(120, 110, 94, 0.24); --folha-luz: rgba(255, 255, 255, 0.7); --folha-sombra: rgba(150, 142, 130, 0.42); }
+.ob-scrim { position: absolute; inset: 0; background: var(--color-backdrop); backdrop-filter: blur(5px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-item, .ob-nav, .ob-frow, .ob-tab { transition-duration: 1ms; }
+}
+
+/* ---------- Editor, ajustes e escolhas ---------- */
+
+/* Escolha em grade: tipo do item novo, origem da importação. */
+.ob-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--element-gap); }
+.ob-choice { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 12px 16px; border-radius: 22px; background: var(--color-page); color: var(--color-ink); font: inherit; font-size: 14px; font-weight: 500; text-align: start; cursor: pointer; transition: background-color var(--duration-instant) ease, border-color var(--duration-instant) ease; border: 0; box-shadow: var(--shadow-raised-sm), var(--sem-dentro); }
+.ob-choice:hover { border-color: var(--color-border-strong); background: var(--color-page); color: var(--color-accent); }
+.ob-choice:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.ob-choice[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-page); box-shadow: var(--shadow-inset-sm); color: var(--color-accent); }
+/* as opções uma embaixo da outra: com muitas, só a lista rola. O espaço em volta é o da sombra delas. */
+/* não dá para escolher agora: plana, como o botão desligado, com o motivo na segunda linha. Continua recebendo o foco, para o leitor de tela dizer o motivo. */
+.ob .ob-choice.ob-choice[aria-disabled="true"], .ob .ob-choice.ob-choice[aria-disabled="true"]:hover:not(:active) { box-shadow: none; color: var(--color-muted); cursor: default; }
+.ob .ob-choice.ob-choice[aria-disabled="true"] .ob-tile { color: var(--color-muted); } /* o ícone apaga junto com o nome */
+.ob-choices--lista { grid-template-columns: minmax(0, 1fr); gap: 14px; max-height: 286px; margin: -10px; padding: 10px; overflow-y: auto; }
+
+/* Formulário do item: uma coluna de campos com o mesmo vão. */
+.ob-form { display: flex; flex-direction: column; gap: 16px; }
+.ob-form__row { display: flex; align-items: flex-end; gap: var(--element-gap); }
+/* O x-import do canvas embrulha cada componente em um host `display: contents`; por isso o seletor desce até a raiz do item. */
+.ob-form__row .ui-tfc { flex: 1; min-width: 0; }
+.ob-form__pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; align-items: flex-end; gap: var(--element-gap); }
+
+/* Ajustes: seções à esquerda, conteúdo à direita; cada linha é um texto com o controle no fim. */
+.ob-settings { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: start; }
+.ob-settings__nav { display: grid; gap: 2px; position: sticky; top: 0; }
+.ob-setrow { display: flex; align-items: center; gap: 16px; min-height: var(--row-height); padding: 12px var(--card-padding); }
+.ob-setrow__text { display: grid; flex: 1; gap: 2px; min-width: 0; font-size: 14px; line-height: 20px; }
+.ob-setrow__text small { color: var(--color-muted); font-size: 12px; line-height: 16px; }
+.ob-setrow__end { display: flex; flex: none; align-items: center; gap: var(--element-gap); }
+/* Linha dos Ajustes: o texto fica com 10 vezes o tamanho da letra (140px), ou a palavra mais longa, se for maior. Se não couber, os controles descem inteiros, no fim da linha. */
+.ob-setrows:not(.ob-step *, .ob-shell__detail *) > .ob-setrow:has(> .ob-setrow__end button):not(:has(> .ob-setrow__text > .ob-truncate)) { flex-wrap: wrap; row-gap: 8px; }
+.ob-setrows:not(.ob-step *, .ob-shell__detail *) > .ob-setrow:has(> .ob-setrow__end button):not(:has(> .ob-setrow__text > .ob-truncate)) > .ob-setrow__text { flex: 1 0 10em; min-width: min-content; max-width: 100%; }
+.ob-setrows:not(.ob-step *, .ob-shell__detail *) > .ob-setrow > .ob-setrow__end { margin-inline-start: auto; }
+/* Segredo à mostra na linha: embaixo, na largura toda, com copiar ao lado. */
+.ob-setrow__segredo { display: flex; flex: 1 0 100%; align-items: center; gap: 12px; }
+.ob-setrow__segredo > span { flex: 1; min-width: 0; }
+.ob-setrow__nota { flex: 1 0 100%; }
+.ob-setrow__nota:empty { display: none; }
+.ob-setrows > * + * { border-top: var(--border-width) solid var(--color-border); border-top-color: var(--color-border); }
+.ob-setrow .ui-swc, .ob-setrow .ui-tfc { flex: 1; min-width: 0; }
+
+/* ========== Relevo ==========
+   Tudo é da cor da base. O que se toca sobe, o que se preenche ou está ligado afunda, e só o laranja tem cor.
+   Daqui para baixo: os itens affectUI vestidos com as sombras do sistema, e as peças novas (mostrador).
+   O seletor dobrado (.ui-x.ui-x) vence o estilo do próprio item sem !important. */
+
+.ob.ob :is(h1, h2, .text-heading, .ob-hero__title, .ob-appbar__title) { font-weight: 700; letter-spacing: -0.035em; }
+
+/* ---------- Botões ---------- */
+/* O nome que não cabe quebra em outra linha e o botão cresce para baixo: nunca reticências. A curva é a metade da altura de uma linha. */
+.ob .ui-buttonc.ui-buttonc { --py: 6px; --radius: calc(max(var(--h), 1lh + 2 * var(--py)) / 2); height: auto; min-height: var(--h); padding-block: var(--py); white-space: normal; font-weight: 600; }
+.ob .ui-buttonc.ui-buttonc[data-icon-only] { padding-block: 0; }
+.ob .ui-buttonc .ui-buttonc__label { overflow: visible; text-align: center; text-overflow: clip; text-wrap-style: balance; overflow-wrap: break-word; }
+.ob .ui-buttonc .ui-buttonc__label::after { white-space: inherit; }
+.ob .ui-buttonc.ui-buttonc[data-size="sm"] { --h: var(--control-sm); --px: 14px; }
+.ob .ui-buttonc.ui-buttonc[data-size="md"] { --h: var(--control-md); --px: 16px; }
+.ob .ui-buttonc.ui-buttonc[data-size="lg"] { --h: var(--control-lg); --px: 20px; }
+.ob.ob-touch .ui-buttonc.ui-buttonc[data-size="sm"] { --h: 34px; }
+.ob.ob-touch .ui-buttonc.ui-buttonc[data-size="md"] { --h: 40px; }
+.ob.ob-touch .ui-buttonc.ui-buttonc[data-size="lg"] { --h: 52px; }
+/* O principal é do mesmo material dos outros: sobe mais (shadow-card) e o laranja fica no rótulo e no ícone. */
+.ob .ui-buttonc.ui-buttonc[data-variant="primary"] { background: var(--color-page); color: var(--color-accent); font-weight: 700; box-shadow: var(--shadow-card), var(--sem-dentro); }
+.ob .ui-buttonc.ui-buttonc[data-variant="primary"] .ui-buttonc__icon { color: var(--color-primary); }
+.ob .ui-buttonc.ui-buttonc[data-variant="primary"]:hover:not(:disabled) { background: var(--color-page); color: var(--color-accent); box-shadow: var(--shadow-raised-sm), var(--sem-dentro); }
+.ob .ui-buttonc.ui-buttonc[data-variant="primary"]:active:not(:disabled) { box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+
+/* Todo botão tem relevo. O ghost sobe igual ao secundário e se distingue pelo texto mais apagado. */
+.ob .ui-buttonc.ui-buttonc:not([data-variant="primary"]) { background: var(--color-page); box-shadow: var(--shadow-raised-sm), var(--sem-dentro); }
+.ob .ui-buttonc.ui-buttonc:not([data-variant="primary"]):active:not(:disabled) { box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+.ob .ui-buttonc.ui-buttonc[data-variant="ghost"]:hover:not(:disabled) { background: var(--color-page); color: var(--color-ink); }
+.ob .ui-buttonc.ui-buttonc:disabled { box-shadow: none; }
+.ob .ui-buttonc.ui-buttonc[data-variant="secondary"]:hover:not(:disabled) { box-shadow: var(--shadow-card), var(--sem-dentro); background: var(--color-page); }
+.ob .ui-icbc.ui-icbc { --size: 36px; border-radius: 999px; }
+.ob .ui-icbc.ui-icbc[data-size="sm"] { --size: 32px; }
+.ob.ob-touch .ui-icbc.ui-icbc { --size: 44px; }
+.ob .ui-icbc.ui-icbc[data-variant="primary"] { background: var(--color-page); color: var(--color-accent); box-shadow: var(--shadow-card), var(--sem-dentro); }
+.ob .ui-icbc.ui-icbc:not([data-variant="primary"]) { background: var(--color-page); box-shadow: var(--shadow-raised-sm), var(--sem-dentro); }
+.ob .ui-icbc.ui-icbc:not([data-variant="primary"]):hover:not(:disabled) { background: var(--color-page); color: var(--color-accent); }
+.ob .ui-icbc.ui-icbc[data-variant="primary"]:hover:not(:disabled) { background: var(--color-page); color: var(--color-accent); box-shadow: var(--shadow-raised-sm), var(--sem-dentro); }
+.ob .ui-icbc.ui-icbc[data-variant="primary"]:active:not(:disabled) { box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+.ob .ui-icbc.ui-icbc.ui-icbc[aria-pressed="true"] { background: var(--color-page); box-shadow: var(--sem-fora), var(--shadow-inset-sm); color: var(--color-accent); }
+.ob .ui-icbc.ui-icbc:not([data-variant="primary"]):active:not(:disabled) { box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+
+/* ---------- Campos: tudo que se preenche é um sulco ---------- */
+.ob .ui-tfc.ui-tfc { --h: 42px; --radius: 999px; --px: 16px; }
+.ob .ui-tfc.ui-tfc[data-size="sm"] { --h: 36px; --px: 14px; }
+.ob.ob-touch .ui-tfc.ui-tfc { --h: 50px; --px: 18px; }
+/* Select: uma peça só. O campo cresce e vira a lista; o trilho mostra a escolha */
+.ob .ui-selc.ui-selc { --h: 42px; --px: 16px; --fs: 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; color: var(--color-ink); font-size: 13px; line-height: 20px; }
+.ob .ui-selc.ui-selc[data-size="sm"] { --h: 34px; --px: 14px; --fs: 13px; }
+.ob .ui-selc.ui-selc[data-disabled] { opacity: 0.55; }
+.ob .ui-selc__head { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.ob .ui-selc__label { min-width: 0; font-weight: 500; overflow-wrap: anywhere; cursor: default; }
+.ob .ui-selc__optional { flex: none; color: var(--color-muted); font-size: 12px; line-height: 16px; }
+.ob .ui-selc :is(.ui-selc__trigger, .ui-selc__rosto) { display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: 100%; min-width: 0; height: var(--h); margin: 0; padding: 0 calc(var(--px) - 2px) 0 var(--px); border: 0; border-radius: calc(var(--h) / 2); color: var(--color-ink); font: inherit; font-size: var(--fs); font-weight: 400; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ob .ui-selc__trigger:disabled { cursor: not-allowed; }
+.ob .ui-selc__value { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ob .ui-selc__value[data-empty] { color: var(--color-placeholder); }
+.ob .ui-selc__icon { display: grid; flex: none; place-items: center; width: 16px; height: 16px; color: var(--color-muted); }
+.ob .ui-selc__icon > :is(svg, img) { display: block; width: 16px; height: 16px; }
+.ob .ui-selc__chevron { display: grid; flex: none; place-items: center; width: 16px; height: 16px; color: var(--color-muted); }
+.ob .ui-selc__rosto .ui-selc__chevron { rotate: 180deg; transition: rotate 300ms var(--ease-out); animation: ob-seta 300ms var(--ease-out); }
+.ob [data-saindo] > .ui-selc__rosto .ui-selc__chevron { rotate: 0deg; }
+@keyframes ob-seta { from { rotate: 0deg; } }
+.ob .ui-selc__list { --longe: rgba(0, 0, 0, 0.5); position: fixed; inset: auto; z-index: 1000; box-sizing: border-box; display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; border-radius: calc(var(--h) / 2); background: var(--color-page); box-shadow: var(--shadow-card), 12px 20px 38px var(--longe); color: var(--color-ink); font: inherit; overflow: hidden; }
+[data-theme="light"] .ob .ui-selc__list, [data-theme="light"].ob .ui-selc__list { --longe: rgba(120, 110, 94, 0.3); }
+.ob .ui-selc__list[data-up] { flex-direction: column-reverse; }
+.ob .ui-selc__list::backdrop { display: none; }
+.ob .ui-selc .ui-selc__rosto { flex: none; }
+.ob .ui-selc__list[data-rolavel] .ui-selc__rola { overflow-y: auto; }
+.ob .ui-selc__rola { flex: 1; min-height: 0; overflow: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; }
+.ob .ui-selc__corpo { position: relative; display: block; padding: 2px 8px 10px; padding-inline-start: 32px; }
+.ob .ui-selc__list[data-up] .ui-selc__corpo { padding-block: 10px 2px; }
+.ob .ui-selc__trilho { position: absolute; inset-block: 8px 16px; inset-inline-start: 16px; width: 8px; border-radius: 999px; box-shadow: var(--shadow-inset-sm); }
+.ob .ui-selc__list[data-up] .ui-selc__trilho { inset-block: 16px 8px; }
+.ob .ui-selc__marca { position: absolute; top: 0; inset-inline-start: 18px; width: 4px; border-radius: 999px; background: var(--color-primary); transition: transform 360ms cubic-bezier(0.4, 0.1, 0.2, 1), opacity var(--duration-quick) ease; }
+.ob .ui-selc__marca[data-fora] { opacity: 0; transition: none; }
+.ob .ui-selc__glow { position: absolute; top: 0; inset-inline: 32px 8px; border-radius: 19px; box-shadow: var(--shadow-raised-sm); pointer-events: none; transition: transform 200ms var(--ease-out), height 200ms var(--ease-out); animation: ob-gaveta-cor 200ms ease both; }
+.ob .ui-selc__option { position: relative; display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 38px; padding: 8px 14px; font-size: var(--fs); line-height: 20px; cursor: pointer; user-select: none; -webkit-user-select: none; transition: color var(--duration-standard) ease; }
+.ob .ui-selc__option[aria-selected="true"] { color: var(--color-accent); font-weight: 600; }
+.ob .ui-selc__option[aria-selected="true"] .ui-selc__icon { color: var(--color-accent); }
+.ob .ui-selc__option[aria-disabled] { color: var(--color-placeholder); cursor: default; }
+.ob .ui-selc__text { display: grid; flex: 1; min-width: 0; }
+.ob .ui-selc__text > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ob .ui-selc__option-hint { color: var(--color-muted); font-size: 12px; font-weight: 400; line-height: 16px; }
+.ob .ui-selc__message { margin: 0; color: var(--color-muted); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .ob .ui-selc__list * { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+.ob.ob-touch .ui-selc.ui-selc[data-size="lg"] { --h: 50px; }
+.ob .ui-tfc .ui-tfc__box.ui-tfc__box, .ob .ui-tagc .ui-tagc__box.ui-tagc__box, .ob .ui-tac .ui-tac__box.ui-tac__box { background: var(--color-page); box-shadow: var(--shadow-inset); }
+.ob .ui-tagc .ui-tagc__box.ui-tagc__box { min-height: 42px; gap: 8px; padding: 8px 10px; border-radius: 22px; }
+.ob .ui-tac .ui-tac__box.ui-tac__box { border-radius: 22px; }
+.ob .ui-tac .ui-tac__input { padding: 12px 16px; }
+/* Em uso, o campo afunda mais; o laranja fica no cursor e no ícone. Sem contorno. */
+.ob :is(.ui-tfc__box, .ui-tagc__box, .ui-tac__box) { transition: box-shadow var(--duration-quick) ease; }
+.ob .ui-tfc .ui-tfc__box.ui-tfc__box:focus-within, .ob .ui-tagc .ui-tagc__box.ui-tagc__box:focus-within, .ob .ui-tac .ui-tac__box.ui-tac__box:focus-within { box-shadow: var(--shadow-inset-focus); }
+.ob :is(.ui-tfc, .ui-tagc, .ui-tac) :is(input, textarea) { caret-color: var(--color-primary); }
+.ob :is(.ui-tfc__box, .ui-tagc__box):focus-within > :not(button, input, .ui-tagc__chip) > svg, .ob :is(.ui-tfc__box, .ui-tagc__box):focus-within > svg { color: var(--color-accent); }
+/* Erro: o sulco ganha sombra no tom do perigo, com a mensagem embaixo. */
+.ob .ui-tfc .ui-tfc__action.ui-tfc__action, .ob .ui-dlgc .ui-dlgc__close.ui-dlgc__close { border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-raised-sm); }
+.ob .ui-dlgc .ui-dlgc__close.ui-dlgc__close { background: var(--color-overlay); }
+.ob .ui-dlgc .ui-dlgc__btn.ui-dlgc__btn { background: var(--color-page); height: 40px; font-size: 13px; padding: 0 18px; border-radius: 999px; font-weight: 600; box-shadow: var(--shadow-raised-sm), var(--sem-dentro); }
+.ob .ui-dlgc .ui-dlgc__btn.ui-dlgc__btn[data-tone="primary"] { background: var(--color-page); color: var(--color-accent); font-weight: 700; box-shadow: var(--shadow-card), var(--sem-dentro); }
+.ob .ui-dlgc .ui-dlgc__btn.ui-dlgc__btn[data-tone="danger"] { background: var(--color-page); color: var(--color-danger); }
+.ob .ui-selc .ui-selc__trigger.ui-selc__trigger { background: var(--color-page); box-shadow: var(--shadow-raised-sm); }
+.ob .ui-tagc .ui-tagc__chip { border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-raised-sm); padding-inline: 12px 5px; }
+
+/* Código recebido: cada dígito é um sulco; o que está em uso afunda mais. */
+.ob .ui-otpc.ui-otpc { --ui-otpc-accent: var(--color-primary); --ui-otpc-danger: var(--color-danger); }
+.ob .ui-otpc .ui-otpc__box.ui-otpc__box { border-radius: 14px; background: var(--color-page); box-shadow: var(--shadow-inset-sm); }
+.ob .ui-otpc .ui-otpc__ring.ui-otpc__ring { border-radius: 14px; box-shadow: var(--shadow-inset-focus); }
+.ob .ui-otpc .ui-otpc__caret { width: 2px; }
+/* Azul fixo dos itens: aqui o destaque é o laranja da marca. */
+.ob .ui-segc.ui-segc { --ui-segc-accent: var(--color-accent); --ui-segc-accent-soft: var(--color-accent-soft); }
+.ob .ui-pgc.ui-pgc { --ui-pgc-accent: var(--color-accent); }
+.ob .ui-nsc.ui-nsc { --ui-nsc-accent: var(--color-accent); --ui-nsc-accent-bg: var(--color-accent-soft); }
+
+/* ---------- Chaves e escolhas ---------- */
+.ob .ui-swc.ui-swc { --w: 46px; --h: 26px; --ui-swc-off: var(--color-page); --ui-swc-off-hover: var(--color-page); --ui-swc-on: var(--color-primary); --ui-swc-on-hover: var(--color-primary); }
+.ob .ui-swc .ui-swc__track.ui-swc__track { box-shadow: var(--shadow-inset-sm); }
+.ob .ui-swc .ui-swc__input:checked + .ui-swc__track.ui-swc__track { box-shadow: var(--shadow-inset-primary); }
+.ob .ui-swc .ui-swc__track.ui-swc__track .ui-swc__thumb.ui-swc__thumb { background: var(--color-page); box-shadow: var(--shadow-knob); }
+.ob .ui-segc.ui-segc { --ui-segc-h: 40px; border-radius: 999px; }
+.ob .ui-segc.ui-segc[data-size="sm"] { --ui-segc-h: 36px; --ui-segc-px: 12px; }
+.ob.ob-touch .ui-segc.ui-segc[data-size] { --ui-segc-h: 44px; --ui-segc-px: 16px; }
+.ob .ui-segc.ui-segc[data-variant="tray"] { background: var(--color-page); box-shadow: var(--shadow-inset); }
+.ob .ui-segc.ui-segc :is(.ui-segc__opt, .ui-segc__pill) { border-radius: 999px; }
+.ob .ui-segc.ui-segc .ui-segc__opt { font-weight: 600; }
+.ob .ui-segc.ui-segc .ui-segc__label { display: block; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* um nome longo não toma a bandeja */
+.ob .ui-segc.ui-segc[data-variant] .ui-segc__pill { background: var(--color-page); box-shadow: var(--shadow-knob); }
+.ob .ui-segc.ui-segc[data-variant="underline"] .ui-segc__opt { box-shadow: none; }
+/* separado: cada opção é um botão. As livres sobem; a escolhida afunda no lugar. A folga de 12px deixa a sombra inteira */
+.ob .ui-segc.ui-segc[data-variant="buttons"] { --ui-segc-ring: 12px; --ui-segc-gap: 10px; border-radius: 0; }
+.ob .ui-segc.ui-segc[data-variant="buttons"] .ui-segc__opt { background: var(--color-page); box-shadow: var(--shadow-raised-sm), var(--sem-dentro); transition: box-shadow var(--duration-calm) var(--ease-out), color var(--duration-standard) ease; }
+.ob .ui-segc.ui-segc[data-variant="buttons"] .ui-segc__opt[data-active] { color: var(--color-accent); box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+.ob .ui-segc.ui-segc[data-variant="buttons"] .ui-segc__pill { display: none; }
+@media (hover: hover) { .ob .ui-segc.ui-segc[data-variant="buttons"] .ui-segc__opt:not([data-active]):not(:disabled):hover { background-color: var(--color-page); box-shadow: var(--shadow-card), var(--sem-dentro); } }
+.ob .ui-segc.ui-segc:not([data-variant="tray"]) .ui-segc__pill { box-shadow: var(--shadow-inset-sm); }
+/* a fileira que não cabe (build/src/filtros.jsx): rola de lado só com botões inteiros. Quem fica de fora encolhe até virar uma
+   bolinha na ponta; se for o escolhido, a bolinha é laranja. Posição e tamanho vêm do script, quadro a quadro. */
+.ob .ob-fil { --ob-fil-h: 40px; --ob-fil-px: 14px; --ob-fil-fs: 13px; position: relative; flex: 1 1 auto; box-sizing: border-box; width: 100%; min-width: 0; height: var(--ob-fil-h); touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.ob .ob-fil[data-size="sm"] { --ob-fil-h: 36px; --ob-fil-px: 12px; --ob-fil-fs: 12px; }
+.ob.ob-touch .ob-fil, .ob .ob-touch .ob-fil { --ob-fil-h: 44px; --ob-fil-px: 16px; }
+.ob .ob-fil[data-disabled] { opacity: 0.5; pointer-events: none; }
+.ob .ob-fil__opt { position: absolute; top: 0; left: 0; margin: 0; padding: 0; border: 0; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-raised-sm), var(--sem-dentro); color: var(--color-muted); font-family: inherit; font-size: var(--ob-fil-fs); font-weight: 600; line-height: 20px; white-space: nowrap; cursor: pointer; transition: box-shadow var(--duration-calm) var(--ease-out), color var(--duration-standard) ease, background-color var(--duration-standard) ease; }
+.ob .ob-fil__opt[data-active] { color: var(--color-accent); box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+.ob .ob-fil__opt[data-active][data-bolinha] { background: var(--color-primary); box-shadow: var(--sem-fora), var(--shadow-inset-primary); }
+.ob .ob-fil__opt:disabled { cursor: not-allowed; }
+.ob .ob-fil__opt:disabled .ob-fil__txt { color: color-mix(in srgb, currentColor 50%, transparent); }
+.ob .ob-fil__opt:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.ob .ob-fil__txt { position: absolute; top: 50%; left: 50%; display: inline-flex; align-items: center; gap: 6px; transform: translate(-50%, -50%); }
+.ob .ob-fil__nome { max-width: 240px; overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; } /* o mesmo limite da bandeja */
+.ob .ob-app[data-letra="grande"] .ob-fil__nome, .ob.ob-app[data-letra="grande"] .ob-fil__nome { max-width: 340px; }
+.ob .ob-fil__txt small { color: var(--color-muted); font-size: 11px; font-weight: 500; }
+@media (hover: hover) { .ob .ob-fil__opt:not([data-active]):not(:disabled):hover { color: var(--color-ink); box-shadow: var(--shadow-card), var(--sem-dentro); } }
+/* ---------- Erro: a gaveta ----------
+   O campo com erro vira a tampa de uma gaveta afundada, em tom carmim, com o aviso dentro. Vale igual para todos os campos.
+   A gaveta é o ::before da raiz: uma peça da grade que passa por trás da caixa e da mensagem. */
+.ob :is(.ui-tfc, .ui-tac, .ui-selc, .ui-nmic, .ui-tagc, .ui-fldc, .ui-chkc)[data-invalid] {
+  --linha: 1; --folga: 5px; position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start;
+}
+.ob :is(.ui-tfc, .ui-tac, .ui-selc, .ui-nmic, .ui-tagc, .ui-fldc)[data-invalid]:has(> [class*="__head"]) { --linha: 2; }
+.ob :is(.ui-tfc, .ui-tac, .ui-selc, .ui-nmic, .ui-tagc, .ui-fldc)[data-invalid] > [class*="__head"] { grid-row: 1; }
+.ob :is(.ui-tfc, .ui-tac, .ui-selc, .ui-nmic, .ui-tagc, .ui-fldc, .ui-chkc)[data-invalid] > :not(style, [class*="__head"], [class*="__foot"], [class*="__message"], [class*="__error"], [class*="__sr"], [class*="__list"]) { grid-area: var(--linha) / 1; min-width: 0; }
+.ob :is(.ui-tfc, .ui-tac, .ui-selc, .ui-nmic, .ui-tagc, .ui-fldc, .ui-chkc)[data-invalid]::before {
+  content: ""; grid-area: var(--linha) / 1; z-index: -1; margin: calc(var(--folga) * -1); border-radius: calc(var(--h, 44px) / 2 + var(--folga));
+  background: var(--color-danger-soft); box-shadow: var(--shadow-inset-sm); pointer-events: none; animation: ob-gaveta-cor 240ms ease both;
+}
+/* com mensagem: a gaveta desce até ela, e a linha de baixo abre de 0 até a altura do texto */
+.ob :is(.ui-tfc, .ui-tac, .ui-tagc, .ui-fldc)[data-invalid]:has(> [class*="__foot"])::before,
+.ob :is(.ui-selc, .ui-nmic)[data-invalid]:has(> [class*="__message"])::before, .ob .ui-chkc[data-invalid]:has(> .ui-chkc__error)::before { grid-row: var(--linha) / span 2; margin-bottom: 0; }
+.ob :is(.ui-tfc, .ui-tac, .ui-tagc, .ui-fldc)[data-invalid]:has(> [class*="__foot"]) > :not(style, [class*="__head"], [class*="__foot"], [class*="__sr"]),
+.ob :is(.ui-selc, .ui-nmic)[data-invalid]:has(> [class*="__message"]) > :not(style, [class*="__head"], [class*="__message"], [class*="__sr"], [class*="__list"]) { margin-bottom: -6px; }
+.ob :is(.ui-tfc, .ui-tac, .ui-tagc, .ui-fldc)[data-invalid]:has(> [class*="__foot"]), .ob :is(.ui-selc, .ui-nmic)[data-invalid]:has(> [class*="__message"]), .ob .ui-chkc[data-invalid]:has(> .ui-chkc__error) { grid-template-rows: auto 1fr; animation: ob-gaveta 340ms cubic-bezier(0.3, 0.8, 0.3, 1); }
+.ob :is(.ui-tfc, .ui-tac, .ui-selc, .ui-nmic, .ui-tagc, .ui-fldc)[data-invalid]:has(> [class*="__head"]):has(> :is([class*="__foot"], [class*="__message"])) { grid-template-rows: auto auto 1fr; animation-name: ob-gaveta-rotulo; }
+.ob :is(.ui-tfc, .ui-tac, .ui-tagc, .ui-fldc)[data-invalid] > [class*="__foot"], .ob :is(.ui-selc, .ui-nmic)[data-invalid] > [class*="__message"], .ob .ui-chkc[data-invalid] > .ui-chkc__error { grid-area: calc(var(--linha) + 1) / 1; min-height: 0; overflow: hidden; }
+.ob :is(.ui-tfc, .ui-tac, .ui-selc, .ui-nmic, .ui-tagc, .ui-fldc)[data-invalid] :is(.ui-tfc__message, .ui-tac__message, .ui-selc__message, .ui-nmic__message, .ui-tagc__message, .ui-fldc__message),
+.ob .ui-chkc[data-invalid] .ui-chkc__error.ui-chkc__error {
+  position: relative; box-sizing: border-box; margin: 0; padding-block: 9px 10px; padding-inline: 40px 14px; font-size: 13px; line-height: 18px; color: var(--color-danger); animation: ob-aviso 300ms ease both;
+}
+.ob :is(.ui-tfc, .ui-tac, .ui-selc, .ui-nmic, .ui-tagc, .ui-fldc)[data-invalid] :is(.ui-tfc__message, .ui-tac__message, .ui-selc__message, .ui-nmic__message, .ui-tagc__message, .ui-fldc__message)::before,
+.ob .ui-chkc[data-invalid] .ui-chkc__error::before {
+  content: ""; position: absolute; inset-block-start: 9px; inset-inline-start: 14px; width: 18px; height: 18px; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.500v5M12 16.200v.1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ob [data-invalid] > [class*="__foot"] > [class*="__count"] { padding-block: 10px; padding-inline-end: 14px; }
+/* a tampa: a caixa fica solta sobre a gaveta; em uso, volta a afundar */
+.ob :is(.ui-tfc, .ui-fldc)[data-invalid] .ui-tfc__box.ui-tfc__box.ui-tfc__box, .ob :is(.ui-tac, .ui-fldc)[data-invalid] .ui-tac__box.ui-tac__box.ui-tac__box, .ob :is(.ui-tagc, .ui-fldc)[data-invalid] .ui-tagc__box.ui-tagc__box.ui-tagc__box,
+.ob :is(.ui-nmic, .ui-fldc)[data-invalid] .ui-nmic__box.ui-nmic__box.ui-nmic__box, .ob :is(.ui-selc, .ui-fldc)[data-invalid] .ui-selc__trigger.ui-selc__trigger.ui-selc__trigger { background: var(--color-page); box-shadow: var(--shadow-lid); animation: none; }
+.ob :is(.ui-tfc, .ui-fldc)[data-invalid] .ui-tfc__box.ui-tfc__box.ui-tfc__box:focus-within, .ob :is(.ui-tac, .ui-fldc)[data-invalid] .ui-tac__box.ui-tac__box.ui-tac__box:focus-within, .ob :is(.ui-tagc, .ui-fldc)[data-invalid] .ui-tagc__box.ui-tagc__box.ui-tagc__box:focus-within,
+.ob :is(.ui-nmic, .ui-fldc)[data-invalid] .ui-nmic__box.ui-nmic__box.ui-nmic__box:focus-within { box-shadow: var(--shadow-inset-focus); }
+/* campo dentro de FormField: a gaveta é uma só */
+.ob .ui-fldc[data-invalid] :is(.ui-tfc, .ui-tac, .ui-selc, .ui-nmic, .ui-tagc, .ui-chkc)[data-invalid]::before { content: none; }
+/* campo e botão na mesma linha: o botão acompanha o campo, não a gaveta */
+.ob .ob-setrow:has(.ui-tfc[data-invalid]) { align-items: flex-start; }
+.ob .ob-setrow:has(.ui-tfc[data-invalid]) .ui-buttonc { margin-top: 3px; }
+/* caixa de seleção: a gaveta tem a largura do texto; o aviso alinha com o rótulo e o ícone com a caixa */
+.ob .ui-chkc[data-invalid]:not([data-variant="card"]) { width: fit-content; max-width: 100%; }
+.ob .ui-chkc[data-invalid]:has(> .ui-chkc__error)::before { margin: -8px -12px 0; border-radius: 22px; }
+.ob .ui-chkc[data-invalid] .ui-chkc__error.ui-chkc__error { padding-block: 5px 9px; padding-inline: calc(var(--ob-caixa) + 12px) 0; }
+.ob .ui-chkc[data-invalid] .ui-chkc__error::before { inset-block-start: 5px; inset-inline-start: 2px; }
+.ob .ui-chkc[data-variant="card"][data-invalid]:has(> .ui-chkc__error)::before { margin: calc(var(--folga) * -1) calc(var(--folga) * -1) 0; border-radius: 27px; }
+.ob .ui-chkc[data-variant="card"][data-invalid] .ui-chkc__error.ui-chkc__error { padding-block: 5px 10px; padding-inline: calc(var(--ob-caixa) + 30px) 18px; }
+.ob .ui-chkc[data-variant="card"][data-invalid] .ui-chkc__error::before { inset-inline-start: 20px; }
+/* código: a mensagem do item já abre e fecha; a gaveta passa por trás das casas e dela */
+/* a primeira coluna tem a largura das casas: a gaveta e a mensagem acompanham, sem sobra ao lado */
+.ob .ui-otpc.ui-otpc { position: relative; isolation: isolate; grid-template-columns: max-content minmax(0, 1fr); --col: 1; }
+.ob .ui-otpc.ui-otpc[data-align="center"] { grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr); --col: 2; }
+.ob .ui-otpc::before { content: ""; grid-area: 1 / var(--col) / span 2; z-index: -1; justify-self: stretch; margin: -8px -12px 0; border-radius: 22px; background: var(--color-danger-soft); box-shadow: var(--shadow-inset-sm); opacity: 0; transition: opacity 240ms ease; pointer-events: none; }
+.ob .ui-otpc[data-error]::before { opacity: 1; }
+.ob .ui-otpc > .ui-otpc__field { grid-area: 1 / var(--col); }
+.ob .ui-otpc > .ui-otpc__msg { grid-area: 2 / var(--col); width: 0; min-width: 100%; }
+.ob .ui-otpc > .ui-otpc__resend { grid-area: 3 / 1 / auto / -1; }
+.ob .ui-otpc[data-error] > .ui-otpc__resend { margin-top: 12px; }
+.ob .ui-otpc[data-error] .ui-otpc__box.ui-otpc__box { box-shadow: var(--shadow-lid); }
+.ob .ui-otpc .ui-otpc__msg-text.ui-otpc__msg-text { padding-bottom: 9px; font-size: 13px; line-height: 18px; color: var(--color-danger); }
+.ob .ui-otpc .ui-otpc__alert.ui-otpc__alert { width: 18px; height: 18px; margin-inline-end: 8px; vertical-align: -4px; stroke: var(--color-danger); }
+/* o erro saiu: a gaveta fecha antes de ir embora */
+.ob .ob-fechando.ob-fechando[data-invalid][data-invalid] { grid-template-rows: auto 0fr; animation: ob-gaveta-fecha 260ms cubic-bezier(0.4, 0, 0.3, 1) both; }
+.ob .ob-fechando.ob-fechando[data-invalid][data-invalid]:has(> [class*="__head"]) { animation-name: ob-gaveta-rotulo-fecha; }
+.ob .ob-fechando.ob-fechando[data-invalid]::before { animation: ob-gaveta-cor 240ms ease reverse both; }
+.ob .ob-fechando.ob-fechando[data-invalid] :is([class*="__message"], .ui-chkc__error) { animation: ob-aviso-sai 160ms ease both; }
+@keyframes ob-gaveta { from { grid-template-rows: auto 0fr; } to { grid-template-rows: auto 1fr; } }
+@keyframes ob-gaveta-rotulo { from { grid-template-rows: auto auto 0fr; } to { grid-template-rows: auto auto 1fr; } }
+@keyframes ob-gaveta-fecha { from { grid-template-rows: auto 1fr; } to { grid-template-rows: auto 0fr; } }
+@keyframes ob-gaveta-rotulo-fecha { from { grid-template-rows: auto auto 1fr; } to { grid-template-rows: auto auto 0fr; } }
+@keyframes ob-gaveta-cor { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ob-aviso { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes ob-aviso-sai { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ob [data-invalid], .ob [data-invalid]::before, .ob [data-invalid] :is([class*="__message"], .ui-chkc__error) { animation-duration: 1ms !important; } .ob .ui-otpc::before { transition: none; } }
+
+/* Caixa de seleção: um sulco vazio; marcada, o mesmo sulco com o sinal em laranja. Sem contorno e sem fundo cheio. */
+.ob .ui-chkc { --ob-caixa: 22px; }
+.ob .ui-chkc .ui-chkc__row { gap: 12px; }
+.ob .ui-chkc .ui-chkc__control { width: var(--ob-caixa); height: var(--ob-caixa); margin-top: -1px; }
+.ob .ui-chkc .ui-chkc__box.ui-chkc__box, .ob .ui-chkc .ui-chkc__row .ui-chkc__input:not(:disabled) + .ui-chkc__box.ui-chkc__box {
+  width: var(--ob-caixa); height: var(--ob-caixa); border: 0; border-radius: 8px;
+  background: color-mix(in srgb, var(--color-page) 92%, #000); box-shadow: var(--shadow-inset-sm); color: var(--color-accent);
+}
+.ob .ui-chkc[data-invalid] .ui-chkc__row .ui-chkc__input:not(:checked) + .ui-chkc__box.ui-chkc__box { box-shadow: var(--shadow-inset-danger); }
+.ob .ui-chkc .ui-chkc__mark.ui-chkc__mark { width: 18px; height: 18px; color: var(--color-accent); stroke-width: 2.4; }
+.ob .ui-chkc .ui-chkc__error { margin-inline-start: calc(var(--ob-caixa) + 12px); }
+.ob .ui-chkc[data-variant="card"] .ui-chkc__row.ui-chkc__row { padding: 16px 18px; border-radius: 22px; background: var(--color-page); box-shadow: var(--shadow-raised-sm), var(--sem-dentro); }
+.ob .ui-chkc[data-variant="card"] .ui-chkc__row.ui-chkc__row:has(.ui-chkc__input:checked) { background: var(--color-page); box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+.ob .ui-bdgc.ui-bdgc { border-radius: 999px; padding-inline: 8px; }
+.ob .ob-tile--sm.ob-tile--sm { width: 32px; height: 32px; }
+.ob .ob-tile--lg.ob-tile--lg { width: 72px; height: 72px; font-size: 26px; box-shadow: var(--shadow-card); }
+.ob svg[aria-label="Blipen"] { color: var(--color-primary); }
+.ob .ui-avtc .ui-avtc__initials.ui-avtc__initials { background: none; color: var(--color-ink); }
+/* A marca de uma linha não é botão: fica lisa, direto na peça. O relevo é da linha. Vale também para a pessoa ou conta dentro dela. */
+.ob .ob-tile--mark:not(.ob-tile--lg) { background: none; box-shadow: none; font-size: 17px; }
+.ob .ob-tile--mark.ob-tile--sm { font-size: 15px; }
+.ob .ob-card--flush.ob-setrows { padding: 6px 4px; }
+
+/* A ficha do item: cada campo é o seu próprio sulco. */
+.ob .ob-card--flush:has(> .ob-fields), .ob .ob-card--flush:has(> .ob-list), .ob .ob-app__body .ob-card--flush:has(.ob-nav) { overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+.ob .ob-card--flush:has(> .ob-list) { padding: 4px 0 !important; }
+/* Ações em lista no celular: a mesma peça que sobe das linhas de item. */
+.ob .ob-app__body .ob-card--flush:has(.ob-nav) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 0 !important; }
+.ob .ob-app__body .ob-card--flush .ob-nav { height: 48px; padding: 0 16px; background: var(--color-page); box-shadow: var(--shadow-raised-sm); color: var(--color-ink); }
+.ob .ob-app__body .ob-card--flush .ob-nav:active { box-shadow: var(--shadow-inset-sm); }
+/* Ações rápidas: peças soltas, duas por linha. */
+.ob-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ob-acts > .ob-group { grid-column: 1 / -1; }
+.ob .ob-acts .ob-nav { height: 40px; background: var(--color-page); box-shadow: var(--shadow-raised-sm); color: var(--color-ink); }
+.ob .ob-acts .ob-nav:hover { box-shadow: var(--shadow-card); }
+.ob .ob-acts .ob-nav:active { box-shadow: var(--shadow-inset-sm); }
+/* ---------- Diálogos, menus ---------- */
+/* A janela usa uma margem só, --dlg (28px), dos quatro lados: título, fechar, campo e botões param na mesma linha.
+   O relevo é o mesmo de um cartão, só que mais alto: luz em cima à esquerda, sombra embaixo à direita, borda com espessura.
+   No claro ela é da cor da base e o fundo escurece um pouco; quase branca, a luz sumiria. */
+.ob .ui-dlgc.ui-dlgc, .ob-etapa.ob-touch, .ob-etapa { --dlg: 28px; --dlg-base: var(--color-overlay); --dlg-luz: rgba(255, 255, 255, 0.075); --dlg-perto: rgba(0, 0, 0, 0.5); --dlg-longe: rgba(0, 0, 0, 0.6); --dlg-quina: rgba(255, 255, 255, 0.1); --dlg-pe: rgba(0, 0, 0, 0.3); }
+.ob[data-theme="light"] .ui-dlgc.ui-dlgc, [data-theme="light"] .ob .ui-dlgc.ui-dlgc, .ob [data-theme="light"] .ui-dlgc.ui-dlgc, .ob-etapa.ob-touch[data-theme="light"], .ob-etapa[data-theme="light"] { --dlg-base: var(--color-page); --dlg-luz: rgba(255, 255, 255, 0.64); --dlg-perto: rgba(108, 96, 78, 0.42); --dlg-longe: rgba(92, 80, 62, 0.4); --dlg-quina: rgba(255, 255, 255, 0.95); --dlg-pe: rgba(140, 130, 114, 0.3); }
+.ob .ui-dlgc .ui-dlgc__panel.ui-dlgc__panel { --color-page: var(--dlg-base); --color-surface: var(--dlg-base); --aui-surface: var(--dlg-base); border-radius: 32px; background: var(--dlg-base); box-shadow: inset 2px 2px 3px var(--dlg-quina), inset -2px -3px 5px var(--dlg-pe), -10px -10px 26px var(--dlg-luz), 10px 12px 26px var(--dlg-perto), 26px 36px 72px -8px var(--dlg-longe); }
+.ob .ui-dlgc .ui-dlgc__head.ui-dlgc__head { gap: 16px; padding: var(--dlg) var(--dlg) 0; }
+.ob .ui-dlgc .ui-dlgc__head.ui-dlgc__head:last-child { padding-bottom: var(--dlg); }
+.ob .ui-dlgc .ui-dlgc__heading { gap: 6px; }
+.ob .ui-dlgc .ui-dlgc__title { font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.025em; }
+.ob .ui-dlgc .ui-dlgc__desc { color: var(--color-muted); font-size: 14px; line-height: 21px; text-wrap: pretty; }
+.ob .ui-dlgc .ui-dlgc__panel .ui-dlgc__close.ui-dlgc__close { width: 36px; height: 36px; margin: -5px 0; background: var(--dlg-base); }
+.ob .ui-dlgc .ui-dlgc__body.ui-dlgc__body { padding: 22px var(--dlg) var(--dlg); }
+.ob .ui-dlgc .ui-dlgc__foot.ui-dlgc__foot, .ob-dlg-acoes { gap: 12px; }
+.ob .ui-dlgc .ui-dlgc__foot.ui-dlgc__foot { padding: 0 var(--dlg) var(--dlg); }
+.ob .ui-dlgc .ui-dlgc__head + .ui-dlgc__foot.ui-dlgc__foot { padding-top: 26px; }
+.ob .ui-dlgc :is(.ui-dlgc__foot, .ob-dlg-acoes) .ui-buttonc.ui-buttonc { --h: 40px; --px: 18px; }
+/* botões dentro do corpo, quando a janela troca de conteúdo */
+.ob-dlg-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; margin-top: 6px; }
+@container ui-dlgc (max-width: 520px) {
+  .ob .ui-dlgc .ui-dlgc__panel.ui-dlgc__panel { --dlg: 24px; border-radius: 32px 32px 0 0; }
+  .ob .ui-dlgc :is(.ui-dlgc__foot, .ob-dlg-acoes) > * { flex: 1 1 0; }
+}
+.ob .ui-dmc__panel { background: var(--color-overlay); box-shadow: var(--shadow-popover); }
+.ob .ob-app__body .ob-tile--lg { margin-top: 14px; }
+.ob-theme { position: relative; width: 64px; height: 34px; padding: 0; border: 0; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-inset-sm); color: var(--color-accent); cursor: pointer; }
+.ob-theme span { position: absolute; top: 4px; left: 4px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-knob); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ob-theme[aria-checked="true"] span { transform: translateX(30px); }
+.ob-dial { position: relative; display: grid; place-items: center; flex: none; width: 184px; height: 184px; padding: 0; border: 0; border-radius: 999px; background: var(--color-page); color: var(--color-ink); cursor: pointer; }
+.ob-dial svg { display: block; }
+.ob-dial__knob { display: grid; place-items: center; position: relative; width: 120px; height: 120px; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-dial-knob); transition: box-shadow 220ms ease, transform 420ms var(--ease-out); }
+.ob-dial:not(.ob-dial--gauge):active .ob-dial__knob { box-shadow: var(--shadow-raised-sm); transform: scale(0.97); }
+.ob-dial[data-state="done"] .ob-dial__knob { transform: scale(1.04); }
+.ob-dial__icone, .ob-dial__certo { grid-area: 1 / 1; display: grid; transition: opacity 120ms ease, transform 260ms var(--ease-out); }
+.ob-dial__certo { color: var(--color-primary); }
+.ob-dial:not([data-state="done"]) .ob-dial__certo, .ob-dial[data-state="done"] .ob-dial__icone { opacity: 0; transform: scale(0.72); }
+/* O traço (build/src/traco.js): uma linha laranja fina dentro de um sulco largo. Na reta, a luz e a sombra do sulco passam por cima dela. */
+.ob-anel { position: relative; display: block; flex: none; width: var(--anel); height: var(--anel); border-radius: 999px; background: var(--color-page); color: var(--color-primary); pointer-events: none; }
+.ob-anel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-inset-sm); }
+.ob-anel--dial::after { box-shadow: var(--shadow-dial); }
+.ob-anel--fora { position: absolute; inset: 50% auto auto 50%; margin: calc(var(--anel) / -2) 0 0 calc(var(--anel) / -2); background: none; }
+.ob-anel--fora::after { content: none; }
+.ob-traco { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ob-traco > * { fill: none; stroke: currentColor; stroke-linecap: round; transition: stroke var(--duration-standard) ease; }
+/* no círculo a luz do sulco e a do botão central vêm de um lado só e clareariam um trecho da linha, como um degradê: ali a linha fica por cima */
+.ob-anel:not(.ob-anel--dial), .ob-dial { isolation: isolate; }
+.ob-anel > .ob-traco { z-index: 2; }
+.ob-etapas { display: contents; }
+.ob-etapas .ui-progressc__fill.ui-progressc__fill { visibility: hidden; }
+.ob-dial > .ob-anel { position: absolute; }
+.ob-dial--gauge strong { animation: ob-rola 560ms var(--ease-out); }
+@keyframes ob-rola { from { opacity: 0; transform: translateY(60%); } }
+.ob-next { position: relative; display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-card), var(--sem-dentro); color: var(--color-ink); cursor: pointer; }
+.ob-next:hover { color: var(--color-accent); }
+.ob-next > svg { transition: opacity 180ms ease; }
+.ob-next[data-ocupado] > svg { opacity: 0; }
+.ob-next:active { box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+:is(.ob-theme, .ob-dial, .ob-next):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+
+/* A nota de segurança usa o mesmo mostrador, parado no valor. */
+.ob-dial--gauge { cursor: default; }
+.ob-dial--gauge .ob-dial__knob { align-content: center; }
+.ob-dial--gauge strong { font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.ob-dial--gauge small { color: var(--color-muted); font-size: 12px; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  .ob-dial--gauge strong { animation: none; }
+  .ob-theme span, .ob-dial__knob, .ob-dial__icone, .ob-dial__certo, .ob-next > svg { transition: none; }
+}
+/* Fluxo de conta: a etapa vira uma ficha solta sobre a base. */
+/* A etapa é um diálogo por cima do conteúdo: no meio da janela no computador e na web, perto da base no toque. */
+.ob-etapa { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; color: var(--color-ink); }
+.ob-etapa__rola { position: relative; z-index: 1; display: flex; flex: 1; justify-content: center; min-height: 0; overflow: auto; padding: 32px 24px; }
+.ob-etapa .ob-step { display: flex; flex-direction: column; gap: 20px; max-width: 100%; margin: auto 0; }
+.ob-etapa .ob-step > div { grid-template-columns: minmax(0, 1fr); overflow-wrap: break-word; } /* palavra comprida com letra grande não alarga a ficha */
+.ob .ob-step { width: 512px !important; padding: 34px 36px; border-radius: 44px; background: var(--color-page); box-shadow: var(--shadow-raised-lg); }
+.ob.ob-touch .ob-step { width: 100% !important; padding: 26px 22px; }
+/* No toque ela é um diálogo solto, embaixo, por cima do conteúdo: a tela de onde a pessoa veio ou, antes de entrar, um esboço da tela. */
+.ob.ob-etapa:not(.ob-touch) .ob-step { border-radius: 32px; background: var(--dlg-base); --color-page: var(--dlg-base); --color-surface: var(--dlg-base); --aui-surface: var(--dlg-base); box-shadow: inset 2px 2px 3px var(--dlg-quina), inset -2px -3px 5px var(--dlg-pe), -10px -10px 26px var(--dlg-luz), 10px 12px 26px var(--dlg-perto), 26px 36px 72px -8px var(--dlg-longe); animation: ob-etapa-chega 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes ob-etapa-chega { from { opacity: 0; translate: 0 6px; scale: 0.97; } }
+.ob-etapa.ob-touch .ob-etapa__rola { padding: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 12px) 12px max(12px, var(--safe-bottom, env(safe-area-inset-bottom, 0px))); scrollbar-width: none; }
+.ob-etapa.ob-touch .ob-etapa__rola::-webkit-scrollbar { display: none; }
+.ob.ob-etapa.ob-touch .ob-step { margin: auto 0 0; border-radius: 32px; background: var(--dlg-base); --color-page: var(--dlg-base); --color-surface: var(--dlg-base); --aui-surface: var(--dlg-base); box-shadow: inset 2px 2px 3px var(--dlg-quina), inset -2px -3px 5px var(--dlg-pe), -10px -10px 26px var(--dlg-luz), 10px 12px 26px var(--dlg-perto), 26px 36px 72px -8px var(--dlg-longe); animation: ob-etapa-sobe 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes ob-etapa-sobe { from { translate: 0 calc(100% + 48px); } }
+@media (prefers-reduced-motion: reduce) { .ob.ob-etapa.ob-etapa .ob-step { animation: none; } }
+.ob-etapa__fundo { position: absolute; inset: 0; isolation: isolate; overflow: hidden; }
+.ob-etapa--fone { --safe-top: 48px; --safe-bottom: 24px; }
+.ob-etapa.ob-etapa > .ob-scrim { z-index: 0; } /* repetida para vencer a regra do véu dentro de .ob-app */
+.ob-step__acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; } /* não couberam na linha: o principal desce, sem cortar o texto */
+.ob.ob .ob-step__acoes .ui-buttonc.ui-buttonc { min-width: clamp(0px, (14em - 100%) * 999, 100%); } /* letra grande: um embaixo do outro, na largura toda */
+@media (max-width: 359.98px) {
+  .ob.ob-touch .ob-step { padding: 26px 16px; }
+  .ob-step .ob-setrow:has(.ob-setrow__end button) { flex-wrap: wrap; }
+  .ob-step .ob-setrow:has(.ob-setrow__end button) .ob-setrow__text { flex-basis: 140px; }
+  .ob-step .ob-setrow:has(.ob-setrow__end button) .ob-setrow__end { margin-left: auto; }
+}
+
+/* ---------- Itens da biblioteca que faltavam no Relevo ---------- */
+/* Número: o sulco dos campos, com menos e mais como duas peças que sobem. */
+.ob .ui-nmic.ui-nmic { --h: 42px; --radius: 999px; --px: 16px; }
+.ob .ui-nmic.ui-nmic[data-size="sm"] { --h: 36px; --px: 14px; }
+.ob.ob-touch .ui-nmic.ui-nmic { --h: 50px; --px: 18px; }
+.ob .ui-nmic .ui-nmic__box.ui-nmic__box { background: var(--color-page); box-shadow: var(--shadow-inset); padding-inline-end: 6px; }
+.ob .ui-nmic .ui-nmic__box.ui-nmic__box:has(.ui-nmic__input:focus) { box-shadow: var(--shadow-inset-focus); }
+.ob .ui-nmic[data-disabled] .ui-nmic__box.ui-nmic__box { box-shadow: var(--shadow-inset-sm); }
+.ob .ui-nmic .ui-nmic__steps { gap: 8px; }
+.ob .ui-nmic .ui-nmic__step.ui-nmic__step { width: 28px; height: 28px; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-raised-sm), var(--sem-dentro); color: var(--color-ink); }
+.ob .ui-nmic .ui-nmic__step.ui-nmic__step:active:not([aria-disabled]):not(:disabled) { background: var(--color-page); box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+.ob .ui-nmic .ui-nmic__step.ui-nmic__step:is([aria-disabled="true"], :disabled) { box-shadow: none; color: var(--color-muted); }
+.ob .ui-nmic input { caret-color: var(--color-primary); }
+
+/* Grupo de botões: o ligado fica afundado, com o laranja no rótulo. */
+.ob .ui-tglc.ui-tglc { --ui-tglc-h: 36px; --ui-tglc-px: 14px; --ui-tglc-r: 999px; --ui-tglc-gap: 10px; font-weight: 600; }
+.ob .ui-tglc.ui-tglc[data-size="sm"] { --ui-tglc-h: 32px; --ui-tglc-px: 12px; }
+.ob .ui-tglc.ui-tglc[data-size="lg"] { --ui-tglc-h: 42px; --ui-tglc-px: 18px; }
+.ob.ob-touch .ui-tglc.ui-tglc[data-size] { --ui-tglc-h: 44px; }
+.ob .ui-tglc .ui-tglc__item.ui-tglc__item::before { display: none; }
+.ob .ui-tglc[data-variant="buttons"] .ui-tglc__item.ui-tglc__item { background: var(--color-page); box-shadow: var(--shadow-raised-sm), var(--sem-dentro); }
+.ob .ui-tglc[data-variant="buttons"] .ui-tglc__item.ui-tglc__item[aria-pressed="true"] { box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+.ob .ui-tglc.ui-tglc[data-variant="tray"] { --ui-tglc-pad: 4px; background: var(--color-page); box-shadow: var(--shadow-inset); }
+.ob .ui-tglc[data-variant="tray"] .ui-tglc__item.ui-tglc__item[aria-pressed="true"] { background: var(--color-page); box-shadow: var(--shadow-knob); }
+/* bandeja de escolha única: uma peça só desliza entre as opções. A borda da frente sai antes da de trás */
+.ob .ui-tglc.ui-tglc[data-desliza] { position: relative; isolation: isolate; }
+.ob .ui-tglc[data-desliza][data-variant="tray"] .ui-tglc__item.ui-tglc__item[aria-pressed] { background: none; box-shadow: none; }
+.ob .ui-tglc .ui-tglc__item :is(.ui-tglc__icon, .ui-tglc__label) { transition: color var(--duration-standard) ease; }
+.ob-peca { position: absolute; z-index: -1; inset-block: 4px; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-knob); pointer-events: none; transition: opacity var(--duration-quick) ease, scale var(--duration-standard) var(--ease-out); }
+.ob-peca[data-fora] { opacity: 0; scale: 0.88; }
+.ob-peca[data-lado="direita"] { transition: right 260ms var(--ease-out), left 380ms var(--ease-out), opacity var(--duration-quick) ease, scale var(--duration-standard) var(--ease-out); }
+.ob-peca[data-lado="esquerda"] { transition: left 260ms var(--ease-out), right 380ms var(--ease-out), opacity var(--duration-quick) ease, scale var(--duration-standard) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .ob-peca.ob-peca { transition: none; } }
+.ob .ui-tglc .ui-tglc__item[aria-pressed="true"], .ob .ui-tglc .ui-tglc__item[aria-pressed="true"] .ui-tglc__icon { color: var(--color-accent); }
+
+/* Cartão: a peça grande que sobe. Escolhido, afunda. */
+.ob .ui-crdc.ui-crdc { --ui-crdc-radius: 28px; --ui-crdc-pad: 22px; background: var(--color-page); box-shadow: var(--shadow-card), var(--sem-dentro); }
+.ob .ui-crdc.ui-crdc[data-interactive]:hover { box-shadow: var(--shadow-raised-lg), var(--sem-dentro); }
+.ob .ui-crdc.ui-crdc[data-selected], .ob .ui-crdc.ui-crdc[data-selected][data-interactive]:hover { box-shadow: var(--sem-fora), var(--shadow-inset); }
+.ob .ui-crdc .ui-crdc__title.ui-crdc__title { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+
+/* Divisória: um sulco fino, não uma linha. */
+.ob .ui-sepc.ui-sepc:not([data-label]), .ob .ui-sepc .ui-sepc__line.ui-sepc__line { border: 0; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-inset-sm); }
+.ob .ui-sepc.ui-sepc[data-orientation="horizontal"]:not([data-label]), .ob .ui-sepc .ui-sepc__line.ui-sepc__line { height: 5px; }
+.ob .ui-sepc.ui-sepc[data-orientation="vertical"] { width: 5px; height: 24px; }
+
+/* Árvore: a linha escolhida afunda, como na barra lateral. */
+.ob .ui-tvc.ui-tvc { --ui-tvc-h: 36px; --ui-tvc-pad: 12px; --ui-tvc-indent: 20px; --ui-tvc-r: 999px; --ui-tvc-fill: transparent; --ui-tvc-wash: transparent; --ui-tvc-guide-on: var(--color-border-strong); }
+.ob .ui-tvc .ui-tvc__row { gap: 8px; }
+.ob .ui-tvc .ui-tvc__item[aria-selected="true"] > .ui-tvc__row { font-weight: 600; }
+.ob .ui-tvc .ui-tvc__item[aria-selected="true"] > .ui-tvc__row .ui-tvc__icon { color: var(--color-accent); }
+.ob .ui-tvc .ui-tvc__item:not([aria-selected="true"]) > .ui-tvc__row:hover { color: var(--color-accent); }
+
+/* Caminho */
+.ob .ui-bcrc .ui-bcrc__more.ui-bcrc__more { width: 32px; height: 26px; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-raised-sm); display: inline-grid; place-items: center; }
+.ob .ui-bcrc .ui-bcrc__more.ui-bcrc__more[aria-expanded="true"] { box-shadow: var(--shadow-inset-sm); }
+.ob .ui-bcrc .ui-bcrc__menu { padding: 8px; border-radius: 27px; background: var(--color-overlay); box-shadow: var(--shadow-popover); }
+.ob .ui-bcrc .ui-bcrc__menu-item { min-height: 38px; padding-inline-end: 14px; border-radius: 19px; transition: box-shadow var(--duration-quick) ease, color var(--duration-quick) ease; }
+.ob .ui-bcrc .ui-bcrc__menu-item:is(:hover, :focus):not([aria-disabled]) { background: none; box-shadow: var(--shadow-raised-sm); }
+.ob .ui-bcrc .ui-bcrc__current { font-weight: 600; }
+
+/* Código: conteúdo para ler e copiar, por isso afunda. */
+.ob .ui-codec.ui-codec {
+  --ui-codec-bg: var(--color-page); --ui-codec-mark: var(--color-accent-soft); --ui-codec-mark-edge: var(--color-primary);
+  --ui-codec-com: var(--color-muted); --ui-codec-str: var(--color-success); --ui-codec-kw: var(--color-accent); --ui-codec-num: var(--color-warning);
+  --ui-codec-lit: var(--color-warning); --ui-codec-fn: var(--color-ink); --ui-codec-key: var(--color-ink); --ui-codec-var: var(--color-accent);
+  border-radius: 22px; box-shadow: var(--shadow-inset);
+}
+.ob .ui-codec .ui-codec__head { height: 48px; padding: 0 10px 0 20px; box-shadow: none; }
+.ob .ui-codec .ui-codec__copy.ui-codec__copy { width: 32px; height: 32px; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-raised-sm), var(--sem-dentro); }
+.ob .ui-codec .ui-codec__copy.ui-codec__copy:active { box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+.ob .ui-codec .ui-codec__pre { padding: 2px 0 18px; font-size: 13px; }
+.ob .ui-codec .ui-codec__line { padding: 0 20px; }
+.ob .ui-codec .ui-codec__ln { background: none; }
+.ob .ui-codec .ui-codec__line[data-marked] { margin: 0 8px; border-radius: 10px; box-shadow: none; }
+.ob .ui-codec[data-numbers] .ui-codec__line[data-marked] .ui-codec__ln { margin-inline-start: -8px; background: none; box-shadow: none; color: var(--color-accent); }
+
+/* Espera: a forma do que vem é um sulco. */
+.ob .ui-sklc.ui-sklc { --ui-sklc-fill: var(--color-page); --ui-sklc-sheen: var(--color-border); border-radius: 999px; box-shadow: var(--shadow-inset-sm); }
+.ob .ui-spnc { color: var(--color-accent); }
+.ob .ui-buttonc .ui-spnc { color: inherit; }
+
+/* Progresso por etapas */
+.ob .ui-progressc.ui-progressc { --ui-pgc-accent: var(--color-primary); --ui-pgc-on-accent: var(--color-on-primary); --ui-pgc-track: var(--color-page); --ui-pgc-hover: transparent; padding: 22px 14px 14px; border-radius: 28px; box-shadow: var(--shadow-card); }
+.ob .ui-progressc .ui-progressc__bar { position: relative; height: 10px; border-radius: 999px; background: var(--color-page); box-shadow: none; color: var(--color-primary); }
+.ob .ui-progressc .ui-progressc__check.ui-progressc__check { width: 20px; height: 20px; box-shadow: var(--shadow-inset-sm); }
+.ob .ui-progressc .ui-progressc__step[aria-checked="true"] .ui-progressc__check.ui-progressc__check { background: var(--color-page); box-shadow: var(--shadow-inset-sm); }
+.ob .ui-progressc .ui-progressc__check.ui-progressc__check svg { width: 15px; height: 15px; stroke: var(--color-accent); stroke-width: 3; }
+.ob .ui-progressc .ui-progressc__step { border-radius: 14px; }
+
+/* Avisos */
+.ob .ui-nsc .ui-nsc__card.ui-nsc__card { border-radius: 28px; background: var(--color-page); box-shadow: var(--shadow-card); }
+.ob .ui-nsc .ui-nsc__body { padding: 24px; }
+.ob .ui-nsc .ui-nsc__top { min-height: 32px; margin-bottom: 10px; }
+.ob .ui-nsc .ui-nsc__btn { margin-top: 18px; }
+.ob .ui-nsc .ui-nsc__close.ui-nsc__close { margin: 0; }
+.ob .ui-nsc .ui-nsc__pattern { display: none; }
+.ob .ui-nsc .ui-nsc__badge { padding: 3px 10px; border-radius: 999px; box-shadow: var(--shadow-inset-sm); background: var(--color-page); }
+.ob .ui-nsc .ui-nsc__close.ui-nsc__close { width: 32px; height: 32px; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-raised-sm); }
+.ob .ui-nsc .ui-nsc__btn.ui-nsc__btn { min-height: 36px; padding: 0 16px; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-raised-sm), var(--sem-dentro); font-weight: 600; }
+.ob .ui-nsc .ui-nsc__btn.ui-nsc__btn:active { box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+
+/* Vazio: um sulco grande, com o ícone num botão redondo. */
+.ob .ui-estc.ui-estc:not([data-bare]) { border-radius: 28px; background: var(--color-page); box-shadow: var(--shadow-inset); }
+.ob .ui-estc .ui-estc__icon { width: 52px; height: 52px; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-raised-sm); }
+.ob .ui-estc .ui-estc__title { font-weight: 700; }
+/* Gráfico sem cor própria sai no laranja da marca. */
+.ob .ui-avtc__group.ui-avtc__group.ui-avtc__group > * + * { margin-inline-start: 3px; } /* lado a lado: sobrepostas, a sombra de uma cobriria as letras da outra */
+.ob-dica { display: inline-flex; }
+
+/* O que flutua: tom próprio, um degrau acima, e a sombra funda. */
+.ob .ui-popc.ui-popc:not([data-unstyled]) { padding: 20px 22px 22px; border-radius: 27px; background: var(--color-overlay); box-shadow: var(--shadow-popover); }
+.ob .ui-popc .ui-popc__title { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+.ob .ui-popc .ui-popc__desc { font-size: 13px; line-height: 18px; }
+.ob .ui-popc .ui-popc__head:not(:last-child) { margin-bottom: 16px; }
+
+/* ---------- Pessoas ---------- */
+/* A pessoa é uma moeda em relevo, como o ícone do item. Dentro de uma peça que já está levantada, ela afunda. */
+.ob :is(.ui-avtc, .ui-avtc__group) { --ui-avtc-fill: var(--color-page); --ui-avtc-tile: var(--color-page); --ui-avtc-text: var(--color-ink); --ui-avtc-ring: var(--color-page); }
+.ob .ui-avtc .ui-avtc__face.ui-avtc__face, .ob .ui-avtc__group .ui-avtc__more.ui-avtc__more { background: var(--color-page); box-shadow: var(--shadow-raised-sm); color: var(--color-ink); }
+.ob .ui-avtc .ui-avtc__initials { font-weight: 700; }
+.ob .ui-avtc__group .ui-avtc__more { font-weight: 700; }
+/* As iniciais seguem a marca do item: lisas. Só no grupo, lado a lado, a moeda separa uma pessoa da outra. */
+.ob .ui-avtc:not(.ui-avtc__group .ui-avtc) .ui-avtc__face.ui-avtc__face { background: none; box-shadow: none; }
+/* ---------- Peças miúdas ---------- */
+/* A tecla é uma tecla: levantada, com a sombra curta do seu tamanho. */
+.ob { --sombra-tecla: -1px -1px 2px rgba(255, 255, 255, 0.07), 1px 1px 3px rgba(0, 0, 0, 0.6); }
+[data-theme="light"] .ob, [data-theme="light"].ob { --sombra-tecla: -1px -1px 2px rgba(255, 255, 255, 0.95), 1px 1px 3px rgba(130, 122, 110, 0.5); }
+.ob .ui-kbdc.ui-kbdc { min-width: 22px; border-radius: 8px; background: var(--color-page); box-shadow: var(--sombra-tecla); color: var(--color-muted); }
+/* O número ao lado da opção é só texto: a opção já é a peça. */
+.ob .ui-segc .ui-segc__opt .ui-segc__count.ui-segc__count { min-width: 0; padding: 0; background: none; box-shadow: none; color: var(--color-muted); }
+.ob .ui-tagc .ui-tagc__avatar.ui-tagc__avatar { width: 20px; height: 20px; background: none; box-shadow: var(--sombra-inicial); color: var(--color-ink); font-weight: 700; }
+.ob { --sombra-inicial: inset 1px 1px 2px rgba(0, 0, 0, 0.62), inset -1px -1px 2px rgba(255, 255, 255, 0.07); }
+[data-theme="light"] .ob, [data-theme="light"].ob { --sombra-inicial: inset 1px 1px 2px rgba(140, 132, 120, 0.5), inset -1px -1px 2px rgba(255, 255, 255, 0.95); }
+
+.ob-pessoas { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.ob-pessoas > li { display: flex; align-items: center; gap: 12px; min-width: 0; font-weight: 500; }
+.ob-pessoas > li > span:last-child:not(:only-child) { margin-inline-start: auto; color: var(--color-muted); font-size: 12px; font-weight: 400; }
+.ui-tipc.ui-tipc { --ui-tipc-bg: var(--color-overlay); --ui-tipc-ink: var(--color-ink); --ui-tipc-muted: var(--color-muted); --ui-tipc-shadow: var(--shadow-popover); padding: 7px 14px; border-radius: 999px; font-weight: 500; }
+/* Menus: a linha sob o mouse ou o teclado sobe em relevo, como no Select, e a peça desliza de uma à outra. Sem contorno. */
+.ob .ui-dmc.ui-dmc, .ob .ui-dmc__panel.ui-dmc__panel { --ui-dmc-row-radius: 19px; --ui-dmc-danger: var(--color-danger); --ui-dmc-danger-glow: transparent; --ui-dmc-glow: transparent; }
+.ob .ui-dmc__panel.ui-dmc__panel { padding: 0; border-radius: 27px; }
+.ob .ui-dmc__panel .ui-dmc__title { padding: 14px 22px 0; }
+.ob .ui-dmc__panel .ui-dmc__list { padding: 8px; gap: 2px; border-radius: inherit; }
+.ob .ui-dmc__panel .ui-dmc__glow { inset-inline: 8px; box-shadow: var(--shadow-raised-sm); }
+.ob .ui-dmc__panel .ui-dmc__item { min-height: 38px; padding-inline: 14px; gap: 10px; }
+.ob .ui-dmc__panel .ui-dmc__item[data-rich] { min-height: 50px; }
+.ob .ui-dmc__panel .ui-dmc__item[data-open]:not(:focus) { box-shadow: var(--shadow-inset-sm); }
+/* O submenu abre a 10px do menu, com a primeira linha na altura da que o abriu. A escolha atual é laranja, como no Select. */
+.ob .ui-dmc__panel[data-sub][data-side="right"] { margin: -4px 0 0 10px; }
+.ob .ui-dmc__panel[data-sub][data-side="left"] { margin: -4px 0 0 -10px; }
+.ob .ui-dmc__panel .ui-dmc__item[data-rich] { padding-block: 7px; }
+.ob .ui-dmc__panel .ui-dmc__item[aria-checked="true"] { color: var(--color-accent); font-weight: 600; }
+.ob .ui-dmc__panel .ui-dmc__item[aria-checked="true"] :is(.ui-dmc__check, .ui-dmc__icon) { color: var(--color-accent); }
+.ob .ui-dmc__panel .ui-dmc__item .ui-dmc__desc { color: var(--color-muted); }
+/* a descrição de uma ação quebra a linha; a de uma conta (e-mail) continua em uma só */
+.ob .ui-dmc__panel .ui-dmc__item:not(:has(.ui-dmc__icon[data-logo])) .ui-dmc__desc { overflow: visible; white-space: normal; }
+/* Menu com marcas (contas, serviços): a marca tem lugar próprio e os ícones das outras linhas alinham com ela. */
+.ob .ui-dmc__panel .ui-dmc__list:has(.ui-dmc__icon[data-logo]) .ui-dmc__icon { width: 32px; height: 32px; }
+.ob .ui-dmc__panel .ui-dmc__icon[data-logo] > :is(svg, img) { width: 18px; height: 18px; }
+.ob .ui-dmc__panel .ui-dmc__item:focus-visible, .ob .ui-bcrc .ui-bcrc__menu-item:focus-visible { outline: none; }
+.ob :is(.ui-dmc__item:not([data-danger]):focus .ui-dmc__icon.ui-dmc__icon:not([data-logo]), .ui-bcrc__menu-item:is(:focus, :hover):not([aria-disabled]) .ui-bcrc__menu-icon) { color: var(--color-accent); }
+/* A dica que substitui a caixa escura do navegador, no mesmo desenho do Tooltip */
+.ob-nota.ui-tipc { position: fixed; inset: auto; z-index: 1001; box-sizing: border-box; width: max-content; max-width: min(280px, calc(100vw - 16px)); margin: 0; border: 0; background: var(--color-overlay); box-shadow: var(--shadow-popover); color: var(--color-ink); font-family: var(--font-sans, inherit); font-size: 12px; line-height: 16px; text-align: start; white-space: normal; overflow-wrap: anywhere; overflow: visible; pointer-events: none; animation: ob-nota 140ms var(--ease-out) both; }
+.ob-nota.ui-tipc[data-instant] { animation: none; }
+@keyframes ob-nota { from { opacity: 0; transform: translateY(2px); } }
+@media (prefers-reduced-motion: reduce) { .ob-nota.ui-tipc { animation: none; } }
+
+/* ---------- Sobreposição ---------- */
+/* O que flutua fica um degrau acima: tom próprio, sombra funda e, em tarefa que para a tela, fundo escurecido e desfocado.
+   Dentro dele color-page vale color-overlay. Assim botões e campos nascem do tom da folha e o brilho não vira contorno. */
+.ob-sheet, .ob-tabbar, .ob-menu, .ob-prompt, .ui-dlgc__panel, .ui-dmc__panel, .ui-popc, .ui-bcrc__menu, .ui-tipc {
+  --color-page: var(--color-overlay); --color-surface: var(--color-overlay); --aui-surface: var(--color-overlay);
+}
+.ob .ui-dlgc .ui-dlgc__body.ui-dlgc__body { background: none; box-shadow: none; border-color: transparent; }
+.ob .ui-dlgc.ui-dlgc { background: var(--color-backdrop); backdrop-filter: blur(5px); }
+
+/* ---------- Respiro ---------- */
+/* Os itens affectUI nascem com medidas para canto pequeno. Com canto grande e sombra dos dois lados, a peça pede mais folga:
+   16px ou mais entre a borda e o conteúdo, 14px dentro da pílula, 12px entre botões e 8px entre botões de ícone. */
+.ob .ui-segc.ui-segc { --ui-segc-px: 14px; }
+.ob .ui-swc .ui-swc__text { padding-top: calc((var(--h) - 1lh) / 2); }
+.ob .ui-tagc .ui-tagc__input { min-width: 124px; }
+.ob .ui-chkc[data-variant="card"] .ui-chkc__row.ui-chkc__row { padding: 18px 20px; }
+
+/* ---------- Movimento e ponteiro ---------- */
+/* Escolher: o sulco é uma peça só e desliza da opção antiga à nova. O fundo dele é vazado, para passar por cima do texto sem cobrir. */
+.ob-nav, .ob-tab { position: relative; isolation: isolate; }
+.ob-tab > .ob-marca { border-radius: 22px; } /* envolve o ícone e o nome, com a mesma folga da barra em volta */
+.ob-marca { position: absolute; z-index: -1; inset-block: 0; inset-inline-start: 0; width: 100%; border-radius: 999px; box-shadow: var(--shadow-inset-sm); opacity: 0; pointer-events: none; }
+[aria-current="page"] > .ob-marca { opacity: 1; }
+.ob-app[data-recuou="sim"] .ob-tab .ob-marca { opacity: 0; }
+.ob-arvore { position: relative; }
+.ob-arvore__marca { position: absolute; inset: 0 0 auto; border-radius: 999px; box-shadow: var(--shadow-inset-sm); opacity: 0; pointer-events: none; transition: transform 340ms var(--ease-out), opacity var(--duration-quick) ease; }
+.ob-arvore__marca[data-visivel="sim"] { opacity: 1; }
+.ob .ui-tvc .ui-tvc__row { transition: color var(--duration-standard) ease, font-weight var(--duration-standard) ease; }
+.ob .ui-tvc .ui-tvc__icon { transition: color var(--duration-standard) ease; }
+.ob-nav { transition: color var(--duration-standard) ease, font-weight var(--duration-standard) ease, background-color var(--duration-standard) ease, box-shadow var(--duration-standard) ease; }
+.ob-nav > svg, .ob-nav__count, .ob-tab { transition: color var(--duration-standard) ease; }
+
+/* Subir e afundar: as duas sombras têm as mesmas quatro camadas, então uma vira a outra aos poucos, sem salto. */
+:root { --sem-dentro: inset 0 0 0 transparent, inset 0 0 0 transparent; --sem-fora: 0 0 0 transparent, 0 0 0 transparent; }
+.ob :is(.ob-item, .ob-conta, .ob-choice, .ob-next, .ui-chkc__row, .ui-crdc, .ui-selc__trigger) { transition: box-shadow var(--duration-standard) var(--ease-out), color var(--duration-quick) ease; }
+.ob :is(.ui-buttonc, .ui-icbc, .ui-tglc__item, .ui-nmic__step, .ui-nsc__btn, .ui-codec__copy, .ui-dlgc__btn, .ui-dlgc__close):is(button, a, span) { transition: box-shadow var(--duration-standard) var(--ease-out), color var(--duration-quick) ease, opacity var(--duration-quick) ease, transform var(--duration-quick) var(--ease-out); }
+/* Quem sai deixa uma cópia que some aos poucos (movimento.js); a entrada não toca de novo */
+[data-copia], [data-copia] * { animation: none !important; pointer-events: none !important; }
+.ob-sheet { animation: ob-folha-sobe 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.ob-scrim { animation: ob-gaveta-cor 260ms ease backwards; }
+.ob-menu { transform-origin: top left; animation: ob-abre 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes ob-folha-sobe { from { translate: 0 100%; } }
+@keyframes ob-abre { from { opacity: 0; translate: 0 -8px; scale: 0.97; } }
+@media (prefers-reduced-motion: reduce) { .ob-sheet, .ob-scrim, .ob-menu, .ob-prompt { animation: none; } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 340ms; animation-timing-function: ease; }
+/* Troca de tema: o novo cresce em círculo a partir de onde a pessoa tocou, por cima do antigo. */
+[data-theme-circling]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+[data-theme-circling]::view-transition-new(root) { animation: ob-tema var(--duration-theme) var(--ease-theme) both; mix-blend-mode: normal; }
+@keyframes ob-tema { from { clip-path: circle(0px at var(--theme-x) var(--theme-y)); } to { clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y)); } }
+
+/* Ponteiro por cima: a peça sobe um pouco mais. Nada de contorno, mancha cinza ou cor de fundo. */
+.ob .ui-chkc:not([data-invalid]) .ui-chkc__row:hover .ui-chkc__input:not(:checked):not(:indeterminate):not(:disabled) + .ui-chkc__box.ui-chkc__box { box-shadow: var(--shadow-inset); }
+.ob .ui-chkc[data-invalid] .ui-chkc__row:hover .ui-chkc__input:not(:checked):not(:indeterminate):not(:disabled) + .ui-chkc__box.ui-chkc__box { box-shadow: var(--shadow-inset-danger); }
+.ob .ui-chkc[data-variant="card"]:not([data-disabled]) .ui-chkc__row.ui-chkc__row:hover { box-shadow: var(--shadow-card), var(--sem-dentro); }
+.ob .ui-chkc[data-variant="card"]:not([data-disabled]) .ui-chkc__row.ui-chkc__row:has(.ui-chkc__input:checked):hover { box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+.ob .ui-buttonc.ui-buttonc:not([data-variant="primary"]):hover:not(:disabled):not(:active), .ob .ui-icbc.ui-icbc:not([data-variant="primary"]):not([aria-pressed="true"]):hover:not(:disabled):not(:active) { background: var(--color-page); box-shadow: var(--shadow-card), var(--sem-dentro); }
+.ob .ui-buttonc.ui-buttonc.ui-buttonc[data-variant="primary"]:hover:not(:disabled):not(:active), .ob .ui-icbc.ui-icbc.ui-icbc[data-variant="primary"]:hover:not(:disabled):not(:active) { box-shadow: var(--shadow-card), var(--sem-dentro); }
+.ob .ui-nmic .ui-nmic__step.ui-nmic__step:hover:not([aria-disabled]):not(:disabled) { background: var(--color-page); color: var(--color-accent); }
+.ob .ui-segc.ui-segc .ui-segc__opt:not([data-active]):not(:disabled):hover { background-color: transparent; color: var(--color-ink); }
+.ob .ui-tagc .ui-tagc__remove.ui-tagc__remove:hover { background: none; color: var(--color-danger); }
+.ob .ui-nsc .ui-nsc__btn.ui-nsc__btn:hover:not(:active), .ob .ui-dlgc .ui-dlgc__btn.ui-dlgc__btn:hover:not(:disabled):not(:active), .ob .ob-choice:hover:not(:active) { box-shadow: var(--shadow-card), var(--sem-dentro); }
+.ob .ui-selc .ui-selc__trigger.ui-selc__trigger:hover { box-shadow: var(--shadow-card); }
+.ob .ob-choice:not([aria-disabled="true"]):active, .ob .ui-dlgc .ui-dlgc__btn.ui-dlgc__btn:active:not(:disabled) { box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+@media (prefers-reduced-motion: reduce) { .ob :is(.ob-nav, .ob-item, .ob-tile, .ob-conta, .ob-choice, .ob-next, .ob-tab, .ob-arvore__marca, .ui-chkc__row, .ui-crdc, .ui-selc__trigger, .ui-buttonc, .ui-icbc, .ui-tglc__item, .ui-nmic__step, .ui-nsc__btn, .ui-codec__copy, .ui-dlgc__btn, .ui-dlgc__close, .ui-tvc__row, .ui-tvc__icon):not(.x) { transition-duration: 1ms; } }
+
+/* ---------- Toque ---------- */
+
+/* As medidas que os itens affectUI usam em tela de toque, valendo dentro de .ob-touch também com mouse. */
+/* breadcrumb */
+.ob-touch .ui-bcrc__link:not([data-static]) { position: relative; }
+.ob-touch .ui-bcrc__link:not([data-static])::after { content: ""; position: absolute; inset: -10px -4px; }
+.ob-touch .ui-bcrc__more::after { content: ""; position: absolute; inset: -8px -6px; }
+.ob-touch .ui-bcrc__menu-item { min-height: 40px; }
+/* button */
+.ob-touch .ui-buttonc[data-size="sm"] { --h: 32px; }
+.ob-touch .ui-buttonc[data-size="md"] { --h: 34px; }
+.ob-touch .ui-buttonc[data-size="lg"] { --h: 36px; }
+/* checkbox */
+.ob-touch .ui-chkc { font-size: 15px; line-height: 22px; }
+.ob.ob-touch .ui-chkc { --ob-caixa: 26px; }
+.ob.ob-touch .ui-chkc .ui-chkc__control { margin-top: -2px; }
+.ob.ob-touch .ui-chkc .ui-chkc__mark.ui-chkc__mark { width: 21px; height: 21px; }
+/* code-block */
+.ob-touch .ui-codec__copy::after { content: ""; position: absolute; inset: -6px; }
+/* dialog */
+.ob.ob-touch .ui-dlgc .ui-dlgc__btn.ui-dlgc__btn { height: 48px; }
+.ob.ob-touch .ui-dlgc .ui-dlgc__panel .ui-dlgc__close.ui-dlgc__close { width: 44px; height: 44px; margin: -9px 0; }
+/* dropdown-menu */
+.ob.ob-touch .ui-dmc__panel .ui-dmc__item, .ob-touch .ob .ui-dmc__panel .ui-dmc__item { min-height: 44px; }
+.ob.ob-touch .ui-dmc__panel .ui-dmc__item[data-rich] { min-height: 54px; }
+/* icon-button */
+.ob-touch .ui-icbc::after { content: ""; position: absolute; inset: -4px; }
+.ob-touch .ui-icbc[data-size="sm"]::after { inset: -6px; }
+/* notification-stack */
+.ob-touch .ui-nsc__close { width: 36px; height: 36px; margin: -4px -4px -4px 0; }
+.ob-touch .ui-nsc__btn { min-height: 36px; padding: 8px 14px; }
+.ob-touch .ui-nsc__btn:has(svg) { padding: 8px 12px 8px 14px; }
+/* number-input */
+.ob-touch .ui-nmic { --fs: 16px; }
+.ob-touch .ui-nmic[data-size="sm"] { --h: 36px; }
+.ob-touch .ui-nmic[data-size="md"] { --h: 40px; }
+.ob-touch .ui-nmic[data-size="lg"] { --h: 44px; }
+.ob-touch .ui-nmic__step { width: 32px; height: 32px; max-width: none; max-height: none; }
+.ob-touch .ui-nmic__step::before { content: ""; position: absolute; inset: -4px 0; }
+/* otp-input */
+.ob-touch .ui-otpc__resend-btn { padding: 7px 12px; }
+/* popover */
+.ob-touch .ui-popc { padding: 16px; font-size: 15px; line-height: 22px; }
+.ob-touch .ui-popc__desc { font-size: 13px; line-height: 18px; }
+/* progress-tracker */
+.ob-touch .ui-progressc__step { padding-top: 10px; padding-bottom: 10px; }
+/* scroll-area */
+.ob-touch .ui-sac { --ui-sac-size: 4px; --ui-sac-size-hover: 4px; }
+.ob-touch .ui-sac > .ui-sac__bar { pointer-events: none; }
+/* segmented-control */
+.ob-touch .ui-segc[data-size] { --ui-segc-h: 40px; }
+.ob-touch .ui-segc[data-size="lg"] { --ui-segc-h: 44px; }
+.ob-touch .ui-segc[data-variant="tray"][data-size] { --ui-segc-h: 44px; }
+.ob-touch .ui-segc[data-variant="underline"] .ui-segc__opt { height: var(--ui-segc-h); }
+/* select */
+.ob.ob-touch .ui-selc.ui-selc { --fs: 16px; }
+.ob-touch .ui-selc[data-size="sm"] { --h: 34px; }
+.ob-touch .ui-selc[data-size="md"] { --h: 38px; }
+.ob-touch .ui-selc[data-size="lg"] { --h: 40px; }
+.ob.ob-touch .ui-selc__option { min-height: 44px; }
+/* switch */
+.ob-touch .ui-swc { --w: 40px; --h: 24px; font-size: 15px; line-height: 22px; }
+.ob-touch .ui-swc[data-size="sm"] { --w: 34px; --h: 20px; }
+.ob-touch .ui-swc__control { height: max(var(--h), 22px); }
+/* tag-input */
+.ob-touch .ui-tagc { --fs: 16px; }
+.ob-touch .ui-tagc__box { min-height: 40px; }
+.ob-touch .ui-tagc__chip { height: 30px; font-size: 14px; }
+.ob-touch .ui-tagc__remove { width: 24px; height: 24px; }
+.ob-touch .ui-tagc__input { height: 30px; }
+/* text-area */
+.ob-touch .ui-tac { --fs: 16px; --lh: 24px; }
+.ob-touch .ui-tac__expand { width: 32px; height: 32px; }
+.ob-touch .ui-tac__expand::before { content: ""; position: absolute; inset: -4px; }
+.ob-touch .ui-tac[data-expandable] .ui-tac__input { padding-inline-end: 42px; }
+/* text-field */
+.ob.ob-touch .ui-tfc.ui-tfc { --fs: 16px; }
+.ob-touch .ui-tfc[data-size="sm"] { --h: 34px; }
+.ob-touch .ui-tfc[data-size="md"] { --h: 38px; }
+.ob-touch .ui-tfc[data-size="lg"] { --h: 40px; }
+.ob-touch .ui-tfc__action { width: 32px; height: 32px; max-width: none; max-height: none; }
+.ob-touch .ui-tfc__action::before { content: ""; position: absolute; inset: -4px; }
+/* toggle-group */
+.ob-touch .ui-tglc[data-size] { --ui-tglc-h: 36px; }
+.ob-touch .ui-tglc[data-size="lg"] { --ui-tglc-h: 40px; }
+.ob-touch .ui-tglc[data-variant="tray"][data-size] { --ui-tglc-h: 40px; }
+/* tooltip */
+.ob-touch .ui-tipc { padding: 5px 9px; font-size: 13px; line-height: 18px; }
+/* tree-view */
+.ob-touch .ui-tvc { --ui-tvc-h: 36px; --ui-tvc-indent: 18px; }
+/* Linha que leva a outra tela: a mesma peça, com a seta para o lado. */
+/* No canvas o ícone vem dentro de um elemento sem caixa, daí o :last-child. */
+/* bloco de código: conteúdo para ler e copiar, por isso afunda */
+.ob-code { display: flex; align-items: flex-start; gap: 12px; min-width: 0; padding: 12px 12px 12px 20px; border-radius: 22px; background: var(--color-page); box-shadow: var(--shadow-inset-sm); }
+.ob-code pre { flex: 1; min-width: 0; margin: 0; padding: 6px 0; overflow-x: auto; color: var(--color-ink); font-family: var(--font-mono); font-size: 13px; line-height: 20px; white-space: pre; }
+.ob-code__label { padding: 0 4px; color: var(--color-muted); font-size: 13px; line-height: 18px; }
+/* Quem não tem anel próprio usa o neutro, nunca o azul do navegador. */
+:where(.ob a, .ob button, .ob summary, .ob [tabindex]):where(:focus-visible) { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.ob .ui-selc__trigger:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+/* O anel de foco é do teclado: build/src/foco.js marca a página enquanto quem usa está no toque ou no mouse. */
+html[data-ponteiro] .ob:focus-visible, html[data-ponteiro] .ob :is(:focus-visible, :has(:focus-visible)) { outline: none !important; }

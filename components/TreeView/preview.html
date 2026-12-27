@@ -1,0 +1,35 @@
+<!-- @dsCard group="Blipen UI" height=290 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>TreeView — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment, O = window.BlipenUI;
+var { Icon, TreeView } = O;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+var espaco = /* @__PURE__ */ h(Icon, { name: "vault" });
+mount(/* @__PURE__ */ h("div", { style: { width: 340 } }, /* @__PURE__ */ h(TreeView, { "aria-label": "Espa\xE7os", defaultExpanded: ["familia", "costa"], defaultSelected: "casa", items: [
+  { id: "costa", label: "Fam\xEDlia Costa", icon: /* @__PURE__ */ h(Icon, { name: "people" }), children: [
+    { id: "pessoal", label: "Pessoal", icon: espaco, meta: "84" },
+    { id: "familia", label: "Fam\xEDlia", icon: espaco, meta: "31", children: [{ id: "casa", label: "Casa", icon: /* @__PURE__ */ h(Icon, { name: "tag" }), meta: "12" }, { id: "viagem", label: "Viagem", icon: /* @__PURE__ */ h(Icon, { name: "tag" }), meta: "5" }] }
+  ] },
+  { id: "farol", label: "Est\xFAdio Farol", icon: /* @__PURE__ */ h(Icon, { name: "people" }), children: [{ id: "trabalho", label: "Trabalho", icon: espaco, meta: "13" }] }
+] })));
+</script>
+</body>
+</html>

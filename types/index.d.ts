@@ -1,0 +1,967 @@
+// Tipos dos componentes de window.BlipenUI.
+import type { ComponentPropsWithRef, ComponentPropsWithoutRef, CSSProperties, HTMLAttributes, JSX, MouseEvent as ReactMouseEvent, ReactElement, ReactNode, Ref, RefObject, UIEventHandler } from "react";
+// @fim-da-cabeca
+
+/** Um ícone do Hugeicons, desenhado em linha. */
+export type HugeIcon = readonly (readonly [string, { readonly [key: string]: string | number }])[];
+
+// ---- avatar-clean
+export type AvatarSize = 20 | 24 | 32 | 40;
+export type AvatarProps = Omit<ComponentPropsWithRef<"span">, "children"> & {
+    /** Who it is – the initials, the accessible name and the color come from it */
+    name?: string;
+    /** The picture; while it loads, and when it fails, the initials show instead */
+    src?: string;
+    /** 20, 24, 32 or 40 pixels */
+    size?: AvatarSize;
+    /** circle: people · square: a rounded square for workspaces, teams and agents */
+    shape?: "circle" | "square";
+    /** A dot on the corner: online green, away amber, busy red – also read out after the name */
+    status?: "online" | "away" | "busy";
+    /** person: picture or initials · agent: the agent's pixel mark, never initials */
+    kind?: "person" | "agent";
+    /** What the color and an agent's pattern are made from, e.g. a user or agent id – the name when left out */
+    seed?: string;
+    /** agent: the mark's color – blue when left out */
+    color?: string;
+    /** agent: the mark twinkles in a wave while the agent works */
+    working?: boolean;
+};
+export declare function Avatar({ name, src, size, shape, status, kind, seed, color, working, className, style, ...rest }: AvatarProps): JSX.Element;
+export type AvatarGroupProps = ComponentPropsWithRef<"div"> & {
+    /** How many avatars show before the rest becomes +N */
+    max?: number;
+    /** The size of every avatar in the group and of the +N */
+    size?: AvatarSize;
+    /** How many there are in all, when you pass only the first few – +N counts from it */
+    total?: number;
+};
+/** Avatars that overlap, each cut out of the one before by a ring in the background color, ending in +N */
+export declare function AvatarGroup({ max, size, total, className, children, ...rest }: AvatarGroupProps): JSX.Element;
+
+// ---- badge-clean
+/** An icon from Hugeicons (e.g. `import { Clock01Icon } from "@hugeicons/core-free-icons"`) – drawn inline */
+export type BadgeTone = "neutral" | "info" | "success" | "warning" | "danger" | "purple";
+export type BadgeProps = ComponentPropsWithRef<"span"> & {
+    /** neutral: gray, the default · info: blue, running · success: green, done · warning: orange, needs you · danger: red, failed · purple: a kind, like Beta */
+    tone?: BadgeTone;
+    /** sm: 18px high, 11px text · md: 20px high, 12px text */
+    size?: "sm" | "md";
+    /** A small dot in the tone's color before the text */
+    dot?: boolean;
+    /** The dot pulses softly – for running, live and recording states */
+    live?: boolean;
+    /** An icon before the text: any element (an inline SVG) or a Hugeicons icon object */
+    icon?: ReactNode | HugeIcon;
+    /** Makes it a round count: the number in place of the text, "99+" above max */
+    count?: number;
+    /** The highest count shown in full – above it the badge reads max+ */
+    max?: number;
+};
+export declare function Badge({ tone, size, dot, live, icon, count, max, className, children, ...rest }: BadgeProps): JSX.Element;
+
+// ---- breadcrumb-clean
+/** An icon from Hugeicons (e.g. `import { Folder01Icon } from "@hugeicons/core-free-icons"`) – drawn inline */
+export type BreadcrumbItem = {
+    label: string;
+    /** Makes the crumb a link */
+    href?: string;
+    /** Makes the crumb a button when there is no href – or runs before a link navigates (e.g. a router's navigate) */
+    onClick?: (event: ReactMouseEvent<HTMLElement>) => void;
+    /** A 14px glyph before the label: an inline SVG or a Hugeicons icon object */
+    icon?: ReactNode | HugeIcon;
+};
+export type BreadcrumbProps = Omit<ComponentPropsWithRef<"nav">, "children"> & {
+    /** From the top down; the last one is the page you are on */
+    items: BreadcrumbItem[];
+    /** What sits between the crumbs */
+    separator?: "slash" | "chevron" | ReactNode;
+    /** The most crumbs shown before the middle folds into … (the first and the last ones stay) */
+    maxItems?: number;
+};
+export declare function Breadcrumb({ items, separator, maxItems, className, "aria-label": ariaLabel, ref, ...rest }: BreadcrumbProps): JSX.Element;
+
+// ---- button-clean
+export type ButtonProps = ComponentPropsWithRef<"button"> & {
+    /** primary: a dark chip · secondary: white with a hairline shadow · ghost: text only · destructive: a light red fill, for deleting */
+    variant?: "primary" | "secondary" | "ghost" | "destructive";
+    size?: "sm" | "md" | "lg";
+    /** Shows a shimmer over the label and blocks clicks */
+    loading?: boolean;
+    /** Icon before the label, e.g. an inline SVG */
+    icon?: ReactNode;
+    /** Icon after the label */
+    iconRight?: ReactNode;
+};
+export declare function Button({ variant, size, loading, icon, iconRight, children, className, disabled, onClick, onPointerEnter, type, ref, ...rest }: ButtonProps): JSX.Element;
+
+// ---- card-clean
+type CardElement = "div" | "section" | "article" | "li";
+export type CardProps = ComponentPropsWithRef<"div"> & {
+    /** The element it renders as – section or article for a landmark-like card, li inside a list of cards */
+    as?: CardElement;
+    /**
+     * The whole card is a click target: it lifts on hover, and a link or button in its title (CardHeader's title)
+     * covers the card – other buttons inside stay clickable on their own
+     */
+    interactive?: boolean;
+    /** Shown as picked: a gray fill and a firmer edge. Put aria-pressed or aria-current on the title's button or link */
+    selected?: boolean;
+};
+export declare function Card({ as, interactive, selected, className, children, ...rest }: CardProps): JSX.Element;
+export type CardHeaderProps = Omit<ComponentPropsWithRef<"div">, "title"> & {
+    /** The title – text, or a link / button that makes the whole card clickable when the Card is interactive */
+    title?: ReactNode;
+    /** A quiet line or two under the title */
+    description?: ReactNode;
+    /** Something small at the start: an icon, a logo, an agent's mark */
+    icon?: ReactNode;
+    /** Something at the end of the title line: an icon button, a menu, a badge */
+    action?: ReactNode;
+    /** The title's element – h3 by default; pick the level that fits the page's outline */
+    titleAs?: "h2" | "h3" | "h4" | "p";
+};
+export declare function CardHeader({ title, description, icon, action, titleAs, className, children, ...rest }: CardHeaderProps): JSX.Element;
+export type CardContentProps = ComponentPropsWithRef<"div">;
+export declare function CardContent({ className, ...rest }: CardContentProps): JSX.Element;
+export type CardFooterProps = ComponentPropsWithRef<"div">;
+/** A row at the bottom: a status or meta on the start, buttons on the end (give the first button margin-inline-start: auto) */
+export declare function CardFooter({ className, ...rest }: CardFooterProps): JSX.Element;
+
+// ---- checkbox-clean
+export type CheckboxProps = Omit<ComponentPropsWithRef<"input">, "type" | "size"> & {
+    /** Shown next to the box; clicking it toggles */
+    label?: ReactNode;
+    /** A quiet second line under the label */
+    description?: ReactNode;
+    /** "Some of them" – a dash instead of the check, e.g. for Select all */
+    indeterminate?: boolean;
+    /** Marks it invalid and shows this under it */
+    error?: ReactNode;
+    /** plain: the box and its text · card: a bordered row that is clickable as a whole and lights up when checked */
+    variant?: "plain" | "card";
+};
+export declare function Checkbox({ label, description, indeterminate, error, variant, className, id, disabled, ref, "aria-describedby": describedBy, ...rest }: CheckboxProps): JSX.Element;
+
+// ---- code-block-clean
+export type CodeBlockProps = {
+    /** The code – copied exactly as given */
+    code: string;
+    /** ts, tsx, js, jsx, json, bash, sh, python … – colors the code when known, otherwise plain text */
+    language?: string;
+    /** Shown in the header, e.g. "agent.config.ts" – without it the header names the language */
+    filename?: string;
+    /** Numbers in front of every line, they stay in place while the code scrolls sideways */
+    showLineNumbers?: boolean;
+    /** Lines to mark, counted from 1 – e.g. [3, 4, 5] */
+    highlightLines?: number[];
+    /** Long lines wrap instead of scrolling sideways */
+    wrap?: boolean;
+    /** After this height the code scrolls inside, e.g. 320 or "40vh" */
+    maxHeight?: number | string;
+    /** The copy button in the header */
+    copyable?: boolean;
+    /** Called after the code was copied – e.g. for a toast */
+    onCopy?: (code: string) => void;
+    className?: string;
+    style?: CSSProperties;
+};
+export declare function CodeBlock({ code, language, filename, showLineNumbers, highlightLines, wrap, maxHeight, copyable, onCopy, className, style, }: CodeBlockProps): JSX.Element;
+
+// ---- dialog-clean
+type TriggerProps = {
+    onClick?: (e: ReactMouseEvent<HTMLElement>) => void;
+    "aria-haspopup"?: "dialog";
+    "aria-expanded"?: boolean;
+};
+type Shared = Omit<ComponentPropsWithoutRef<"dialog">, "title" | "open" | "children" | "onCancel" | "onClose"> & {
+    /** Shows it – pass it with onOpenChange to control it, or leave it out and use trigger */
+    open?: boolean;
+    /** Open from the start when it isn't controlled */
+    defaultOpen?: boolean;
+    /** Called with false on Escape, a backdrop press, the × or an action – and with true from the trigger */
+    onOpenChange?: (open: boolean) => void;
+    /** A button that opens it – it gets the click, aria-haspopup and aria-expanded, and the focus back on close */
+    trigger?: ReactElement<TriggerProps>;
+    /** The heading – it also names the dialog */
+    title: ReactNode;
+    /** A quiet line under the title – read out with it */
+    description?: ReactNode;
+    /** sm: 400px · md: 480px · lg: 720px – never wider than the window */
+    size?: "sm" | "md" | "lg";
+    /** Any width instead of a size, e.g. 560 or "40rem" */
+    width?: number | string;
+    /** The control that gets the focus on open – by default the first one in the content, then in the footer */
+    initialFocus?: RefObject<HTMLElement | null>;
+    /** Stays inside its nearest positioned parent (an app frame, a preview) instead of covering the window */
+    contained?: boolean;
+};
+export type DialogProps = Shared & {
+    /** The content – it scrolls when it is taller than the window */
+    children?: ReactNode;
+    /** The actions, aligned to the end – they stay in view while the content scrolls */
+    footer?: ReactNode;
+    /** A press on the backdrop closes it */
+    closeOnBackdrop?: boolean;
+    /** Shows the close × in the corner */
+    closeButton?: boolean;
+    /** The ×'s accessible name and tooltip */
+    closeLabel?: string;
+};
+export declare function Dialog({ open, defaultOpen, onOpenChange, trigger, title, description, size, width, initialFocus, contained, children, footer, closeOnBackdrop, closeButton, closeLabel, ...rest }: DialogProps): JSX.Element;
+export type AlertDialogProps = Shared & {
+    /** More than the description – a list of what goes, a checkbox */
+    children?: ReactNode;
+    /** The confirm button's label – say what happens, e.g. "Delete agent" */
+    confirmLabel?: ReactNode;
+    /** The safe button's label – it gets the focus */
+    cancelLabel?: ReactNode;
+    /** Confirmed – return a promise to keep it open with a busy button until it settles (it stays open if it fails) */
+    onConfirm?: () => void | Promise<unknown>;
+    /** Cancelled – by the button, Escape or the trigger again */
+    onCancel?: () => void;
+    /** A red confirm button – for things that can't be undone */
+    danger?: boolean;
+};
+export declare function AlertDialog({ open, defaultOpen, onOpenChange, trigger, title, description, size, width, initialFocus, contained, children, confirmLabel, cancelLabel, onConfirm, onCancel, danger, ...rest }: AlertDialogProps): JSX.Element;
+
+// ---- dropdown-menu-clean
+/** An icon from Hugeicons (e.g. `import { Copy01Icon } from "@hugeicons/core-free-icons"`) – drawn inline */
+export type DropdownMenuItem = {
+    label: string;
+    /** A second line in a lighter color */
+    description?: string;
+    /** A 16px glyph before the label: an inline SVG or a Hugeicons icon object */
+    icon?: ReactNode | HugeIcon;
+    /** A brand mark (Gmail, Slack …) in place of the icon, in its own colors */
+    logo?: ReactNode;
+    /** Shows a check – the item becomes a choice (true or false; leave it out for a plain action) */
+    checked?: boolean;
+    /** How a choice is announced: one of a set (radio, the default) or on/off on its own (checkbox) */
+    type?: "radio" | "checkbox";
+    /** Red text and icon, e.g. Delete */
+    danger?: boolean;
+    /** A keyboard shortcut on the right, e.g. "⌥⌘R" – shown only, wire the keys up yourself */
+    shortcut?: string;
+    /** A line above this item, to group the ones after it */
+    divider?: boolean;
+    /** Shown, but can't be picked; the arrow keys skip it */
+    disabled?: boolean;
+    /** The menu stays open after a pick – for checkboxes you tick several of */
+    keepOpen?: boolean;
+    /** More items that open to the side on hover, →, Enter or Space */
+    submenu?: DropdownMenuItem[];
+    onSelect?: () => void;
+};
+/** Spread these on the trigger: they wire up its name, state and the click */
+export type DropdownMenuTriggerProps = {
+    id: string;
+    "aria-haspopup": "menu";
+    "aria-expanded": boolean;
+    "aria-controls"?: string;
+    onClick: (event?: {
+        detail?: number;
+    }) => void;
+};
+export type DropdownMenuProps = {
+    /** Draws the trigger – it gets the open state, a toggle and the props to spread on it */
+    trigger: (props: {
+        open: boolean;
+        toggle: (event?: {
+            detail?: number;
+        }) => void;
+        triggerProps: DropdownMenuTriggerProps;
+    }) => ReactNode;
+    items: DropdownMenuItem[];
+    /** start: the menu's left edge on the trigger's · end: the right edges line up */
+    align?: "start" | "end";
+    /** Where it opens; it flips when there is no room */
+    side?: "bottom" | "top";
+    /** A small heading above the items – it also names the menu */
+    title?: string;
+    /** Anything above the items, e.g. who is signed in */
+    header?: ReactNode;
+    /** Makes it controlled */
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    /** Classes on the menu panel itself (className goes on the wrapper around trigger and menu) */
+    menuClassName?: string;
+    /** The menu's width – by default it fits its items (at least 168px) */
+    width?: number | string;
+    /** Shown when there are no items */
+    empty?: ReactNode;
+    /** On the wrapper around the trigger */
+    className?: string;
+    /** Names the menu when there is no title */
+    "aria-label"?: string;
+};
+export declare function DropdownMenu({ trigger, items, align, side, title, header, open: openProp, defaultOpen, onOpenChange, menuClassName, width, empty, className, "aria-label": ariaLabel, }: DropdownMenuProps): JSX.Element;
+
+// ---- empty-state-clean
+/** An icon from Hugeicons (e.g. `import { Plug01Icon } from "@hugeicons/core-free-icons"`) – drawn inline */
+export type EmptyStateProps = Omit<ComponentPropsWithRef<"div">, "title"> & {
+    /** What's empty, e.g. "No schedules yet" */
+    title: ReactNode;
+    /** One line on what will show up here, or how to get there */
+    text?: ReactNode;
+    /** The first step – usually a small secondary Button; several buttons sit in a row */
+    action?: ReactNode;
+    /** The glyph on the tile: an inline SVG or a Hugeicons icon object. Defaults to a file; null shows no tile */
+    icon?: ReactNode | HugeIcon;
+    /** Without the frame – for a panel or page where it is the only content */
+    bare?: boolean;
+    /** Fills its parent's height and centres itself in it – for a list or table area that keeps its size */
+    tall?: boolean;
+};
+export declare function EmptyState({ title, text, action, icon, bare, tall, className, ...rest }: EmptyStateProps): JSX.Element;
+
+// ---- form-field-clean
+/** What the field hands its control – spread it onto the element that takes focus */
+export type FormFieldControlProps = {
+    id: string;
+    "aria-describedby"?: string;
+    "aria-invalid"?: true;
+    "aria-required"?: true;
+    /** The label's id – for controls a <label> can't name, like a radio group: pass it as aria-labelledby */
+    labelId: string;
+    disabled?: boolean;
+};
+export type FormFieldProps = Omit<ComponentPropsWithRef<"div">, "children"> & {
+    /** Shown above the control and tied to it */
+    label?: ReactNode;
+    /** A quiet line under the control – the error takes its place while there is one */
+    hint?: ReactNode;
+    /** Marks the control invalid and shows this under it, in place of the hint; true marks it without a message */
+    error?: ReactNode;
+    /** A small mark after the label, and aria-required on the control */
+    required?: boolean;
+    /** "Optional" next to the label – for forms where most fields are required */
+    optional?: boolean;
+    /** Under the control at the end, e.g. "12/40" – read out with the hint */
+    counter?: ReactNode;
+    /** Dims the field and disables the control */
+    disabled?: boolean;
+    /** The control's id – it keeps its own id if it has one, otherwise one is made up */
+    htmlFor?: string;
+    /** One control element – it gets the ids and aria attributes – or a function that spreads them where they belong */
+    children: ReactElement | ((control: FormFieldControlProps) => ReactNode);
+};
+export declare function FormField({ label, hint, error, required, optional, counter, disabled, htmlFor, className, children, ...rest }: FormFieldProps): JSX.Element;
+
+// ---- icon-button-clean
+/** An icon from Hugeicons (e.g. `import { Search01Icon } from "@hugeicons/core-free-icons"`) – drawn inline */
+export type IconButtonProps = Omit<ComponentPropsWithRef<"button">, "children"> & {
+    /** The glyph: any element (an inline SVG) or a Hugeicons icon object */
+    icon: ReactNode | HugeIcon;
+    /** What the button does – read out by screen readers and shown as the tooltip */
+    label: string;
+    /** ghost: just the icon, a soft wash on hover · secondary: white with a hairline shadow · primary: a dark chip */
+    variant?: "ghost" | "secondary" | "primary";
+    /** sm: 24 × 24 · md: 28 × 28 – the hit area grows on touch screens */
+    size?: "sm" | "md";
+    /** Makes it a toggle: true or false sets aria-pressed and keeps it looking pressed while true */
+    pressed?: boolean;
+};
+export declare function IconButton({ icon, label, variant, size, pressed, title, className, type, ...rest }: IconButtonProps): JSX.Element;
+
+// ---- kbd-clean
+export type KbdPlatform = "mac" | "other";
+export type KbdProps = ComponentPropsWithRef<"kbd"> & {
+    /**
+     * One key or a combo, e.g. "esc" or ["mod", "K"]. Named keys: mod, cmd, ctrl, alt (option), shift, enter, esc, tab,
+     * space, backspace, delete, up, down, left, right, pageup, pagedown, home, end – anything else is shown as it is.
+     * Leave it out to show the children as one plain key.
+     */
+    keys?: string | readonly string[];
+    /** sm: 16px high, 10.5px text – in menus and hints · md: 20px high, 12px text – in lists and help */
+    size?: "sm" | "md";
+    /** Draw the keys for a Mac (⌘ ⌥ ⇧) or for Windows and Linux (Ctrl, Alt, Shift) – found out on its own when left out */
+    platform?: KbdPlatform;
+};
+export declare function Kbd({ keys, size, platform, className, children, ...rest }: KbdProps): JSX.Element;
+
+// ---- notification-stack-clean
+export type NoticePattern = "orbit" | "grid" | "rays";
+export type Notice = {
+    id: string;
+    /** Small label in the pill, e.g. "Notice" */
+    badge?: string;
+    title: string;
+    text: string;
+    action?: {
+        label: string;
+        href?: string;
+        onClick?: () => void;
+        external?: boolean;
+    };
+    /** Line art in the top-right corner */
+    pattern?: NoticePattern;
+};
+export type NotificationStackProps = {
+    notices: Notice[];
+    /** Called after a notice was dismissed */
+    onDismiss?: (notice: Notice) => void;
+    className?: string;
+};
+export declare function NotificationStack({ notices, onDismiss, className }: NotificationStackProps): JSX.Element;
+
+// ---- number-input-clean
+export type NumberInputProps = Omit<ComponentPropsWithRef<"input">, "type" | "size" | "prefix" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step"> & {
+    /** The number; null is an empty field. Pass it with onValueChange to control the field */
+    value?: number | null;
+    /** The starting number when the field keeps its own value */
+    defaultValue?: number | null;
+    /** Called with the new number after a step, or when typing is done (blur or Enter) – null when emptied */
+    onValueChange?: (value: number | null) => void;
+    /** The lowest value – typing less is raised to it, − stops there */
+    min?: number;
+    /** The highest value – typing more is lowered to it, + stops there */
+    max?: number;
+    /** How much − / + and the arrow keys change the value */
+    step?: number;
+    /** How much Page Up / Page Down change it – 10 steps by default */
+    largeStep?: number;
+    /** Text after the value – e.g. "tokens" or "%" */
+    unit?: ReactNode;
+    /** Text or an icon before the value – e.g. "$" */
+    prefix?: ReactNode;
+    /** The locale the value is shown and read in – the browser's by default */
+    locale?: string;
+    /** How the value is shown, e.g. { maximumFractionDigits: 2 } or { style: "percent" } */
+    formatOptions?: Intl.NumberFormatOptions;
+    /** Shown above the field and tied to it */
+    label?: ReactNode;
+    /** A quiet line under the field – the error takes its place while there is one */
+    hint?: ReactNode;
+    /** Marks the field invalid and shows this under it, in place of the hint */
+    error?: ReactNode;
+    /** "Optional" next to the label */
+    optional?: boolean;
+    /** sm 28 · md 32 · lg 36 high */
+    size?: "sm" | "md" | "lg";
+    /** Extra class on the input itself; className goes on the wrapper */
+    inputClassName?: string;
+};
+export declare function NumberInput({ value, defaultValue, onValueChange, min, max, step, largeStep, unit, prefix, locale, formatOptions, label, hint, error, optional, size, className, inputClassName, id, name, form, disabled, readOnly, placeholder, onKeyDown, onBlur, ref, "aria-describedby": describedBy, ...rest }: NumberInputProps): JSX.Element;
+
+// ---- otp-input-clean
+export type OtpStatus = "idle" | "verifying" | "error" | "success";
+export type OtpInputProps = {
+    /** Number of boxes */
+    length?: number;
+    /** A small dash between the boxes – `true` puts it in the middle, a number after that many boxes */
+    separator?: boolean | number;
+    /** Digits only (numeric keyboard on phones); `false` allows letters too, shown in capitals */
+    numeric?: boolean;
+    /** The code – makes it controlled */
+    value?: string;
+    /** Starting code when uncontrolled */
+    defaultValue?: string;
+    onChange?: (code: string) => void;
+    /** Called once the last box is filled – typed, pasted or autofilled */
+    onComplete?: (code: string) => void;
+    status?: OtpStatus;
+    /** Shown below the boxes while `status` is "error" */
+    errorMessage?: ReactNode;
+    /** Clears the boxes shortly after an error, ready for the next try */
+    clearOnError?: boolean;
+    /** Text in the pill after a successful check */
+    successLabel?: string;
+    /** Shows "Resend code" below the boxes once the countdown is over */
+    onResend?: () => void;
+    /** Seconds until the code can be resent */
+    resendIn?: number;
+    /** Center the boxes and the lines below them */
+    align?: "start" | "center";
+    disabled?: boolean;
+    autoFocus?: boolean;
+    /** Accessible name of the field */
+    label?: string;
+    className?: string;
+};
+export declare function OtpInput({ length: lengthProp, separator, numeric, value, defaultValue, onChange, onComplete, status, errorMessage, clearOnError, successLabel, onResend, resendIn: resendInProp, align, disabled, autoFocus, label, className, }: OtpInputProps): JSX.Element;
+
+// ---- popover-clean
+export type PopoverProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "children"> & {
+    open: boolean;
+    /** Called on a press outside, Escape, or when the focus leaves – set open to false here */
+    onClose: () => void;
+    children?: ReactNode;
+    /** Where it opens; it flips to the other side when there is no room */
+    side?: "bottom" | "top" | "right" | "left";
+    /** Which edges line up: start (left, or top beside it) · center · end */
+    align?: "start" | "center" | "end";
+    /** Gap to the trigger in px */
+    offset?: number;
+    /** The element it is attached to – by default its parent element (wrap trigger and Popover in one element) */
+    anchor?: RefObject<HTMLElement | null>;
+    /** A heading at the top – it also names the popover */
+    title?: ReactNode;
+    /** A quiet line under the title – read out with it */
+    description?: ReactNode;
+    /** The card's width – by default it fits its content */
+    width?: number | string;
+    /** Moves the focus to the first control inside when it opens (or onto the card when there is none) */
+    focusOnOpen?: boolean;
+    /** Only the placing and the open/close: no card, padding or type of its own – your className draws it */
+    unstyled?: boolean;
+    ref?: Ref<HTMLDivElement>;
+};
+export declare function Popover({ open, onClose, children, side, align, offset, anchor, title, description, width, focusOnOpen, unstyled, className, style, role, ref, ...rest }: PopoverProps): JSX.Element;
+
+// ---- progress-tracker-clean
+export type ProgressStep = {
+    id: string;
+    label: string;
+    done?: boolean;
+    /** Small icon on the right, e.g. the app the step belongs to */
+    icon?: ReactNode;
+};
+export type ProgressTrackerProps = {
+    title?: string;
+    steps: ProgressStep[];
+    /** Ticks the open steps one after another, then starts over – stops as soon as someone interacts */
+    autoPlay?: boolean;
+    /** Pause between two automatic steps, in ms */
+    interval?: number;
+    onChange?: (steps: ProgressStep[]) => void;
+    className?: string;
+};
+export declare function ProgressTracker({ title, steps: initial, autoPlay, interval, onChange, className, }: ProgressTrackerProps): JSX.Element;
+
+// ---- scroll-area-clean
+export type ScrollAreaProps = Omit<ComponentPropsWithRef<"div">, "onScroll"> & {
+    /** Which way it scrolls – vertical, horizontal or both */
+    orientation?: "vertical" | "horizontal" | "both";
+    /** When the scrollbar shows: on hover and while scrolling · only while scrolling · always (when there is more) */
+    type?: "hover" | "scroll" | "always";
+    /** Soft fades at the edges where there is more to scroll */
+    fade?: boolean;
+    /** The most it grows before it scrolls – or give it a height with className / style */
+    maxHeight?: number | string;
+    /** The element that scrolls – for scrollTo, scrollTop or an observer */
+    viewportRef?: Ref<HTMLDivElement>;
+    /** Fires on the element that scrolls */
+    onScroll?: UIEventHandler<HTMLDivElement>;
+};
+export declare function ScrollArea({ orientation, type, fade, maxHeight, viewportRef, onScroll, className, style, children, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, ref, ...rest }: ScrollAreaProps): JSX.Element;
+
+// ---- segmented-control-clean
+export type SegmentOption<T extends string = string> = {
+    value: T;
+    label?: ReactNode;
+    icon?: ReactNode;
+    /** A small gray number after the label, e.g. unread items */
+    count?: number | string;
+    /** A small tinted tag after the label, e.g. "Save 20%" */
+    badge?: ReactNode;
+    disabled?: boolean;
+    /** Accessible name – needed when the option only shows an icon */
+    ariaLabel?: string;
+    /** With kind="tabs": the id of the panel this tab shows */
+    controls?: string;
+};
+export type SegmentedControlProps<T extends string = string> = {
+    options: SegmentOption<T>[];
+    /** Controlled value */
+    value?: T;
+    /** Starting value when uncontrolled – defaults to the first enabled option */
+    defaultValue?: T;
+    onChange?: (value: T) => void;
+    size?: "sm" | "md" | "lg";
+    /** "buttons" = separate chips, the active one filled; "tray" = light track with a raised pill; "underline" = text tabs with a sliding line */
+    variant?: "buttons" | "tray" | "underline";
+    /** Fill the container with equal segments */
+    fullWidth?: boolean;
+    /** "radio" (a radiogroup, the default) or "tabs" (a tablist that switches panels) */
+    kind?: "radio" | "tabs";
+    disabled?: boolean;
+    "aria-label"?: string;
+    "aria-labelledby"?: string;
+    className?: string;
+};
+export declare function SegmentedControl<T extends string = string>({ options: rawOptions, value, defaultValue, onChange, size: sizeProp, variant: variantProp, fullWidth, kind, disabled, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, className, }: SegmentedControlProps<T>): JSX.Element;
+
+// ---- select-clean
+export type SelectOption = {
+    value: string;
+    label: string;
+    /** A quiet second line under the label */
+    description?: string;
+    /** A 16px icon before the label, e.g. an inline SVG */
+    icon?: ReactNode;
+    disabled?: boolean;
+};
+export type SelectProps = {
+    options: SelectOption[];
+    /** The chosen value – makes it controlled */
+    value?: string | null;
+    defaultValue?: string | null;
+    onChange?: (value: string, option: SelectOption) => void;
+    /** Shown while nothing is chosen */
+    placeholder?: string;
+    /** Shown above the field and tied to it */
+    label?: ReactNode;
+    /** A quiet line under the field – the error takes its place while there is one */
+    hint?: ReactNode;
+    /** Marks the field invalid and shows this under it, in place of the hint */
+    error?: ReactNode;
+    /** "Optional" next to the label */
+    optional?: boolean;
+    /** sm 28 · md 32 · lg 36 high */
+    size?: "sm" | "md" | "lg";
+    disabled?: boolean;
+    /** Sends the value with a form, through a hidden input */
+    name?: string;
+    required?: boolean;
+    id?: string;
+    className?: string;
+    "aria-label"?: string;
+    ref?: Ref<HTMLButtonElement>;
+};
+export declare function Select({ options, value: valueProp, defaultValue, onChange, placeholder, label, hint, error, optional, size, disabled, name, required, id, className, "aria-label": ariaLabel, ref, }: SelectProps): JSX.Element;
+
+// ---- separator-clean
+export type SeparatorProps = Omit<ComponentPropsWithRef<"div">, "children"> & {
+    /** horizontal: a line across, as wide as its container · vertical: an upright line, 16px high in a row */
+    orientation?: "horizontal" | "vertical";
+    /**
+     * true (the default): only a visual line, hidden from screen readers · false: a real separator (role="separator")
+     * that splits content into sections screen readers announce
+     */
+    decorative?: boolean;
+    /** A short word in the middle of a horizontal line – "or", "Earlier", "Today" */
+    label?: ReactNode;
+};
+export declare function Separator({ orientation, decorative, label, className, ...rest }: SeparatorProps): JSX.Element;
+
+// ---- skeleton-clean
+type Length = number | string;
+export type SkeletonProps = Omit<ComponentPropsWithRef<"span">, "children"> & {
+    /** px or any CSS length */
+    width?: Length;
+    /** The shape's own height – px or any CSS length */
+    height?: Length;
+    /** Corner radius – px, "50%" for a circle */
+    radius?: Length;
+    /**
+     * Sits the shape in a box as tall as the text line it replaces (true = 1lh, or a length), centered in it –
+     * a 10px bar in a 20px line, so the row is exactly as tall as it will be with text
+     */
+    line?: boolean | Length;
+};
+export declare function Skeleton({ width, height, radius, line, className, style, ...rest }: SkeletonProps): JSX.Element;
+export type LoadingProps = Omit<ComponentPropsWithRef<"div">, "role"> & {
+    /** What loads, for screen readers – "Loading runs" */
+    label?: string;
+};
+/**
+ * Wraps the skeletons that stand in for one area: role="status" with aria-busy, and a fade-in after 150ms.
+ * Give it the real layout's class, so the grid or list is the same one the data fills.
+ */
+export declare function Loading({ label, className, children, ...rest }: LoadingProps): JSX.Element;
+
+// ---- spinner-clean
+export type SpinnerProps = Omit<ComponentPropsWithRef<"span">, "children"> & {
+    /** Width and height in px – 18 by default */
+    size?: number;
+    /** Announced to screen readers as a status – leave it out when text next to it already says what happens */
+    label?: string;
+};
+export declare function Spinner({ size, label, className, ...rest }: SpinnerProps): JSX.Element;
+
+// ---- switch-clean
+export type SwitchProps = Omit<ComponentPropsWithRef<"input">, "type" | "size" | "role"> & {
+    /** Shown next to the switch; clicking it toggles */
+    label?: ReactNode;
+    /** A quiet second line under the label */
+    description?: ReactNode;
+    /** start: the switch before the text · end: after it, across the row – the settings look */
+    placement?: "start" | "end";
+    /** sm 16 · md 20 high */
+    size?: "sm" | "md";
+};
+export declare function Switch({ label, description, placement, size, className, id, disabled, ref, "aria-describedby": describedBy, ...rest }: SwitchProps): JSX.Element;
+
+// ---- tag-input-clean
+export type TagInputProps = {
+    /** The chips – makes it controlled */
+    value?: string[];
+    defaultValue?: string[];
+    onChange?: (tags: string[]) => void;
+    /** Shown above the field and tied to it */
+    label?: ReactNode;
+    /** A quiet line under the field – a message takes its place while there is one */
+    hint?: ReactNode;
+    /** Marks the field invalid and shows this under it */
+    error?: ReactNode;
+    /** "Optional" next to the label */
+    optional?: boolean;
+    placeholder?: string;
+    /** Checks a value before it becomes a chip: true to accept, or a message that says what's wrong */
+    validate?: (tag: string) => true | string;
+    /** Cleans a value before it's checked, e.g. trims and lowercases an email (default: trim) */
+    normalize?: (tag: string) => string;
+    /** Also split on spaces – right for emails and single words, wrong for names with spaces */
+    splitOnSpace?: boolean;
+    /** At most this many chips */
+    max?: number;
+    /** A small circle with the first letter on every chip, e.g. for people */
+    avatar?: boolean;
+    disabled?: boolean;
+    /** Sends the chips with a form, as one hidden input per chip */
+    name?: string;
+    id?: string;
+    className?: string;
+    "aria-label"?: string;
+    ref?: Ref<HTMLInputElement>;
+};
+export declare function TagInput({ value, defaultValue, onChange, label, hint, error, optional, placeholder, validate, normalize, splitOnSpace, max, avatar, disabled, name, id, className, "aria-label": ariaLabel, ref, }: TagInputProps): JSX.Element;
+
+// ---- text-area-clean
+export type TextAreaProps = Omit<ComponentPropsWithRef<"textarea">, "rows"> & {
+    /** Shown above the field and tied to it */
+    label?: ReactNode;
+    /** A quiet line under the field – the error takes its place while there is one */
+    hint?: ReactNode;
+    /** Marks the field invalid and shows this under it, in place of the hint */
+    error?: ReactNode;
+    /** "Optional" next to the label */
+    optional?: boolean;
+    /** Shows "120/2000" under the field; needs maxLength */
+    counter?: boolean;
+    /** Height when empty, in lines */
+    minRows?: number;
+    /** It grows with the text up to this many lines, then scrolls */
+    maxRows?: number;
+    /** A small button in the corner that gives the field more room (expandedRows) and back */
+    expandable?: boolean;
+    /** Lines while expanded */
+    expandedRows?: number;
+    /** Controls the expanded state from outside */
+    expanded?: boolean;
+    onExpandedChange?: (expanded: boolean) => void;
+    /** ⌘/Ctrl+Enter – e.g. save or send without leaving the keyboard */
+    onSubmitShortcut?: (value: string) => void;
+    /** Extra class on the textarea itself; className goes on the wrapper */
+    inputClassName?: string;
+};
+export declare function TextArea({ label, hint, error, optional, counter, minRows, maxRows, expandable, expandedRows, expanded: expandedProp, onExpandedChange, onSubmitShortcut, className, inputClassName, id, value, defaultValue, onChange, onKeyDown, disabled, readOnly, maxLength, ref, "aria-describedby": describedBy, ...rest }: TextAreaProps): JSX.Element;
+
+// ---- text-field-clean
+export type TextFieldProps = Omit<ComponentPropsWithRef<"input">, "size" | "prefix"> & {
+    /** Um ícone do conjunto antes do texto, pelo nome – no lugar de `prefix` */
+    prefixIcon?: IconName;
+    /** Um ícone do conjunto depois do texto, pelo nome – no lugar de `suffix` */
+    suffixIcon?: IconName;
+    /** Shown above the field and tied to it */
+    label?: ReactNode;
+    /** A quiet line under the field – the error takes its place while there is one */
+    hint?: ReactNode;
+    /** Marks the field invalid and shows this under it, in place of the hint */
+    error?: ReactNode;
+    /** Text or an icon inside the field, before the value – e.g. "https://" or a search icon */
+    prefix?: ReactNode;
+    /** Text or an icon inside the field, after the value – e.g. ".acme.app" or "USD" */
+    suffix?: ReactNode;
+    /** sm 28 · md 32 · lg 36 high */
+    size?: "sm" | "md" | "lg";
+    /** "Optional" next to the label */
+    optional?: boolean;
+    /** A small × that empties the field while it has a value */
+    clearable?: boolean;
+    /** A copy button – for API keys, links and IDs, usually with readOnly */
+    copyable?: boolean;
+    /** Shows "12/40" under the field; needs maxLength */
+    counter?: boolean;
+    /** Called after the × emptied the field (onChange fires too) */
+    onClear?: () => void;
+    /** Extra class on the input itself; className goes on the wrapper */
+    inputClassName?: string;
+};
+export declare function TextField({ label, hint, error, prefix, suffix, size, optional, clearable, copyable, counter, onClear, onKeyDown, className, inputClassName, id, type, value, defaultValue, onChange, disabled, readOnly, maxLength, ref, "aria-describedby": describedBy, ...rest }: TextFieldProps): JSX.Element;
+
+// ---- toggle-group-clean
+export type ToggleGroupItem<T extends string = string> = {
+    value: T;
+    label?: ReactNode;
+    icon?: ReactNode;
+    /** Accessible name and tooltip – needed when the item only shows an icon */
+    ariaLabel?: string;
+    disabled?: boolean;
+};
+type ToggleShared<T extends string> = {
+    items: ToggleGroupItem<T>[];
+    /** sm 24 · md 28 · lg 32 high – bigger on touch screens */
+    size?: "sm" | "md" | "lg";
+    /** "buttons" = separate chips with a hairline that wrap · "tray" = a compact light-gray track, pressed items raised */
+    variant?: "buttons" | "tray";
+    /** Disables every item */
+    disabled?: boolean;
+    "aria-label"?: string;
+    "aria-labelledby"?: string;
+    className?: string;
+};
+export type ToggleGroupProps<T extends string = string> = ToggleShared<T> & ({
+    /** Any number of items can be on */
+    type?: "multiple";
+    value?: T[];
+    defaultValue?: T[];
+    onChange?: (value: T[]) => void;
+} | {
+    /** At most one item is on; pressing it again turns it off (null) */
+    type: "single";
+    value?: T | null;
+    defaultValue?: T | null;
+    onChange?: (value: T | null) => void;
+});
+export declare function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T>): JSX.Element;
+
+// ---- tooltip-clean
+export type TooltipProps = {
+    /** The label – a few words; it wraps at about 240px. Empty or null: only the child is rendered */
+    content: ReactNode;
+    /** A keyboard shortcut shown after the label, e.g. "⌘K" */
+    shortcut?: string;
+    /** Exactly one element that takes a ref and focus – a button, a link, an Icon Button */
+    children: ReactElement;
+    /** Where it shows; it flips to the other side when there is no room */
+    side?: "top" | "bottom" | "left" | "right";
+    /** Which edges line up: start · center · end (start is the left, or the right in RTL) */
+    align?: "start" | "center" | "end";
+    /** Gap to the trigger in px */
+    offset?: number;
+    /** How long the pointer rests on the trigger before it shows, in ms – keyboard focus shows it at once */
+    delay?: number;
+    /** Never shows it, e.g. when a label is not cut off */
+    disabled?: boolean;
+    /** Controls it from outside (with onOpenChange); leave it out and it opens on its own */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    /** A class for the label */
+    className?: string;
+};
+export declare function Tooltip({ content, shortcut, children, side, align, offset, delay, disabled, open: openProp, onOpenChange, className, }: TooltipProps): JSX.Element;
+
+// ---- tree-view-clean
+export type TreeNode = {
+    /** Unique in the whole tree */
+    id: string;
+    /** The name – one line, long ones end in … with the full name on hover; also what typing jumps to */
+    label: string;
+    /** A glyph before the name, e.g. a folder or file icon (16px) */
+    icon?: ReactNode;
+    /** A glyph for while the branch is open, e.g. an open folder – falls back to icon */
+    openIcon?: ReactNode;
+    /** Quiet text at the end of the row, e.g. a count or a size */
+    meta?: ReactNode;
+    disabled?: boolean;
+    /** Its children – any list (even an empty one) makes it a branch that opens and closes */
+    children?: TreeNode[];
+};
+export type TreeViewProps = {
+    items: TreeNode[];
+    /** Controlled: the ids of the open branches */
+    expanded?: string[];
+    /** Uncontrolled: the branches open at the start */
+    defaultExpanded?: string[];
+    onExpandedChange?: (expanded: string[]) => void;
+    /** Controlled: the id of the selected row, or null for none */
+    selected?: string | null;
+    /** Uncontrolled: the row selected at the start */
+    defaultSelected?: string | null;
+    /** A row was picked – by a click, Enter or Space */
+    onSelect?: (id: string, node: TreeNode) => void;
+    /** Thin vertical lines that show each level – on by default */
+    guides?: boolean;
+    /** Shown inside an open branch without children */
+    emptyText?: string;
+    "aria-label"?: string;
+    "aria-labelledby"?: string;
+    className?: string;
+};
+export declare function TreeView({ items, expanded: expandedProp, defaultExpanded, onExpandedChange, selected: selectedProp, defaultSelected, onSelect, guides, emptyText, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, className, }: TreeViewProps): JSX.Element;
+
+// ---- Blipen UI
+/** Nome de um ícone do conjunto da Blipen UI. */
+export type IconName = "search" | "scan" | "fill" | "key" | "lock" | "card" | "note" | "identity" | "person" | "passkey" | "terminal" | "ship" | "snake" | "volume" | "volume-off" | "copy" | "eye" | "eye-off" | "refresh" | "star" | "shield" | "plus" | "chevron-down" | "back" | "settings" | "vault" | "open" | "alert" | "check" | "x" | "minus" | "square" | "fingerprint" | "face" | "share" | "edit" | "all" | "wand" | "archive" | "trash" | "tag" | "people" | "history" | "link" | "globe" | "download" | "device" | "bolt" | "more" | "clip" | "arrow-right" | "sun" | "moon";
+/** `icon` de Button, IconButton, Badge e EmptyState aceita também um IconName, ou "blipen" para o símbolo da marca; TextField ganha `prefixIcon` e `suffixIcon`. */
+/** Os nomes do conjunto, na ordem do arquivo. */
+export declare const iconNames: readonly IconName[];
+export type IconProps = Omit<ComponentPropsWithoutRef<"svg">, "name" | "children"> & { name: IconName; size?: number };
+export declare function Icon(props: IconProps): JSX.Element;
+export type BlipenMarkProps = Omit<ComponentPropsWithoutRef<"svg">, "children"> & { /** Altura em px */ size?: number };
+export declare function BlipenMark(props: BlipenMarkProps): JSX.Element;
+export type ItemMarkProps = { initial?: string; icon?: IconName; /** Ícone do site */ src?: string; size?: "sm" | "md" | "lg" };
+export declare function ItemMark(props: ItemMarkProps): JSX.Element;
+export type TabItemProps = { icon: IconName; label: ReactNode; current?: boolean; /** Contagem sobre o ícone */ badge?: number | string } & Omit<ComponentPropsWithoutRef<"button">, "children" | "type">;
+/** Uma aba da barra de baixo do app mobile. */
+export declare function TabItem(props: TabItemProps): JSX.Element;
+export type NavItemProps = Omit<ComponentPropsWithoutRef<"a">, "children"> & { icon?: IconName; count?: number | string; current?: boolean } & ({ label: ReactNode; children?: never } | { label?: undefined; /** No lugar de `label` */ children: ReactNode });
+export declare function NavItem(props: NavItemProps): JSX.Element;
+export type FieldChoiceOption = { label: string; value: string; /** O tipo do campo, ou "note" para texto longo */ kind?: "text" | "secret" | "code" | "link" | "note"; /** O texto do botão */ action: string };
+/** O mostrador. Com `value` é um medidor (uma nota); sem, é o botão da digital. */
+export type DialProps = {
+  /** Medidor: o valor. Sem ele, o mostrador é um botão. */
+  value?: number;
+  max?: number;
+  /** Medidor: a linha sob o número, como "de 100". */
+  caption?: ReactNode;
+  /** Botão: parado (o arco anda devagar), lendo (gira depressa) ou aberto (o arco fecha e o ícone vira um certo). */
+  state?: "idle" | "reading" | "done";
+  /** Padrão: "fingerprint". Em aparelho sem biometria, "lock": tocar leva ao campo da senha. */
+  icon?: IconName;
+  /** Nome para leitor de tela. Obrigatório no botão. */
+  label?: string;
+  onClick?: () => void;
+};
+export declare function Dial(props: DialProps): JSX.Element;
+/** O botão redondo de seguir, par do mostrador: um arco gira em volta enquanto confirma, fecha e se recolhe. */
+export type NextButtonProps = { state?: "idle" | "reading" | "done"; icon?: IconName; label: string; onClick?: () => void };
+export declare function NextButton(props: NextButtonProps): JSX.Element;
+/** Troca entre claro e escuro. */
+export type ThemeSwitchProps = { theme?: "light" | "dark"; label: string; /** O ícone de um tema especial ligado. A chave fica ligada e serve para desligá-lo */ egg?: string; onChange?: (theme: "light" | "dark") => void };
+export declare function ThemeSwitch(props: ThemeSwitchProps): JSX.Element;
+/** Quanto já foi de uma tarefa. */
+export type ProgressBarProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "role"> & {
+  /** De 0 a `max`. Sem valor, a barra espera: um trecho corre pelo sulco. */
+  value?: number | null;
+  /** Padrão: 100 */
+  max?: number;
+  label?: ReactNode;
+  /** Troca a porcentagem: "Passo 2 de 5". É também o que o leitor de tela ouve. */
+  valueText?: string;
+  /** Mostra o valor à direita do rótulo. Padrão: true */
+  showValue?: boolean;
+  /** Uma linha embaixo da barra. */
+  hint?: ReactNode;
+  /** Nome para leitor de tela. Obrigatório sem `label`. */
+  "aria-label"?: string;
+  className?: string;
+};
+export declare function ProgressBar(props: ProgressBarProps): JSX.Element;
+/** Os textos do jogo no idioma em uso: `asteroids`, em site.textos.js. */
+export type LoosePiecesText = { jogo: string; jogar: string; continuar: string; novo: string; deNovo: string; pausar: string; pausado: string; fim: string; novoRecorde: string; menu: string; fechar: string; som: string; nome: string; /** Com `{n}` */ fase: string; fases: string; /** Os nomes das dez fases */ nomes: string[]; bloqueada: string; pontos: string; recorde: string; melhores: string; vidas: string; girar: string; acelerar: string; atirar: string; espaco: string; escolha: string; habilidades: string; /** Com `{n}` */ nivel: string; poderes: Record<"triplo" | "lento" | "fura" | "onda" | "escudo", string>; /** Nome e o que faz */ fixas: Record<"cadencia" | "propulsor" | "blindagem" | "alcance" | "vida" | "sorte", string[]> };
+/** Troca o tema com o círculo que cresce de `origin` (sem ele, do que está com o foco). `null` quando quem troca é o sistema: os temas se fundem. */
+export declare function trocaTema(change: () => void, origin?: Element | null): void;
+// ---- Idiomas
+/** Códigos dos idiomas que vêm no pacote; addMessages acrescenta outros. */
+export type LocaleTag = "pt-BR" | "en" | "es" | "fr" | "de" | "it" | (string & {});
+export type LocaleRootProps = Omit<ComponentPropsWithoutRef<"div">, "lang" | "dir"> & { /** "pt-BR", "en", "es", "fr", "de", "it" ou um código regional como "es-MX" */ locale?: LocaleTag; children?: ReactNode };
+/** Fixa o idioma da tela: põe lang e dir no invólucro e remonta o conteúdo quando o idioma muda. */
+export declare function LocaleRoot(props: LocaleRootProps): JSX.Element;
+/** Troca o idioma da página; devolve o idioma em uso. */
+export declare function setLocale(tag: LocaleTag): string;
+export declare function getLocale(): string;
+export declare function getLocales(): string[];
+/** O idioma em uso, como estado. */
+export declare function useLocale(): string;
+/** O idioma disponível mais próximo de um código; null se não houver. */
+export declare function matchLocale(tag: string): string | null;
+export declare function isRtl(tag?: string): boolean;
+/** O texto de uma chave. vars.count escolhe o plural; {nome} é trocado pelo valor. */
+export declare function t(key: string, vars?: Record<string, string | number>): string;
+/** Acrescenta ou corrige textos de um idioma; keys traduz nomes de tecla. */
+export declare function addMessages(tag: string, messages: Record<string, string | { one?: string; other: string }>, keys?: Record<string, string>): void;
+export declare function formatNumber(n: number, options?: Intl.NumberFormatOptions): string;

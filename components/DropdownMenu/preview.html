@@ -1,0 +1,36 @@
+<!-- @dsCard group="Blipen UI" height=310 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DropdownMenu — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+HTMLElement.prototype.focus = (function (f) { return function () { return f.call(this, { preventScroll: true }); }; })(HTMLElement.prototype.focus);
+var h = React.createElement, Fragment = React.Fragment, O = window.BlipenUI;
+var { Button, Icon, DropdownMenu } = O;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+mount(/* @__PURE__ */ h(DropdownMenu, { open: true, "aria-label": "A\xE7\xF5es do item", trigger: function(p) {
+  return /* @__PURE__ */ h(Button, { variant: "secondary", iconRight: "chevron-down", ...p.triggerProps }, "Mais a\xE7\xF5es");
+}, items: [
+  { label: "Compartilhar", icon: /* @__PURE__ */ h(Icon, { name: "share" }), shortcut: "\u2318S" },
+  { label: "Duplicar", icon: /* @__PURE__ */ h(Icon, { name: "copy" }), shortcut: "\u2318D" },
+  { label: "Mover para outro espa\xE7o", icon: /* @__PURE__ */ h(Icon, { name: "vault" }) },
+  { label: "Excluir", icon: /* @__PURE__ */ h(Icon, { name: "trash" }), danger: true, divider: true }
+] }));
+</script>
+</body>
+</html>

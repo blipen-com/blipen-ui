@@ -1,0 +1,10 @@
+node_modules/
+.next/
+test-results/
+next-env.d.ts
+*.tsbuildinfo
+# gerados por `npm run pacote`
+pacote/
+src/previas/
+AGENTS.md
+CLAUDE.md

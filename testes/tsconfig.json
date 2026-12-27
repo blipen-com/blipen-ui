@@ -1,0 +1,1 @@
+{ "compilerOptions": { "target": "ES2022", "lib": ["dom", "dom.iterable", "esnext"], "strict": true, "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true, "skipLibCheck": false, "noEmit": true, "module": "esnext", "moduleResolution": "bundler", "jsx": "react-jsx", "types": [] }, "files": ["tipos.tsx"] }

@@ -1,0 +1,30 @@
+<!-- @dsCard group="Blipen UI" height=280 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Popover — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+HTMLElement.prototype.focus = (function (f) { return function () { return f.call(this, { preventScroll: true }); }; })(HTMLElement.prototype.focus);
+var h = React.createElement, Fragment = React.Fragment, O = window.BlipenUI;
+var { Button, Avatar, Popover } = O;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+mount(/* @__PURE__ */ h("div", { style: { display: "inline-block" } }, /* @__PURE__ */ h(Button, { variant: "secondary", icon: "people" }, "Quem tem acesso"), /* @__PURE__ */ h(Popover, { open: true, onClose: function() {
+}, align: "start", width: 290, title: "Espa\xE7o Fam\xEDlia", description: "2 pessoas entram neste espa\xE7o" }, /* @__PURE__ */ h("ul", { className: "ob-pessoas" }, /* @__PURE__ */ h("li", null, /* @__PURE__ */ h(Avatar, { size: 32, name: "Marina Costa" }), /* @__PURE__ */ h("span", null, "Marina Costa"), /* @__PURE__ */ h("span", null, "Dona")), /* @__PURE__ */ h("li", null, /* @__PURE__ */ h(Avatar, { size: 32, name: "Rui Prado" }), /* @__PURE__ */ h("span", null, "Rui Prado"), /* @__PURE__ */ h("span", null, "Pode ver"))))));
+</script>
+</body>
+</html>

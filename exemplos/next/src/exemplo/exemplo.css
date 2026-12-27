@@ -1,0 +1,12 @@
+/* Só a arrumação do exemplo. As peças e as cores vêm da Blipen UI. */
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--color-page); color: var(--color-ink); }
+.pagina { display: grid; gap: 24px; max-width: 760px; margin: 0 auto; padding: 32px 24px; }
+.linha { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.entre { justify-content: space-between; }
+.duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; align-items: start; }
+/* o mesmo entorno de components/<Peça>/preview.html */
+#previa { box-sizing: border-box; min-height: 100vh; padding: 24px; }
+html :where(#previa) .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+html :where(#previa) .col { display: grid; gap: 12px; }
+html :where(#previa) .cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
