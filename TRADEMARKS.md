@@ -4,7 +4,7 @@ O nome Blipen, o nome Blipen UI, o logotipo e o símbolo da Blipen são marcas d
 
 Isso inclui o desenho do símbolo no componente `BlipenMark`, em `src/pecas.jsx`, e o que é gerado a partir dele em `dist/`.
 
-- Você pode dizer que o seu projeto usa a Blipen UI, com a linha de crédito do [README](README.md) ou com outra parecida.
+- Você pode dizer que o seu projeto usa a Blipen UI, com a linha de crédito da [página da licença](docs/license.pt-BR.md#citar-a-blipen-na-tela) ou com outra parecida.
 - Você não pode usar o nome ou o símbolo como marca do seu produto, nem sugerir que a Blipen o fez, apoia ou aprova.
 - Em uma versão modificada para distribuir, retire o `BlipenMark` e use outro nome.
 

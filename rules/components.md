@@ -1,0 +1,47 @@
+# Components
+
+**English** · [Português](components.pt-BR.md)
+
+**In one sentence:** The 61 components. Focus, errors and progress work the same in all of them.
+
+<!-- table:components -->
+| For | Components |
+| --- | --- |
+| Buttons | [`Button`](../components/Button/), [`IconButton`](../components/IconButton/) |
+| Fields | [`TextField`](../components/TextField/), [`TextArea`](../components/TextArea/), [`NumberInput`](../components/NumberInput/), [`OtpInput`](../components/OtpInput/), [`TagInput`](../components/TagInput/), [`Keypad`](../components/Keypad/), [`FormField`](../components/FormField/) |
+| Choices | [`Checkbox`](../components/Checkbox/), [`Switch`](../components/Switch/), [`SegmentedControl`](../components/SegmentedControl/), [`ToggleGroup`](../components/ToggleGroup/), [`Select`](../components/Select/), [`ScrollSelect`](../components/ScrollSelect/), [`ArcSlider`](../components/ArcSlider/), [`Calendar`](../components/Calendar/), [`ThemeSwitch`](../components/ThemeSwitch/) |
+| Files | [`Dropzone`](../components/Dropzone/), [`FileItem`](../components/FileItem/), [`FileUpload`](../components/FileUpload/) |
+| Status | [`Badge`](../components/Badge/), [`Spinner`](../components/Spinner/), [`Skeleton`](../components/Skeleton/), [`Loading`](../components/Loading/), [`EmptyState`](../components/EmptyState/), [`NotificationStack`](../components/NotificationStack/), [`ProgressBar`](../components/ProgressBar/), [`ProgressTracker`](../components/ProgressTracker/), [`StepDots`](../components/StepDots/), [`Dial`](../components/Dial/) |
+| Numbers and plans | [`StatCard`](../components/StatCard/), [`TrendChart`](../components/TrendChart/), [`PricingTable`](../components/PricingTable/) |
+| Overlays | [`Dialog`](../components/Dialog/), [`AlertDialog`](../components/AlertDialog/), [`StepDialog`](../components/StepDialog/), [`DropdownMenu`](../components/DropdownMenu/), [`Popover`](../components/Popover/), [`Tooltip`](../components/Tooltip/) |
+| Navigation | [`NavItem`](../components/NavItem/), [`TabItem`](../components/TabItem/), [`TreeView`](../components/TreeView/), [`Breadcrumb`](../components/Breadcrumb/) |
+| Structure | [`Card`](../components/Card/), [`CardHeader`](../components/CardHeader/), [`CardContent`](../components/CardContent/), [`CardFooter`](../components/CardFooter/), [`Separator`](../components/Separator/), [`ScrollArea`](../components/ScrollArea/), [`Avatar`](../components/Avatar/), [`AvatarGroup`](../components/AvatarGroup/), [`Kbd`](../components/Kbd/), [`CodeBlock`](../components/CodeBlock/) |
+| Permissions | [`PermissionDial`](../components/PermissionDial/), [`PermissionRow`](../components/PermissionRow/), [`PermissionFlow`](../components/PermissionFlow/) |
+| Base | [`Icon`](../components/Icon/), [`ItemMark`](../components/ItemMark/), [`BlipenMark`](../components/BlipenMark/), [`LocaleRoot`](../components/LocaleRoot/) |
+<!-- /table -->
+
+Each folder has the documentation, in Portuguese for now, and the preview of the component.
+
+## What applies to all of them
+
+- **A button does not sit on a button.** If the whole piece can be pressed (a list row) and there is also an action (fill in), the two stay side by side, each loose on the base, 12px apart. Inside the piece there is only text, badges and codes.
+- **Focus:** a text field in use gets no outline and no darker shadow: it sinks a little, in the same tone (`shadow-inset-focus`), with an orange cursor and icon. For people using the keyboard, buttons and rows have a `focus-width` ring in `color-focus`, neutral, 2px outside (inside on list rows); with the mouse or touch it does not appear, not even when a window opens and moves focus to the first button. Menus and option lists have no ring: the row in use rises in relief, with the mouse and with the keyboard.
+- Everything you do with the mouse you can do with the keyboard: `↑` `↓` move through the list, `↵` opens or fills in, `Esc` closes.
+- **An error opens a drawer.** The field with the error becomes the lid (`shadow-lid`) of a drawer sunk in `color-danger-soft`, with the icon and the message in `color-danger` inside. The drawer slides down under the field, which stays in place, and closes when the value is right. It is the same in every field, in the checkbox and in the code input. No loose red text under the field. The message says what to do.
+- **One progress line.** Straight or round: a thin orange line running inside a wider groove. At rest the line is flat and a single color, even with the circle full. Only while it moves does it get a gradient, from full orange to half strength, which runs along it and vanishes when it settles. It is the only gradient in the system: buttons and surfaces are always flat. When the value changes, the tip starts slowly, shoots forward and settles in 0.7 seconds. On sign-in, the arc moves slowly around the dial, spins fast while it confirms and closes the circle when it opens.
+- **What you turn has ticks around it** (`ScrollSelect`). The tick ahead of the mark is a groove, the one it has passed rises, and only the one at the mark is orange. While it turns, an orange trail follows and fades. The serrated edge and the mark turn; the light and the shadows stay still. It is choosing a value, not progress.
+- **An amount you adjust fills an arc** (`ArcSlider`). The usual orange line runs in the groove around the button, up to the knob you drag. The ticks outside light up behind it, stronger near the value, and the one at the value is longer. The number rolls up when it increases and down when it decreases. When off, the arc withdraws and nothing stays orange.
+- **Where you drop, only the groove.** The area that receives files is a groove, like a field, with no dashed line and no border. With a file nearby it sinks a little more (`shadow-inset-focus`) and the icon of the round button turns orange; with the file over it, the text changes too.
+- **The dial** (`Dial`) is the signature of the system: at most one per screen, on the main gesture of the product.
+- **The icon of a permission wakes up** (`PermissionDial`) when it is granted: it goes from `color-muted` to `color-accent` with a movement of its own (the bell rings, the pin drops, the camera fires) and an orange light behind it, which vanishes when it stops. When denied, it is the reverse: it goes quiet, in gray, and a line crosses it out and stays; never in red, because saying no is not an error. At rest the disc is flat, like any button. It counts as the dial of the screen: only one.
+
+## Page patterns
+
+Two patterns use classes only, with components inside:
+
+- **Choice grid** (`.ob-choices` with `.ob-choice`): each option is a button with the mark of its type and its name. With `.ob-choices--lista`, one below the other, and only the list scrolls when there are many. An option that cannot be chosen now is flat, with `aria-disabled="true"`, the name and mark in `--color-muted` and the reason on the second line; it still receives focus.
+- **Settings** (`.ob-settings`): sections on the left (`.ob-settings__nav`, with `NavItem`) and cards on the right. Each row is `.ob-setrow`: the text in `.ob-setrow__text` (the name and, below it, the explanation in `small`) and the control in `.ob-setrow__end`. The text is at least 10 times the font size wide (140 at the normal size), or as wide as its longest word if that is more; when it does not fit, the buttons drop whole, to the end of the row, at the normal size too. A visible secret goes below, in `.ob-setrow__segredo`, across the row, with copy beside it; the copied notice goes in `.ob-setrow__nota`. A switch takes the whole row, with `placement="end"`.
+
+---
+
+[Blipen UI](../README.md) · Previous: [Writing and languages](writing.md)

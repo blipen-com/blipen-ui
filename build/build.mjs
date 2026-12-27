@@ -23,3 +23,5 @@ for (const f of sobram) { if (conferindo) console.error("Sobra: dist/" + f); els
 for (const [f, v] of saida) { const p = path.join(raiz, "dist", f), novo = Buffer.from(v); if (fs.existsSync(p) && fs.readFileSync(p).equals(novo)) continue; difere++; if (conferindo) console.error("Desatualizado: dist/" + f); else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, novo); } }
 if (conferindo && difere) process.exit(1);
 console.log(`dist: ${saida.size} arquivos, ${difere} ${conferindo ? "diferentes" : "gravados"}.`);
+// As páginas de rules/ e as amostras de cor vêm dos mesmos tokens
+await import("./regras.mjs");
