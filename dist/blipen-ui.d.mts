@@ -945,6 +945,52 @@ export type ProgressBarProps = Omit<ComponentPropsWithoutRef<"div">, "children" 
   className?: string;
 };
 export declare function ProgressBar(props: ProgressBarProps): JSX.Element;
+/** Um número com contexto, em um painel de resumo. */
+export type StatCardProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "role" | "aria-labelledby"> & {
+  /** O que o número mede. É também o nome do cartão para o leitor de tela. */
+  label: string;
+  /** Número sai no formato do idioma em uso; texto sai como veio. Sem valor, um traço. */
+  value?: number | string | null;
+  /** Quanto mudou em relação ao período anterior: positivo subiu, negativo caiu, 0 ficou igual. Sem ele, a linha não aparece. */
+  change?: number | null;
+  /** Unidade da variação: "pontos". Com "%", o sinal segue o idioma. */
+  changeUnit?: string;
+  /** Em quanto tempo mudou: "em 30 dias". */
+  period?: string;
+  /** Qual lado é bom. Em "senhas fracas", "lower". Padrão: "higher" */
+  betterWhen?: "higher" | "lower";
+  /** Um gráfico pequeno: `<TrendChart compact />`. */
+  chart?: ReactNode;
+  /** Conteúdo pequeno no fim, abaixo de uma linha fina. */
+  footer?: ReactNode;
+  /** O valor ainda não chegou. Passe já `period`, `chart` e `footer`: eles guardam o lugar. */
+  loading?: boolean;
+};
+export declare function StatCard(props: StatCardProps): JSX.Element;
+/** Um número ao longo do tempo. */
+export type TrendChartProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "role" | "aria-label"> & {
+  /** Nome para leitor de tela. Não aparece na tela. */
+  label: string;
+  /** Um por ponto, do mais antigo ao mais novo: "jan", "fev". */
+  labels: readonly string[];
+  /** A série atual, na ordem de `labels`. `null` é um valor que falta: a linha se interrompe. */
+  current: readonly (number | null | undefined)[];
+  /** A série do período anterior, tracejada. */
+  previous?: readonly (number | null | undefined)[] | undefined;
+  /** Nome da série atual. Padrão: "Atual", no idioma em uso */
+  currentLabel?: string;
+  /** Nome da série anterior. Padrão: "Anterior", no idioma em uso */
+  previousLabel?: string;
+  /** Unidade dos valores: "pontos". Com "%", o sinal segue o idioma e aparece também no eixo. */
+  unit?: string;
+  /** Altura do desenho em px, sem a legenda e as datas. Padrão: 200, ou 48 com `compact` */
+  height?: number;
+  /** Miniatura: só a linha. */
+  compact?: boolean;
+  /** Índice do ponto que já começa destacado. */
+  initialPoint?: number;
+};
+export declare function TrendChart(props: TrendChartProps): JSX.Element;
 /** Os textos do jogo no idioma em uso: `asteroids`, em site.textos.js. */
 export type LoosePiecesText = { jogo: string; jogar: string; continuar: string; novo: string; deNovo: string; pausar: string; pausado: string; fim: string; novoRecorde: string; menu: string; fechar: string; som: string; nome: string; /** Com `{n}` */ fase: string; fases: string; /** Os nomes das dez fases */ nomes: string[]; bloqueada: string; pontos: string; recorde: string; melhores: string; vidas: string; girar: string; acelerar: string; atirar: string; espaco: string; escolha: string; habilidades: string; /** Com `{n}` */ nivel: string; poderes: Record<"triplo" | "lento" | "fura" | "onda" | "escudo", string>; /** Nome e o que faz */ fixas: Record<"cadencia" | "propulsor" | "blindagem" | "alcance" | "vida" | "sorte", string[]> };
 /** Troca o tema com o círculo que cresce de `origin` (sem ele, do que está com o foco). `null` quando quem troca é o sistema: os temas se fundem. */

@@ -1,4 +1,4 @@
-// Confere os tipos das 47 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
+// Confere os tipos das 49 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
 // Cada @ts-expect-error é um uso errado que os tipos têm de recusar.
 import { createRef, type ReactNode } from "react";
 import * as UI from "../dist/blipen-ui.mjs";
@@ -46,6 +46,7 @@ export const PECAS: Record<string, ReactNode> = {
   Separator: <UI.Separator orientation="vertical" />,
   Skeleton: <UI.Skeleton width="60%" height={12} />,
   Spinner: <UI.Spinner size={20} label="Entrando" />,
+  StatCard: <><UI.StatCard label="Nota" value={82} change={6} changeUnit="pontos" period="em 30 dias" chart={<b />} footer="Hoje" /><UI.StatCard label="Fracas" value="12" betterWhen="lower" loading id="fracas" /></>,
   // StepDialog é feita só de classes (.ob-etapa); não tem componente
   Switch: <UI.Switch label="Avisos" placement="end" defaultChecked />,
   TabItem: <UI.TabItem icon="all" label="Início" badge="4" onClick={(e) => e.preventDefault()} />,
@@ -55,6 +56,7 @@ export const PECAS: Record<string, ReactNode> = {
   ThemeSwitch: <UI.ThemeSwitch theme="dark" label="Tema" onChange={(x: "light" | "dark") => x} />,
   ToggleGroup: <><UI.ToggleGroup items={[{ value: "a" }]} onChange={(v: string[]) => v} /><UI.ToggleGroup type="single" variant="tray" items={[{ value: "a" }]} onChange={(v: string | null) => v} /></>,
   Tooltip: <UI.Tooltip content="Copiar" shortcut="⌘C"><button>x</button></UI.Tooltip>,
+  TrendChart: <><UI.TrendChart label="Nota" labels={["jan", "fev"]} current={[1, null]} previous={[2, 3]} unit="%" height={160} initialPoint={1} /><UI.TrendChart compact label="Nota" labels={[]} current={[]} /></>,
   TreeView: <UI.TreeView items={[{ id: "a", label: "A", children: [] }]} onSelect={(id, no) => id + no.label} />,
 };
 export const errados = <>
@@ -70,6 +72,14 @@ export const errados = <>
   <UI.Tooltip content="x">texto</UI.Tooltip>
   {/* @ts-expect-error o valor precisa ser uma das opções */}
   <SegmentedControl<"a"> options={[{ value: "a" }]} value="b" />
+  {/* @ts-expect-error o cartão precisa de rótulo */}
+  <UI.StatCard value={1} />
+  {/* @ts-expect-error a variação é um número */}
+  <UI.StatCard label="Nota" change="6 pontos" />
+  {/* @ts-expect-error quem ouve a tela precisa do nome do gráfico */}
+  <UI.TrendChart labels={["jan"]} current={[1]} />
+  {/* @ts-expect-error valor é número */}
+  <UI.TrendChart label="Nota" labels={["jan"]} current={["1"]} />
 </>;
 UI.addMessages("pt-BR", { "produto.itens": { one: "{count} item", other: "{count} itens" } });
 UI.trocaTema(nada, null);

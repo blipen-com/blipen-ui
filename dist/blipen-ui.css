@@ -167,6 +167,71 @@
 @keyframes ob-barra-corre { from { transform: translateX(-105%); } to { transform: translateX(300%); } }
 [dir="rtl"] .ob-barra[data-espera] .ob-barra__trilho::before { animation-direction: reverse; background: linear-gradient(270deg, color-mix(in srgb, currentColor 50%, transparent), currentColor); }
 @media (prefers-reduced-motion: reduce) { .ob-barra[data-espera] .ob-barra__trilho::before { animation: none; left: 3px; width: calc(100% - 6px); transform: none; opacity: 0.5; } }
+/* ---------- StatCard ---------- */
+
+/* O número só se lê: por isso o cartão afunda. */
+.ob-indicador { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 20px; border-radius: var(--radius-lg); background: var(--color-page); box-shadow: var(--shadow-inset-sm); color: var(--color-ink); overflow-wrap: anywhere; }
+.ob .ob-indicador__rotulo, .ob-indicador__rotulo { margin: 0; color: var(--color-muted); font-size: 13px; font-weight: 500; line-height: 18px; }
+.ob-indicador__valor { position: relative; display: grid; align-content: center; min-height: 40px; margin-top: 6px; font-size: 34px; font-weight: 700; line-height: 40px; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.ob-indicador__valor[data-tamanho="medio"] { font-size: 26px; line-height: 32px; }
+.ob-indicador__valor[data-tamanho="pequeno"] { font-size: 20px; line-height: 26px; letter-spacing: -0.02em; }
+.ob-indicador__linha { position: relative; margin-top: 4px; color: var(--color-muted); font-size: 13px; line-height: 20px; }
+.ob-indicador__mudanca { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ob-indicador__mudanca[data-tom="bom"] { color: var(--color-success); }
+.ob-indicador__mudanca[data-tom="ruim"] { color: var(--color-danger); }
+.ob-indicador__sinal { display: inline-block; margin-inline-end: 4px; vertical-align: -2px; }
+[data-rumo="up"] > .ob-indicador__sinal { rotate: -90deg; }
+[data-rumo="down"] > .ob-indicador__sinal { rotate: 90deg; }
+.ob-indicador__grafico { position: relative; margin-top: 16px; }
+/* o rodapé vai para baixo: em cartões lado a lado, as linhas finas ficam na mesma altura */
+.ob-indicador__pe { margin-top: auto; color: var(--color-muted); font-size: 12px; line-height: 18px; }
+.ob-indicador__pe::before { content: ""; display: block; height: var(--border-width); margin-block: 16px 12px; background: var(--color-border); }
+/* carregando: o conteúdo guarda o lugar, sem aparecer */
+.ob-indicador__guarda { visibility: hidden; }
+.ob-indicador__esqueleto.ob-indicador__esqueleto { position: absolute; top: 50%; inset-inline-start: 0; translate: 0 -50%; }
+
+/* ---------- TrendChart ---------- */
+
+.ob-grafico { position: relative; min-width: 0; color: var(--color-ink); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.ob-grafico__legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 14px; color: var(--color-muted); font-weight: 500; }
+.ob-grafico__legenda > span { min-width: 0; overflow-wrap: anywhere; }
+.ob-grafico__amostra { display: inline-block; width: 16px; margin-inline-end: 6px; border-top: 2px solid var(--color-primary); vertical-align: 3px; }
+.ob-grafico__amostra[data-serie="anterior"] { border-top: 2px dashed var(--color-muted); }
+/* o tempo corre da esquerda para a direita em qualquer idioma */
+.ob-grafico__corpo { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; padding-top: 8px; direction: ltr; }
+.ob-grafico__valores { display: grid; align-items: start; justify-items: end; color: var(--color-muted); white-space: nowrap; }
+.ob-grafico__valores > span { position: relative; grid-area: 1 / 1; translate: 0 -50%; }
+.ob-grafico__area { position: relative; grid-column: -2 / -1; margin-inline: 6px; border-radius: var(--radius-sm); cursor: crosshair; touch-action: pan-y; -webkit-tap-highlight-color: transparent; z-index: 1; }
+.ob-grafico__area[data-mexendo] { z-index: 3; } /* a etiqueta passa por cima dos cartões ao lado */
+.ob-grafico__area:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 6px; }
+.ob-grafico__apoio { position: absolute; inset-inline: -6px; height: 1px; background: var(--color-border); }
+.ob-grafico__apoio[data-zero] { background: var(--color-border-strong); }
+.ob-grafico__guia { position: absolute; inset-block: 0; width: 1px; background: var(--color-border-strong); translate: -50% 0; }
+.ob-grafico__linhas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.ob-grafico__linhas [data-serie="atual"] { stroke: var(--color-primary); }
+.ob-grafico__linhas [data-serie="anterior"] { stroke: var(--color-muted); stroke-width: 1.5px; stroke-dasharray: 5 5; stroke-linecap: butt; }
+.ob-grafico__ponto { position: absolute; width: 6px; height: 6px; border-radius: 999px; background: var(--color-primary); translate: -50% -50%; pointer-events: none; }
+.ob-grafico__ponto[data-serie="anterior"] { background: var(--color-muted); }
+/* o anel da cor da base solta o ponto da linha */
+.ob-grafico__ponto[data-marcado] { z-index: 2; width: 14px; height: 14px; border: 3px solid var(--color-page); }
+.ob-grafico__ponto[data-marcado][data-serie="anterior"] { width: 12px; height: 12px; }
+.ob-grafico__etiqueta { position: absolute; z-index: 1; display: grid; gap: 4px; width: max-content; max-width: min(260px, max(100%, 150px)); padding: 10px 14px; border-radius: var(--radius-xl); background: var(--color-overlay); box-shadow: var(--shadow-popover); overflow-wrap: anywhere; translate: var(--desliza) 0; pointer-events: none; }
+.ob-grafico__quando, .ob-grafico__nome { color: var(--color-muted); }
+.ob-grafico__par { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.ob-grafico__nome { position: relative; padding-inline-start: 22px; }
+.ob-grafico__nome > .ob-grafico__amostra { position: absolute; top: 7px; left: 0; }
+.ob-grafico__par strong { font-size: 13px; font-weight: 600; overflow-wrap: break-word; }
+/* As datas: cada uma diz em que larguras cabe (data-cabe); a largura é a do desenho, não a da tela. */
+.ob-grafico__datas { position: relative; grid-column: 2; height: 16px; margin: 12px 6px 0; color: var(--color-muted); container-type: inline-size; }
+.ob-grafico__datas > span { position: absolute; top: 0; max-width: min(140px, 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; translate: var(--desliza) 0; }
+@container (max-width: 379.98px) { .ob-grafico__datas > span:not([data-cabe~="p"]) { display: none; } }
+@container (min-width: 380px) and (max-width: 619.98px) { .ob-grafico__datas > span:not([data-cabe~="m"]) { display: none; } }
+@container (min-width: 620px) { .ob-grafico__datas > span:not([data-cabe~="g"]) { display: none; } }
+.ob-grafico .ob-grafico__vazio { display: grid; place-items: center; margin: 0; color: var(--color-muted); font-size: 13px; line-height: 18px; text-align: center; }
+/* miniatura: só a linha */
+.ob-grafico--mini .ob-grafico__corpo { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
+.ob-grafico--mini .ob-grafico__linhas { stroke-width: 2px; }
+.ob-grafico--mini .ob-grafico__ponto[data-marcado] { width: 12px; height: 12px; }
 .ob-form__topo { display: flex; align-items: center; gap: 12px; }
 .ob-form__nome { display: grid; flex: 1; gap: 2px; min-width: 0; }
 /* Janela mínima: o trilho e uma coluna. O item abre no lugar da lista, e a seção no lugar das seções, com "Voltar". */

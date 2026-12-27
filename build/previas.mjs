@@ -16,6 +16,21 @@ P.LocaleRoot = [320, T`function Demo() { const loc = useLocale(); return <Locale
   <Select aria-label="Idioma" value={loc} onChange={setLocale} options={[["pt-BR", "Português (Brasil)"], ["en", "English"], ["es", "Español"], ["fr", "Français"], ["de", "Deutsch"], ["it", "Italiano"]].map(([value, label]) => ({ value, label }))} />
   <TextField type="password" label="Senha" optional /><NumberInput aria-label="Quantidade" defaultValue={3} /><span><Kbd keys={["shift", "enter"]} /></span></div></LocaleRoot>; }
 mount(<Demo />);`];
+P.StatCard = [560, T`const MESES = ["jul", "ago", "set", "out", "nov", "dez"];
+mount(<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 230px), 1fr))", gap: 24 }}>
+  <StatCard label="Nota de segurança" value={82} change={6} changeUnit="pontos" period="em 30 dias" chart={<TrendChart compact label="Nota de segurança por mês" labels={MESES} current={[64, 66, 71, 70, 76, 82]} unit="pontos" initialPoint={5} />} footer="Calculada hoje" />
+  <StatCard label="Senhas fracas" value={12} change={-33} changeUnit="%" period="em 30 dias" betterWhen="lower" chart={<TrendChart compact label="Senhas fracas por mês" labels={MESES} current={[21, 20, 18, 18, 15, 12]} initialPoint={5} />} footer="De 214 senhas" />
+  <StatCard label="Senhas repetidas" value={9} change={2} period="em 30 dias" betterWhen="lower" footer="De 214 senhas" />
+  <StatCard label="Itens guardados" value={1284} change={0} period="em 30 dias" />
+  <StatCard label="Pessoas no plano" value="4 de 5" footer="Plano Família" />
+  <StatCard loading label="Dispositivos" period="em 30 dias" footer="Atualizando" />
+</div>);`];
+P.TrendChart = [640, T`const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+mount(<div style={{ display: "grid", gap: 36, maxWidth: 640 }}>
+  <TrendChart label="Nota de segurança por mês" labels={MESES} current={[58, 61, 60, 66, null, 69, 72, 71, 75, 74, 79, 82]} previous={[49, 50, 54, 53, 55, 58, 57, 60, 59, 62, 61, 63]} currentLabel="2026" previousLabel="2025" unit="pontos" initialPoint={8} />
+  <TrendChart compact label="Senhas fracas por mês" labels={MESES} current={[31, 30, 28, 29, 26, 24, 21, 20, 18, 18, 15, 12]} initialPoint={11} />
+  <TrendChart label="Senhas vazadas por mês" labels={MESES} current={[]} height={120} />
+</div>);`];
 const modelo = fs.readFileSync(path.join(raiz, "components/Button/preview.html"), "utf8"), ini = modelo.indexOf("var h = React.createElement");
 for (const [nome, [altura, fonte]] of Object.entries(P)) {
   const usa = [...new Set([...fonte.matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]))].filter((n) => n !== "Demo").concat(nome === "LocaleRoot" ? ["useLocale", "setLocale"] : []);

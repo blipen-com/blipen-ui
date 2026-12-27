@@ -34,7 +34,7 @@ Carregue `@blipen-com/ui/tokens.css` e depois `@blipen-com/ui/blipen-ui.css`, po
 
 ## Peças
 
-`AlertDialog`, `Avatar`, `AvatarGroup`, `Badge`, `BlipenMark`, `Breadcrumb`, `Button`, `Card`, `CardContent`, `CardFooter`, `CardHeader`, `Checkbox`, `CodeBlock`, `Dial`, `Dialog`, `DropdownMenu`, `EmptyState`, `FormField`, `Icon`, `IconButton`, `ItemMark`, `Kbd`, `Loading`, `LocaleRoot`, `NavItem`, `NotificationStack`, `NumberInput`, `OtpInput`, `Popover`, `ProgressBar`, `ProgressTracker`, `ScrollArea`, `SegmentedControl`, `Select`, `Separator`, `Skeleton`, `Spinner`, `StepDialog`, `Switch`, `TabItem`, `TagInput`, `TextArea`, `TextField`, `ThemeSwitch`, `ToggleGroup`, `Tooltip`, `TreeView`.
+`AlertDialog`, `Avatar`, `AvatarGroup`, `Badge`, `BlipenMark`, `Breadcrumb`, `Button`, `Card`, `CardContent`, `CardFooter`, `CardHeader`, `Checkbox`, `CodeBlock`, `Dial`, `Dialog`, `DropdownMenu`, `EmptyState`, `FormField`, `Icon`, `IconButton`, `ItemMark`, `Kbd`, `Loading`, `LocaleRoot`, `NavItem`, `NotificationStack`, `NumberInput`, `OtpInput`, `Popover`, `ProgressBar`, `ProgressTracker`, `ScrollArea`, `SegmentedControl`, `Select`, `Separator`, `Skeleton`, `Spinner`, `StatCard`, `StepDialog`, `Switch`, `TabItem`, `TagInput`, `TextArea`, `TextField`, `ThemeSwitch`, `ToggleGroup`, `Tooltip`, `TreeView`, `TrendChart`.
 
 A documentação e a prévia de cada uma estão em `components/<Peça>/`, no repositório. Cores, letra, forma, movimento e ícones estão em `REGRAS.md`.
 
@@ -206,7 +206,7 @@ Cada página carrega só as peças que usa. Um botão soma cerca de 13 KB compri
 
 `npm install` e depois `npm run build` montam `dist/`, que fica no git; `npm run check` confere se está em dia.
 
-- `src/`: as peças. `itens/` são os itens da affectUI, sem edição; `pecas.jsx` os veste com o Relevo e acrescenta as peças da casa.
+- `src/`: as peças. `itens/` são os itens da affectUI, sem edição; `pecas.jsx` os veste com o Relevo e acrescenta as peças da casa. `indicador.jsx` e `grafico.jsx` são o `StatCard` e o `TrendChart`, escritos aqui.
 - `css/`, `tokens/` e `fonts/`: o visual. `types/`: os tipos.
 - `npm test`: tipos e desenho no servidor. Em `exemplos/next`, `npm install`, `npx playwright install chromium` e `npm run verify` instalam o pacote montado e conferem, no navegador, a hidratação, o visual, o tema, o idioma, a política de segurança e o peso.
 

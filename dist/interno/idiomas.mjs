@@ -54,7 +54,14 @@ const MESSAGES = {
     "aui.avatar.more": "mais {count}",
     "aui.avatar.online": "online",
     "aui.avatar.away": "ausente",
-    "aui.avatar.busy": "ocupado"
+    "aui.avatar.busy": "ocupado",
+    "aui.noValue": "sem valor",
+    "aui.trend.empty": "Ainda não há valores",
+    "aui.trend.current": "Atual",
+    "aui.trend.previous": "Anterior",
+    "aui.change.up": "subiu {amount}",
+    "aui.change.down": "caiu {amount}",
+    "aui.change.same": "sem mudança"
   },
   en: {
     "aui.optional": "Optional",
@@ -106,7 +113,14 @@ const MESSAGES = {
     "aui.avatar.more": "{count} more",
     "aui.avatar.online": "online",
     "aui.avatar.away": "away",
-    "aui.avatar.busy": "busy"
+    "aui.avatar.busy": "busy",
+    "aui.noValue": "no value",
+    "aui.trend.empty": "No values yet",
+    "aui.trend.current": "Current",
+    "aui.trend.previous": "Previous",
+    "aui.change.up": "up {amount}",
+    "aui.change.down": "down {amount}",
+    "aui.change.same": "no change"
   },
   es: {
     "aui.optional": "Opcional",
@@ -158,7 +172,14 @@ const MESSAGES = {
     "aui.avatar.more": "{count} más",
     "aui.avatar.online": "en línea",
     "aui.avatar.away": "ausente",
-    "aui.avatar.busy": "ocupado"
+    "aui.avatar.busy": "ocupado",
+    "aui.noValue": "sin valor",
+    "aui.trend.empty": "Todavía no hay valores",
+    "aui.trend.current": "Actual",
+    "aui.trend.previous": "Anterior",
+    "aui.change.up": "subió {amount}",
+    "aui.change.down": "bajó {amount}",
+    "aui.change.same": "sin cambios"
   },
   fr: {
     "aui.optional": "Facultatif",
@@ -210,7 +231,14 @@ const MESSAGES = {
     "aui.avatar.more": "{count} de plus",
     "aui.avatar.online": "en ligne",
     "aui.avatar.away": "absent",
-    "aui.avatar.busy": "occupé"
+    "aui.avatar.busy": "occupé",
+    "aui.noValue": "aucune valeur",
+    "aui.trend.empty": "Aucune valeur pour l'instant",
+    "aui.trend.current": "Actuel",
+    "aui.trend.previous": "Précédent",
+    "aui.change.up": "en hausse de {amount}",
+    "aui.change.down": "en baisse de {amount}",
+    "aui.change.same": "aucun changement"
   },
   de: {
     "aui.optional": "Optional",
@@ -262,7 +290,14 @@ const MESSAGES = {
     "aui.avatar.more": "{count} weitere",
     "aui.avatar.online": "online",
     "aui.avatar.away": "abwesend",
-    "aui.avatar.busy": "beschäftigt"
+    "aui.avatar.busy": "beschäftigt",
+    "aui.noValue": "kein Wert",
+    "aui.trend.empty": "Noch keine Werte",
+    "aui.trend.current": "Aktuell",
+    "aui.trend.previous": "Vorher",
+    "aui.change.up": "um {amount} gestiegen",
+    "aui.change.down": "um {amount} gesunken",
+    "aui.change.same": "unverändert"
   },
   it: {
     "aui.optional": "Facoltativo",
@@ -314,7 +349,14 @@ const MESSAGES = {
     "aui.avatar.more": "altri {count}",
     "aui.avatar.online": "online",
     "aui.avatar.away": "assente",
-    "aui.avatar.busy": "occupato"
+    "aui.avatar.busy": "occupato",
+    "aui.noValue": "nessun valore",
+    "aui.trend.empty": "Non ci sono ancora valori",
+    "aui.trend.current": "Attuale",
+    "aui.trend.previous": "Precedente",
+    "aui.change.up": "in aumento di {amount}",
+    "aui.change.down": "in calo di {amount}",
+    "aui.change.same": "invariato"
   }
 };
 const KEYS = {
