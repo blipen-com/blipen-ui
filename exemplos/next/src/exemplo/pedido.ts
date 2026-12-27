@@ -1,5 +1,5 @@
 import { cookies, headers } from "next/headers";
-import { requestLocale, requestTheme } from "@blipen/ui/servidor.mjs";
+import { requestLocale, requestTheme } from "@blipen-com/ui/servidor.mjs";
 
 /** O tema e o idioma deste pedido: o que a pessoa escolheu, guardado em cookie, ou o do navegador. */
 export async function aparencia() {

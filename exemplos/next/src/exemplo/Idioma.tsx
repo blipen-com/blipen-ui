@@ -1,7 +1,7 @@
 "use client";
 // Num arquivo só dele: este vai em todas as páginas, então não deve trazer outras peças junto.
 import type { ReactNode } from "react";
-import { addMessages, LocaleRoot } from "@blipen/ui";
+import { addMessages, LocaleRoot } from "@blipen-com/ui";
 import { TEXTOS } from "./textos";
 
 // Os textos do produto entram nas peças uma vez, no servidor e no navegador.

@@ -12,25 +12,25 @@ Componentes React da Blipen, com o visual **Relevo**: uma superfície só, separ
 ## Instalar
 
 ```bash
-npm install --save-exact @blipen/ui
+npm install --save-exact @blipen-com/ui
 ```
 
 Em um projeto com empacotador, React 18 ou mais novo. No Next.js, React 19.
 
 ```tsx
-import { Button } from "@blipen/ui";
+import { Button } from "@blipen-com/ui";
 ```
 
-Carregue `@blipen/ui/tokens.css` e depois `@blipen/ui/blipen-ui.css`, ponha a classe `ob` na raiz e pinte o fundo da página com `var(--color-page)`. O tema vem de `data-theme` (`dark` ou `light`) e o idioma, de `lang`, os dois no `<html>`.
+Carregue `@blipen-com/ui/tokens.css` e depois `@blipen-com/ui/blipen-ui.css`, ponha a classe `ob` na raiz e pinte o fundo da página com `var(--color-page)`. O tema vem de `data-theme` (`dark` ou `light`) e o idioma, de `lang`, os dois no `<html>`.
 
 | Endereço | O que é |
 | --- | --- |
-| `@blipen/ui` | Todas as peças, os idiomas e os tipos |
-| `@blipen/ui/pecas/<Peça>.mjs` | Uma peça só |
-| `@blipen/ui/servidor.mjs` | Idioma e tema do pedido, para página do servidor |
-| `@blipen/ui/tokens.css`, `@blipen/ui/blipen-ui.css` | O visual |
-| `@blipen/ui/tokens.json` | Os mesmos tokens, para outras ferramentas |
-| `@blipen/ui/fonts/*` | A fonte Inter |
+| `@blipen-com/ui` | Todas as peças, os idiomas e os tipos |
+| `@blipen-com/ui/pecas/<Peça>.mjs` | Uma peça só |
+| `@blipen-com/ui/servidor.mjs` | Idioma e tema do pedido, para página do servidor |
+| `@blipen-com/ui/tokens.css`, `@blipen-com/ui/blipen-ui.css` | O visual |
+| `@blipen-com/ui/tokens.json` | Os mesmos tokens, para outras ferramentas |
+| `@blipen-com/ui/fonts/*` | A fonte Inter |
 
 ## Peças
 
@@ -44,7 +44,7 @@ O exemplo completo está em `exemplos/next/`, no repositório.
 
 ### 1. Instalar
 
-`npm install --save-exact @blipen/ui`. Nada precisa ir em `transpilePackages`.
+`npm install --save-exact @blipen-com/ui`. Nada precisa ir em `transpilePackages`.
 
 ### 2. Textos do produto e idioma
 
@@ -55,7 +55,7 @@ As peças já têm os seis idiomas. O produto acrescenta os dele com `addMessage
 ```tsx
 "use client";
 import type { ReactNode } from "react";
-import { addMessages, LocaleRoot } from "@blipen/ui";
+import { addMessages, LocaleRoot } from "@blipen-com/ui";
 
 addMessages("pt-BR", { "produto.tema": "Tema escuro", "produto.itens": { one: "{count} item", other: "{count} itens" } });
 addMessages("en", { "produto.tema": "Dark theme", "produto.itens": { one: "{count} item", other: "{count} items" } });
@@ -76,13 +76,13 @@ O tema e o idioma escolhidos ficam em cookie, e o servidor já escreve o `<html>
 ```tsx
 import { cookies, headers } from "next/headers";
 import { preload } from "react-dom";
-import "@blipen/ui/tokens.css";
-import "@blipen/ui/blipen-ui.css";
+import "@blipen-com/ui/tokens.css";
+import "@blipen-com/ui/blipen-ui.css";
 import "./pagina.css";
-import { requestLocale, requestTheme } from "@blipen/ui/servidor.mjs";
+import { requestLocale, requestTheme } from "@blipen-com/ui/servidor.mjs";
 import { Idioma } from "./Idioma";
 
-const FONTE = new URL("@blipen/ui/fonts/inter-latin-wght-normal.woff2", import.meta.url).href;
+const FONTE = new URL("@blipen-com/ui/fonts/inter-latin-wght-normal.woff2", import.meta.url).href;
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const [c, h] = await Promise.all([cookies(), headers()]);
@@ -116,7 +116,7 @@ body { background: var(--color-page); color: var(--color-ink); }
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Select, t, ThemeSwitch, useLocale } from "@blipen/ui";
+import { Select, t, ThemeSwitch, useLocale } from "@blipen-com/ui";
 
 const guarda = (nome: string, valor: string) => {
   document.cookie = `${nome}=${valor}; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
@@ -139,8 +139,8 @@ O `ThemeSwitch` já faz o círculo da troca. Trocar o idioma remonta a página: 
 
 ```tsx
 import { cookies } from "next/headers";
-import { Button, Card, CardContent, CardHeader, TextField } from "@blipen/ui";
-import { requestTheme } from "@blipen/ui/servidor.mjs";
+import { Button, Card, CardContent, CardHeader, TextField } from "@blipen-com/ui";
+import { requestTheme } from "@blipen-com/ui/servidor.mjs";
 import { TrocaIdioma, TrocaTema } from "./Trocas";
 
 export default async function Pagina() {
@@ -194,13 +194,13 @@ O estilo em linha precisa ficar liberado (`style-src 'unsafe-inline'`): as peça
 | Usar as peças com texto, número e elementos (`trigger`, `footer`, `icon`, filhos) | Direto na página |
 | Passar função: `onClick`, `onChange`, `format`, o `trigger` do `DropdownMenu`, o filho em função do `FormField` | Em um componente com `"use client"` |
 | `t`, `setLocale`, `useLocale`, `trocaTema` | Só em componente do cliente. No servidor, use o dicionário do produto |
-| Saber o idioma e o tema do pedido | `@blipen/ui/servidor.mjs`: `requestLocale`, `requestTheme`, `matchLocale`, `getLocales`, `isRtl` |
+| Saber o idioma e o tema do pedido | `@blipen-com/ui/servidor.mjs`: `requestLocale`, `requestTheme`, `matchLocale`, `getLocales`, `isRtl` |
 
 Não chame `setLocale` no servidor: ele vale para todos os pedidos. O idioma de cada um vem do `LocaleRoot`.
 
 ### 7. Peso
 
-Cada página carrega só as peças que usa. Um botão soma cerca de 13 KB comprimidos, e quase tudo isso é a base comum (idiomas, ícones, comportamentos), que não se repete na peça seguinte. Se o projeto compila com `next build --webpack`, importe cada peça do arquivo dela, `@blipen/ui/pecas/Button.mjs`: pelo arquivo geral, o webpack leva todas quando quem importa é uma página do servidor.
+Cada página carrega só as peças que usa. Um botão soma cerca de 13 KB comprimidos, e quase tudo isso é a base comum (idiomas, ícones, comportamentos), que não se repete na peça seguinte. Se o projeto compila com `next build --webpack`, importe cada peça do arquivo dela, `@blipen-com/ui/pecas/Button.mjs`: pelo arquivo geral, o webpack leva todas quando quem importa é uma página do servidor.
 
 ## Trabalhar na biblioteca
 

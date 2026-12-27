@@ -1,4 +1,4 @@
-import { Button, TextField } from "@blipen/ui";
+import { Button, TextField } from "@blipen-com/ui";
 import { TEXTOS } from "@/exemplo/textos";
 export default async function Pagina({ params }: { params: Promise<{ lang: string }> }) {
   const x = TEXTOS[(await params).lang];

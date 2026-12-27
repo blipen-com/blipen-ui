@@ -1,10 +1,10 @@
 // Página feita na compilação: não há pedido para ler. O idioma vem do endereço e o tema, de um arquivo pequeno que roda
 // antes do primeiro desenho. É um arquivo do próprio site, então a política não precisa liberar script nosso em linha.
 import { notFound } from "next/navigation";
-import "@blipen/ui/tokens.css";
-import "@blipen/ui/blipen-ui.css";
+import "@blipen-com/ui/tokens.css";
+import "@blipen-com/ui/blipen-ui.css";
 import "@/exemplo/exemplo.css";
-import { getLocales } from "@blipen/ui/servidor.mjs";
+import { getLocales } from "@blipen-com/ui/servidor.mjs";
 import { Idioma } from "@/exemplo/Idioma";
 
 export const dynamicParams = false;

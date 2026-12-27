@@ -1,6 +1,6 @@
 // Página do servidor: nenhuma linha daqui vai para o navegador. As peças chegam por import normal, com textos e elementos.
 import Link from "next/link";
-import { Avatar, AvatarGroup, Badge, Button, Card, CardContent, CardFooter, CardHeader, Checkbox, Dialog, FormField, IconButton, Kbd, ProgressBar, SegmentedControl, Select, Separator, Switch, TextField, Tooltip } from "@blipen/ui";
+import { Avatar, AvatarGroup, Badge, Button, Card, CardContent, CardFooter, CardHeader, Checkbox, Dialog, FormField, IconButton, Kbd, ProgressBar, SegmentedControl, Select, Separator, Switch, TextField, Tooltip } from "@blipen-com/ui";
 import { TrocaIdioma, TrocaTema } from "@/exemplo/Aparencia";
 import { aparencia } from "@/exemplo/pedido";
 import { Salva } from "@/exemplo/Salva";

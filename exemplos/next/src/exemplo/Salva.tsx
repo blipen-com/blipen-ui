@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button, t } from "@blipen/ui";
+import { Button, t } from "@blipen-com/ui";
 
 /** O que tem função fica num componente do cliente. */
 export function Salva() {

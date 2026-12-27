@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Select, t, ThemeSwitch } from "@blipen/ui";
+import { Select, t, ThemeSwitch } from "@blipen-com/ui";
 
 const guarda = (nome: string, valor: string) => { document.cookie = `${nome}=${valor}; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`; };
 

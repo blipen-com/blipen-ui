@@ -15,7 +15,7 @@ for (const n of nomes) {
   const estilo = html.slice(html.indexOf("<style>") + 7, html.indexOf("</style>")).split("\n").filter((l) => l && !COMUM.test(l)).join("\n");
   const usa = [...publicos].filter((p) => new RegExp(`\\b${p}\\b`).test(corpo)).filter((p) => p !== "t");
   const extra = "";
-  writeFileSync(join(destino, n + ".jsx"), `"use client";\n// Gerado por scripts/previas.mjs a partir de components/${n}/preview.html. Não edite aqui.\nimport * as React from "react";\nimport { ${usa.join(", ")} } from "@blipen/ui";\nconst h = React.createElement, Fragment = React.Fragment;\nlet raiz;\n${extra}${corpo.trim()}\nexport default function Previa() { return ${estilo ? `h(Fragment, null, h("style", null, ${JSON.stringify(estilo)}), raiz)` : "raiz"}; }\n`);
+  writeFileSync(join(destino, n + ".jsx"), `"use client";\n// Gerado por scripts/previas.mjs a partir de components/${n}/preview.html. Não edite aqui.\nimport * as React from "react";\nimport { ${usa.join(", ")} } from "@blipen-com/ui";\nconst h = React.createElement, Fragment = React.Fragment;\nlet raiz;\n${extra}${corpo.trim()}\nexport default function Previa() { return ${estilo ? `h(Fragment, null, h("style", null, ${JSON.stringify(estilo)}), raiz)` : "raiz"}; }\n`);
 }
 writeFileSync(join(destino, "index.js"), `// Gerado por scripts/previas.mjs. Não edite aqui.\n${nomes.map((n) => `import ${n} from "./${n}.jsx";\n`).join("")}export const PREVIAS = { ${nomes.join(", ")} };\n`);
 writeFileSync(join(destino, "alturas.js"), `// Gerado por scripts/previas.mjs. Não edite aqui.\nexport const ALTURAS = ${JSON.stringify(medidas)};\n`);
