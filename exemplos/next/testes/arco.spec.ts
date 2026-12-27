@@ -64,3 +64,8 @@ test.describe("com movimento", () => {
     expect(v.n).toBeGreaterThan(4); expect(v.copias).toBe(1);
   });
 });
+test("nada passa da caixa da peça, para a tela do celular não rolar de lado", async ({ page }) => {
+  await abre(page);
+  const sobra = await page.locator(".ob-arco").evaluateAll((pecas) => pecas.map((p) => { const c = p.getBoundingClientRect(); return Math.max(...[...p.querySelectorAll("*")].map((x) => x.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => Math.max(c.left - r.left, r.right - c.right))); }));
+  expect(sobra.length).toBeGreaterThan(0); for (const s of sobra) expect(s).toBeLessThanOrEqual(0.5);
+});

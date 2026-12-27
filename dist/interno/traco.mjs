@@ -24,7 +24,7 @@ const ACENDE = 0.15, APAGA = 0.45;
 let serie = 0;
 const quieto = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const solta = (u) => (1 - (1 - Math.min(1, u)) ** 3) / 3;
-export function traco(partes, medida, { direto = false, prende = false, chapado = false, ritmo = [1, 1, 1] } = {}) {
+export function traco(partes, medida, { direto = false, prende = false, chapado = false, comeco = 0, ritmo = [1, 1, 1] } = {}) {
   const luzes = [];
   const linhas = partes.map((el) => {
     const svg = document.createElementNS(NS, "svg"), linha = document.createElementNS(NS, medida().raio ? "circle" : "line");
@@ -71,7 +71,7 @@ export function traco(partes, medida, { direto = false, prende = false, chapado 
         linha.setAttribute("cx", c);
         linha.setAttribute("cy", c);
         linha.setAttribute("r", m.raio);
-        linha.setAttribute("transform", `rotate(${(ini % 1 * 360 - 90).toFixed(2)} ${c} ${c})`);
+        linha.setAttribute("transform", `rotate(${(ini % 1 * 360 - 90 + comeco).toFixed(2)} ${c} ${c})`);
         if (luzes[k]) {
           const d = m.raio * Math.SQRT1_2;
           luzes[k].setAttribute("x1", c - d);

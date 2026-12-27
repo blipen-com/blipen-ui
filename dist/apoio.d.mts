@@ -6,7 +6,7 @@ export declare function quieto(): boolean;
 /** O texto que muda no lugar entra em foco. Devolve o ref do elemento; `quando` é o que muda. */
 export declare function useEntraEmFoco(...quando: unknown[]): RefObject<any>;
 export type MedidaDoTraco = { comprimento?: number; alto?: number; raio?: number; grosso?: number; borda?: number; centro?: number; fim?: number };
-export type OpcoesDoTraco = { /** Acompanha o dedo, sem atraso */ direto?: boolean; prende?: boolean; chapado?: boolean; ritmo?: [number, number, number] };
+export type OpcoesDoTraco = { /** Acompanha o dedo, sem atraso */ direto?: boolean; prende?: boolean; chapado?: boolean; /** Onde o anel começa, em graus a partir do alto */ comeco?: number; ritmo?: [number, number, number] };
 /** O traço laranja em um ou mais elementos seguidos. */
 export declare function traco(partes: Element[], medida: (parte?: unknown) => MedidaDoTraco, opcoes?: OpcoesDoTraco): unknown;
 /** Leva o traço de `ref` até `destino`, de 0 a 1. */

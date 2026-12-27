@@ -60,7 +60,7 @@ export function ArcSlider({
     return false;
   };
   useLayoutEffect(() => {
-    const lado = LADO[size] ?? LADO.md, m = traco([sulco.current], () => ({ raio: lado * 0.335, grosso: lado * 0.025, centro: lado / 2 }), { direto: true, prende: true });
+    const lado = LADO[size] ?? LADO.md, m = traco([sulco.current], () => ({ raio: lado * 0.335, grosso: lado * 0.025, centro: lado / 2 }), { direto: true, prende: true, comeco: COMECO });
     arco.current = m;
     m.vai((g.pos * ARCO) / 360);
     return () => { m.fim(); arco.current = null; };

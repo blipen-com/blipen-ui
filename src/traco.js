@@ -32,10 +32,11 @@ const solta = (u) => (1 - (1 - Math.min(1, u)) ** 3) / 3; // embalo que se gasta
 /**
  * @param partes elementos que recebem o desenho; várias partes dividem um traço só, em sequência
  * @param chapado sem degradê nem em movimento
+ * @param comeco onde o anel começa, em graus a partir do alto. Gire por aqui, não o elemento: um quadrado girado passa da própria caixa
  * @param ritmo quanto cada movimento (nasce, fecha, recolhe) dura em relação ao normal
  * @param medida () => ({ grosso, raio }) no anel, ou () => ({ grosso, comprimento, borda, fim }) na reta
  */
-export function traco(partes, medida, { direto = false, prende = false, chapado = false, ritmo = [1, 1, 1] } = {}) {
+export function traco(partes, medida, { direto = false, prende = false, chapado = false, comeco = 0, ritmo = [1, 1, 1] } = {}) {
   const luzes = [];
   const linhas = partes.map((el) => {
     const svg = document.createElementNS(NS, "svg"), linha = document.createElementNS(NS, medida().raio ? "circle" : "line");
@@ -71,7 +72,7 @@ export function traco(partes, medida, { direto = false, prende = false, chapado 
       if (m.raio) {
         const c = m.centro, volta = 2 * Math.PI * m.raio;
         linha.setAttribute("cx", c); linha.setAttribute("cy", c); linha.setAttribute("r", m.raio);
-        linha.setAttribute("transform", `rotate(${((ini % 1) * 360 - 90).toFixed(2)} ${c} ${c})`);
+        linha.setAttribute("transform", `rotate(${((ini % 1) * 360 - 90 + comeco).toFixed(2)} ${c} ${c})`);
         if (luzes[k]) {
           const d = m.raio * Math.SQRT1_2;
           luzes[k].setAttribute("x1", c - d); luzes[k].setAttribute("y1", c + d); luzes[k].setAttribute("x2", c + d); luzes[k].setAttribute("y2", c - d);

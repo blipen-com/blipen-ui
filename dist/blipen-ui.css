@@ -1145,7 +1145,7 @@ html:not([data-ponteiro]) .ob-roda__campo:focus-visible + .ob-roda__disco .ob-ro
 .ob-arco :is(.ob-arco__prato, .ob-arco__sulco, .ob-arco__meio, .ob-arco__traco) { position: absolute; inset: calc(var(--arco) * var(--folga)); border-radius: 999px; }
 .ob-arco__prato { --folga: 0.105; background: var(--color-page); box-shadow: var(--shadow-dial-knob); }
 .ob-arco__sulco { --folga: 0.129; background: var(--color-page); box-shadow: var(--shadow-inset); }
-.ob-arco__traco { --folga: 0; color: var(--color-primary); transform: rotate(-135deg); }
+.ob-arco__traco { --folga: 0; color: var(--color-primary); }
 .ob-arco__riscos { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--color-border-strong); stroke-width: 1.4; stroke-linecap: round; }
 .ob-arco__riscos--cheios { --mascara: conic-gradient(from -137.25deg, rgb(0 0 0 / 0.38), #000 calc(var(--risco) + 2.25deg), transparent 0); stroke: var(--color-primary); -webkit-mask: var(--mascara); mask: var(--mascara); }
 .ob-arco__ponta { position: absolute; top: 50%; left: 50%; width: calc(var(--arco) * 0.009); height: calc(var(--arco) * 0.046); margin: calc(var(--arco) * -0.023) 0 0 calc(var(--arco) * -0.0045); border-radius: 999px; background: var(--color-primary); transform: rotate(calc(var(--risco) - 135deg)) translateY(calc(var(--arco) * -0.475)); }
