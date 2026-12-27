@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { biscoitos, hidratada, IDIOMAS, ouve, PECAS } from "./comum";
 
-test("são 61 peças", () => { expect(PECAS).toHaveLength(61); });
+test("são 66 peças", () => { expect(PECAS).toHaveLength(66); });
 for (const nome of PECAS) test(`${nome}: o servidor desenha e o navegador assume sem aviso`, async ({ page, request }) => {
   const html = await (await request.get("/pecas/" + nome)).text();
   expect(html, "o HTML já traz a peça").toMatch(/<div id="previa"><[a-z]/);

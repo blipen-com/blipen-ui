@@ -868,6 +868,90 @@ export type StatCardProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "
 };
 export declare function StatCard(props: StatCardProps): JSX.Element;
 
+// ---- GoalGauge
+export type GoalGaugeProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "role"> & {
+    /** Quanto já foi. Sem valor, um traço */
+    value?: number | null;
+    /** A meta. Precisa ser maior que zero */
+    goal: number;
+    /** Até onde o arco vai. Sem ele, 25% além da meta, para o que passa dela também aparecer */
+    max?: number;
+    /** O que se mede. É o nome da peça para o leitor de tela */
+    label: string;
+    /** O nome curto ao lado da marca. Sem ele, "Meta", no idioma em uso */
+    goalLabel?: string;
+    /** Escreve o valor e o que falta: (n) => "R$ " + n + " mil". Sem ela, o formato do idioma em uso */
+    format?: (value: number) => string;
+};
+export declare function GoalGauge(props: GoalGaugeProps): JSX.Element;
+
+// ---- RankBars
+export type RankBarsItem = { /** Diferente em cada um, e o mesmo quando os valores mudam: é por ele que a linha desliza */ id: string | number; label: string; value?: number | null };
+export type RankBarsProps = Omit<ComponentPropsWithoutRef<"ol">, "children" | "role" | "aria-label"> & {
+    /** Em qualquer ordem: a peça ordena do maior para o menor */
+    items: readonly RankBarsItem[];
+    /** O que se compara. É o nome da lista para o leitor de tela */
+    label: string;
+    format?: (value: number) => string;
+};
+export declare function RankBars(props: RankBarsProps): JSX.Element;
+
+// ---- StageFunnel
+export type StageFunnelStage = { id?: string | number; label: string; value?: number | null };
+export type StageFunnelProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "role" | "aria-label"> & {
+    /** As etapas, da primeira à última. De três a cinco */
+    stages: readonly StageFunnelStage[];
+    /** Que caminho é este. É o nome do grupo para o leitor de tela */
+    label: string;
+    format?: (value: number) => string;
+    /** O que se conta, na linha da maior perda: "pessoas", ou uma função que escolhe o plural */
+    unit?: string | ((count: number) => string);
+};
+export declare function StageFunnel(props: StageFunnelProps): JSX.Element;
+
+// ---- AskBar
+export type AskBarChange = { id?: string | number; /** O que muda */ label: string; /** Como está. Sem ele, é algo novo */ from?: string | null; /** Como fica */ to: string };
+export type AskBarProposal = { /** O que o pedido muda. A pessoa vê antes de aplicar */ changes: readonly AskBarChange[]; /** O que se lê depois de aplicar. Sem ele, "Pronto" */ done?: string };
+export type AskBarProps<R extends AskBarProposal = AskBarProposal> = Omit<ComponentPropsWithRef<"input">, "type" | "value" | "defaultValue" | "onChange" | "placeholder" | "aria-label"> & {
+    /** Entende o pedido. Texto é uma resposta; `changes` é uma mudança, que espera a pessoa aplicar. `signal` avisa que ela desistiu */
+    onAsk: (request: string, options: { signal: AbortSignal }) => string | { answer: string; changes?: undefined } | R | Promise<string | { answer: string; changes?: undefined } | R>;
+    /** Só aqui a mudança acontece. Se a promessa falhar, a peça avisa e deixa tentar de novo */
+    onApply?: (proposal: R) => void | Promise<void>;
+    /** Volta ao que era. Sem ela, não há botão Desfazer */
+    onUndo?: (proposal: R) => void | Promise<void>;
+    onDiscard?: (proposal: R) => void;
+    /** Pedidos prontos, em botões abaixo do campo. Dois ou três */
+    suggestions?: readonly string[];
+    /** O texto do campo. Com ele, passe também `onChange` */
+    value?: string;
+    defaultValue?: string;
+    onChange?: (value: string) => void;
+    /** O nome do campo para o leitor de tela. Sem ele, "Faça um pedido" */
+    label?: string;
+    placeholder?: string;
+};
+export declare function AskBar<R extends AskBarProposal = AskBarProposal>(props: AskBarProps<R>): JSX.Element;
+
+// ---- PeriodPicker
+export type PeriodPickerProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "onChange" | "aria-label"> & {
+    /** O mês, como "2026-12". Com ele, passe também `onChange` */
+    value?: string | null;
+    defaultValue?: string;
+    onChange?: (value: string) => void;
+    /** O primeiro mês que se pode escolher, como "2024-01" */
+    min?: string;
+    /** O último. Sem ele, o mês de hoje; com `null`, não há limite */
+    max?: string | null;
+    /** O que o mês filtra, em uma ou duas palavras. Vem antes do mês no nome do botão, para o leitor de tela */
+    label?: string;
+    /** O lado do botão com que o painel se alinha */
+    align?: "start" | "center" | "end";
+    size?: "sm" | "md" | "lg";
+    disabled?: boolean;
+    defaultOpen?: boolean;
+};
+export declare function PeriodPicker(props: PeriodPickerProps): JSX.Element;
+
 // ---- Keypad
 export type KeypadProps = Omit<ComponentPropsWithRef<"div">, "children" | "defaultValue" | "onChange" | "role" | "dir"> & {
     /** Os dígitos, como texto: "0482". Com ele, passe também `onChange` */

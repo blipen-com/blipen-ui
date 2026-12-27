@@ -12,8 +12,8 @@ test("tipos: cada nome exportado tem tipo, e cada tipo tem um nome exportado", (
   assert.deepEqual([...le("types/apoio.d.ts").matchAll(/declare function (\w+)/g)].map((m) => m[1]).sort(), Object.keys(apoio).sort());
 });
 test("tipos: IconName é igual ao conjunto de ícones", () => { assert.deepEqual([.../type IconName = ([^;]*);/.exec(tipos)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort(), [...UI.iconNames].sort()); });
-test("as 61 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
-  assert.equal(PECAS.length, 61);
+test("as 66 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
+  assert.equal(PECAS.length, 66);
   const usos = le("testes/tipos.tsx");
   for (const n of PECAS.filter((x) => x !== "StepDialog")) {
     assert.ok(UI[n], n); assert.match(usos, new RegExp(`^  ${n}: `, "m"));
@@ -135,4 +135,38 @@ test("PricingTable: o servidor já entrega o preço, no idioma do pedido", () =>
   const html = (l, x) => renderToString(h(UI.LocaleRoot, { locale: l }, h(UI.PricingTable, { currency: "BRL", defaultPeriod: "year", plans: [{ id: "a", name: "Pro", price: { month: 24, year: 19 }, seats: { min: 5, max: 9 } }], ...x })));
   assert.match(html("pt-BR"), /R\$\s95 por mês/); assert.match(html("pt-BR"), /Cobrança anual · economia de R\$\s300/); assert.match(html("en"), /R\$95 per month/);
   assert.doesNotMatch(html("pt-BR", { plans: [{ id: "a", name: "Pro", price: 10 }] }), /role="radiogroup"/); // sem preço por ano, não há período a trocar
+});
+const semDuro = (s) => s.replace(/[\u00a0\u202f]/g, " "), mil = (n) => "R$ " + n + " mil";
+test("GoalGauge: o que falta, a porcentagem que não chega antes da hora e o que passa da meta", () => {
+  const html = (value, l, mais) => semDuro(desenha("GoalGauge", { label: "Vendas", value, goal: 120, format: mil, ...mais }, l));
+  assert.match(html(84), /role="meter" aria-label="Vendas".*aria-valuemax="150" aria-valuenow="84" aria-valuetext="R\$ 84 mil, 70% da meta, Faltam R\$ 36 mil"/); assert.match(html(119), /Falta R\$ 1 mil/);
+  assert.match(html(119.9), /99% da meta/); assert.match(html(120), /100% da meta.*Meta batida/); assert.match(html(138), /115% da meta.*R\$ 18 mil acima da meta/);
+  assert.match(html(null), /aria-valuetext="sem valor"/); assert.doesNotMatch(html(null), /da meta|Faltam/); assert.match(html(84, "de"), /70 % des Ziels.*Noch R\$ 36 mil/);
+  assert.match(html(5, "pt-BR", { goal: 0 }), /aria-valuetext="R\$ 5 mil"/); assert.match(html(0, "pt-BR", { goal: 0 }), /aria-valuemax="1"/); assert.doesNotMatch(html(5, "pt-BR", { max: 10, goal: NaN }), /NaN/);
+});
+test("RankBars: do maior para o menor, empate na ordem que veio, sem valor no fim", () => {
+  const nomes = (...v) => [...desenha("RankBars", { label: "x", items: v.map((value, i) => ({ id: i, label: "n" + i, value })) }).matchAll(/ob-ranking__nome">(\w+)</g)].map((m) => m[1]).join("");
+  assert.equal(nomes(22, 27, 16), "n1n0n2"); assert.equal(nomes(5, null, 5, 9), "n3n0n2n1"); assert.equal(nomes(null, undefined, NaN), "n0n1n2"); assert.equal(nomes(-3, -1), "n1n0");
+  assert.equal(desenha("RankBars", { label: "x", items: [{ id: 1, label: "a", value: 2 }, { id: 2, label: "b", value: 1 }] }).match(/data-primeiro/g).length, 1); assert.doesNotMatch(desenha("RankBars", { label: "x", items: [{ id: 1, label: "a", value: 0 }] }), /data-primeiro/);
+});
+test("StageFunnel: a parte que passa e a maior perda", async () => {
+  const { passagens } = await import("../dist/interno/funil.mjs");
+  assert.equal(passagens([142, 88, 41, 23]).pior, 1); assert.equal(passagens([5, 5, 8]).pior, -1); assert.equal(passagens([]).pior, -1); assert.deepEqual(passagens([0, 3, null, 4]).taxas, [null, null, null]);
+  const html = (n, unit, l) => semDuro(desenha("StageFunnel", { label: "x", unit, stages: n.map((value, i) => ({ label: "E" + i, value })) }, l)), plural = (n) => (n === 1 ? "pessoa" : "pessoas");
+  assert.match(html([118, 90, 62, 19], plural), /Maior perda: <b>de E2 para E3<\/b>, 43 pessoas</); assert.match(html([3, 2], plural), /, 1 pessoa</); assert.match(html([10, 4], undefined, "en"), /Biggest drop: <b>from E0 to E1<\/b>, 6</);
+  assert.doesNotMatch(html([5, 5]), /Maior perda/); assert.match(html([5, null]), /sem valor/); assert.doesNotMatch(html([0, 0]) + html([]), /NaN|Infinity|Maior perda/);
+});
+test("PeriodPicker: o mês é um texto, e o botão o escreve no idioma do pedido", async () => {
+  const { paraMes, mesEmTexto } = await import("../dist/interno/periodo.mjs");
+  for (const m of ["2026-01", "2026-12", "0099-07"]) assert.equal(mesEmTexto(paraMes(m)), m);
+  for (const ruim of ["2026-13", "2026-00", "2026-1", "2026-12-01", "", null, undefined, new Date()]) assert.equal(paraMes(ruim), null, String(ruim));
+  assert.match(desenha("PeriodPicker", { defaultValue: "2026-12", label: "Resultados" }), /aria-label="Resultados: Dezembro de 2026"/); assert.match(desenha("PeriodPicker", { value: "2026-03" }, "de"), />März 2026</); assert.match(desenha("PeriodPicker", {}, "fr"), />Choisissez un mois</);
+});
+test("AskBar: o servidor escreve no idioma do pedido", () => {
+  const p = { onAsk() {}, suggestions: ["Comparar"] };
+  assert.match(desenha("AskBar", p), /aria-label="Faça um pedido" placeholder="O que você quer ver\?".*aria-label="Enviar pedido" aria-disabled="true".*Comparar/s); assert.match(desenha("AskBar", p, "it"), /Fai una richiesta/);
+});
+test("os seis idiomas têm as mesmas chaves", () => {
+  const chaves = le("src/i18n.jsx").split("\nconst KEYS")[0].split(/\n  (?:"pt-BR"|\w\w): \{/).slice(1).map((b) => [...b.matchAll(/^    "(aui\.[^"]+)":/gm)].map((m) => m[1]).sort());
+  assert.equal(chaves.length, 6); for (const c of chaves) assert.deepEqual(c, chaves[0]);
 });

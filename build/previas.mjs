@@ -141,6 +141,32 @@ mount(<div style={{ display: "grid", gap: 36, maxWidth: 640 }}>
   <TrendChart compact label="Senhas fracas por mês" labels={MESES} current={[31, 30, 28, 29, 26, 24, 21, 20, 18, 18, 15, 12]} initialPoint={11} />
   <TrendChart label="Senhas vazadas por mês" labels={MESES} current={[]} height={120} />
 </div>);`];
+const LARGO = 'style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 }}';
+P.GoalGauge = [300, T`const mil = (n) => "R$ " + n + " mil";
+mount(<div ${LARGO}>
+  <GoalGauge label="Vendas de dezembro" value={84} goal={120} format={mil} />
+  <GoalGauge label="Vendas de novembro" value={138} goal={120} format={mil} />
+</div>);`];
+P.RankBars = [250, T`const mil = (n) => "R$ " + n + " mil", VALORES = { mes: [22, 27, 16, 19], tri: [112, 98, 66, 84] };
+function Demo() {
+  const [quando, setQuando] = React.useState("mes");
+  return <div style={{ display: "grid", gap: 20, justifyItems: "start", maxWidth: 420 }}>
+    <SegmentedControl aria-label="Período" value={quando} onChange={setQuando} options={[{ value: "mes", label: "Mês" }, { value: "tri", label: "Trimestre" }]} />
+    <RankBars label="Vendas por unidade" format={mil} items={["Norte", "Centro", "Sul", "Oeste"].map((label, i) => ({ id: label, label, value: VALORES[quando][i] }))} style={{ width: "100%" }} />
+  </div>;
+}
+mount(<Demo />);`];
+P.StageFunnel = [290, T`const etapas = (...n) => ["Contato", "Interesse", "Proposta", "Fechado"].map((label, i) => ({ label, value: n[i] }));
+mount(<div ${LARGO}>
+  <StageFunnel label="Vendas de dezembro" stages={etapas(142, 88, 41, 23)} unit={(n) => (n === 1 ? "pessoa" : "pessoas")} />
+  <StageFunnel label="Vendas de novembro" stages={etapas(118, 90, 62, 19)} unit={(n) => (n === 1 ? "pessoa" : "pessoas")} />
+</div>);`];
+P.AskBar = [470, T`const PREENCHER = "Preencher os dias que faltam", COMPARAR = "Comparar com novembro";
+const entende = (pedido) => new Promise((r) => setTimeout(() => r(pedido === PREENCHER
+  ? { changes: [{ label: "Terça, 22", from: "sem dado", to: "R$ 4 mil" }, { label: "Quinta, 24", from: "sem dado", to: "R$ 6 mil" }], done: "Os dois dias entraram no gráfico." }
+  : pedido === COMPARAR ? "Dezembro está R$ 12 mil acima de novembro." : "Este exemplo só responde aos dois pedidos abaixo."), 900));
+mount(<div style={{ maxWidth: 460 }}><AskBar onAsk={entende} onApply={() => {}} onUndo={() => {}} suggestions={[PREENCHER, COMPARAR]} /></div>);`];
+P.PeriodPicker = [320, T`mount(<PeriodPicker label="Resultados" defaultValue="2026-10" max="2026-12" min="2024-03" defaultOpen />);`];
 const modelo = fs.readFileSync(path.join(raiz, "components/Button/preview.html"), "utf8"), ini = modelo.indexOf("var h = React.createElement");
 for (const [nome, [altura, fonte]] of Object.entries(P)) {
   const usa = [...new Set([...fonte.matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]))].filter((n) => n !== "Demo").concat(nome === "LocaleRoot" ? ["useLocale", "setLocale"] : []);

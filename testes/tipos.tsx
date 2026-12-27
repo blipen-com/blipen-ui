@@ -1,4 +1,4 @@
-// Confere os tipos das 61 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
+// Confere os tipos das 66 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
 // Cada @ts-expect-error é um uso errado que os tipos têm de recusar.
 import { createRef, type ReactNode } from "react";
 import * as UI from "../dist/blipen-ui.mjs";
@@ -10,6 +10,7 @@ import { getLocales, isRtl, matchLocale, requestLocale, requestTheme } from "../
 const nada = () => {}, botao = createRef<HTMLButtonElement>(), campo = createRef<HTMLInputElement>(), salvar: ButtonProps = { variant: "primary", icon: "check", children: "Salvar" };
 export const PECAS: Record<string, ReactNode> = {
   AlertDialog: <UI.AlertDialog title="Excluir?" danger confirmLabel="Excluir" onConfirm={async () => {}} trigger={<button>Excluir</button>} />,
+  AskBar: <><UI.AskBar onAsk={(p) => p.trim()} /><UI.AskBar ref={campo} name="pedido" suggestions={["Comparar"]} onAsk={async (p, { signal }) => (signal.aborted ? p : { changes: [{ label: "Terça", to: "4" }], dias: [22] })} onApply={(r) => { r.dias.at(0)?.toFixed(); }} onUndo={async () => {}} /></>,
   Avatar: <UI.Avatar name="Marina" size={32} status="online" />,
   AvatarGroup: <UI.AvatarGroup max={3} size={24}><UI.Avatar name="Rui" /></UI.AvatarGroup>,
   Badge: <UI.Badge tone="success" icon="check" dot>Pronto</UI.Badge>,
@@ -32,6 +33,7 @@ export const PECAS: Record<string, ReactNode> = {
   FileUpload: <UI.FileUpload files={[{ id: "1", name: "a.pdf", size: 10, status: "waiting" }]} onAdd={(f) => f.length} onOpen={(id) => id.slice(1)} onRemove={(id) => id.slice(1)} onDone={() => {}} />,
   FormField: <><UI.FormField label="Nome"><input /></UI.FormField><UI.FormField label="Tipo">{(c) => <input id={c.id} />}</UI.FormField></>,
   Icon: <UI.Icon name="face" size={20} strokeWidth="2.2" className="x" />,
+  GoalGauge: <UI.GoalGauge label="Vendas" value={null} goal={120} max={150} goalLabel="Alvo" format={(n) => n.toFixed()} id="meta" />,
   IconButton: <UI.IconButton icon="copy" label="Copiar" pressed />,
   ItemMark: <UI.ItemMark initial="B" size="lg" />,
   Keypad: <UI.Keypad value="04" length={6} letters={false} action={{ icon: "fingerprint", label: "Usar a digital", onClick: nada }} onChange={(v) => v.length} onComplete={(v) => v.slice(1)} disabled className="x" />,
@@ -43,6 +45,7 @@ export const PECAS: Record<string, ReactNode> = {
   NotificationStack: <UI.NotificationStack notices={[{ id: "a", title: "Oi", text: "Texto" }]} onDismiss={(n) => n.id} />,
   NumberInput: <UI.NumberInput value={3} onValueChange={(n) => n?.toFixed()} unit="min" />,
   OtpInput: <UI.OtpInput length={6} onComplete={(c) => c.length} status="error" />,
+  PeriodPicker: <UI.PeriodPicker label="Resultados" value="2026-12" min="2024-01" max={null} onChange={(m) => m.slice(0, 4)} align="end" size="sm" />,
   PermissionDial: <UI.PermissionDial icon="bell" on count={3} />,
   PermissionFlow: <UI.PermissionFlow steps={[{ id: "avisos", icon: "bell", title: "Avisos", label: "Notificações" }]} onRequest={async (id) => id === "avisos"} onDone={(ids) => ids.length} />,
   PermissionRow: <UI.PermissionRow icon="camera" label="Câmera" allowed={false} onChange={(sim) => !sim} />,
@@ -50,6 +53,7 @@ export const PECAS: Record<string, ReactNode> = {
   PricingTable: <UI.PricingTable currency="BRL" plans={[{ id: "a", name: "Pro", icon: "bolt", featured: true, price: { month: 24, year: 19 }, seats: { max: 10 }, features: ["Um"] }, { id: "b", name: "Empresa", priceLabel: "Sob consulta", action: <a href="/vendas">Falar</a> }]} onChoose={async (c) => c.total !== 0} confirmation={{ label: "Abrir", onContinue: (c) => void c.plan }} />,
   ProgressBar: <><UI.ProgressBar label="Enviando" value={null} /><UI.ProgressBar aria-label="Enviando" value={3} max={5} valueText="3 de 5" id="barra" /></>,
   ProgressTracker: <UI.ProgressTracker steps={[{ id: "a", label: "A", done: true }]} />,
+  RankBars: <UI.RankBars label="Unidades" items={[{ id: 1, label: "Norte", value: 3 }, { id: "b", label: "Sul" }]} format={(n) => n + " mil"} />,
   ScrollArea: <UI.ScrollArea fade maxHeight={200} aria-label="Lista" />,
   ScrollSelect: <UI.ScrollSelect ref={campo} label="Raio" value={24} max={60} step={2} format={(n) => n + " px"} onChange={(n) => n.toFixed()} size="sm" name="raio" />,
   ArcSlider: <UI.ArcSlider ref={campo} label="Brilho" icon="sun" detail="Luz quente" value={40} step={5} unit="%" onChange={(n) => n.toFixed()} off offText="Apagada" size="sm" name="brilho" />,
@@ -58,6 +62,7 @@ export const PECAS: Record<string, ReactNode> = {
   Separator: <UI.Separator orientation="vertical" />,
   Skeleton: <UI.Skeleton width="60%" height={12} />,
   Spinner: <UI.Spinner size={20} label="Entrando" />,
+  StageFunnel: <><UI.StageFunnel label="Vendas" stages={[{ label: "Contato", value: 9 }, { id: "b", label: "Fechado", value: null }]} unit="pessoas" /><UI.StageFunnel label="x" stages={[]} unit={(n) => (n === 1 ? "um" : "vários")} /></>,
   StatCard: <><UI.StatCard label="Nota" value={82} change={6} changeUnit="pontos" period="em 30 dias" chart={<b />} footer="Hoje" /><UI.StatCard label="Fracas" value="12" betterWhen="lower" loading id="fracas" /></>,
   StepDots: <UI.StepDots step={1} total={3} />,
   // StepDialog é feita só de classes (.ob-etapa); não tem componente
@@ -81,6 +86,14 @@ export const errados = <>
   <UI.IconButton icon="copy" />
   {/* @ts-expect-error o dia é um texto, "2026-12-25" */}
   <UI.Calendar value={new Date()} />
+  {/* @ts-expect-error o mês é um texto, "2026-12" */}
+  <UI.PeriodPicker value={new Date()} />
+  {/* @ts-expect-error medidor sem meta */}
+  <UI.GoalGauge label="Vendas" value={3} />
+  {/* @ts-expect-error sem id, a linha não sabe para onde deslizar */}
+  <UI.RankBars label="x" items={[{ label: "Norte", value: 3 }]} />
+  {/* @ts-expect-error a mudança precisa dizer como fica */}
+  <UI.AskBar onAsk={() => ({ changes: [{ label: "Terça" }] })} />
   {/* @ts-expect-error cada arquivo da lista precisa de um id */}
   <UI.FileUpload files={[{ name: "a.pdf" }]} />
   {/* @ts-expect-error a etapa precisa do nome da permissão */}

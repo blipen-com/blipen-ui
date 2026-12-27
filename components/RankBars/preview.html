@@ -1,0 +1,33 @@
+<!-- @dsCard group="Blipen UI" height=250 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>RankBars — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { SegmentedControl, RankBars } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const mil = (n) => "R$ " + n + " mil", VALORES = { mes: [22, 27, 16, 19], tri: [112, 98, 66, 84] };
+function Demo() {
+  const [quando, setQuando] = React.useState("mes");
+  return /* @__PURE__ */ h("div", { style: { display: "grid", gap: 20, justifyItems: "start", maxWidth: 420 } }, /* @__PURE__ */ h(SegmentedControl, { "aria-label": "Per\xEDodo", value: quando, onChange: setQuando, options: [{ value: "mes", label: "M\xEAs" }, { value: "tri", label: "Trimestre" }] }), /* @__PURE__ */ h(RankBars, { label: "Vendas por unidade", format: mil, items: ["Norte", "Centro", "Sul", "Oeste"].map((label, i) => ({ id: label, label, value: VALORES[quando][i] })), style: { width: "100%" } }));
+}
+mount(/* @__PURE__ */ h(Demo, null));
+</script>
+</body>
+</html>
