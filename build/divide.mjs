@@ -10,7 +10,7 @@ import fs from "node:fs"; import path from "node:path";
 import { PATCHES, patchSource } from "./i18n-patch.mjs";
 
 const COMPORTAMENTOS = ["movimento.js", "dica.js", "foco.js", "folha.js", "aba.js", "etapa.js"];
-const INTERNOS = { ...Object.fromEntries(COMPORTAMENTOS.map((f) => [f, f.replace(".js", "")])), "traco.js": "traco", "icons.jsx": "icones", "i18n.jsx": "idiomas", "select.jsx": "select", "filtros.jsx": "filtros", "medida.js": "medida", "indicador.jsx": "indicador", "grafico.jsx": "grafico" };
+const INTERNOS = { ...Object.fromEntries(COMPORTAMENTOS.map((f) => [f, f.replace(".js", "")])), "traco.js": "traco", "icons.jsx": "icones", "i18n.jsx": "idiomas", "select.jsx": "select", "filtros.jsx": "filtros", "indicador.jsx": "indicador", "medida.js": "medida", "preco.jsx": "preco", "giro.js": "giro", "roda.jsx": "roda", "arco.jsx": "arco", "teclado.jsx": "teclado", "grafico.jsx": "grafico", "arquivos.jsx": "arquivos", "calendario.jsx": "calendario" };
 const aviso = "// Gerado por `npm run build` na blipen-ui. Não edite aqui.\n";
 
 export function divide({ esbuild, ts, raiz }) {

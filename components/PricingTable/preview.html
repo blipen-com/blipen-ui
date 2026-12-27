@@ -1,0 +1,35 @@
+<!-- @dsCard group="Blipen UI" height=1190 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>PricingTable — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { PricingTable } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const PLANOS = [
+  { id: "inicio", name: "In\xEDcio", description: "Para projetos pessoais", icon: "person", price: { month: 12, year: 10 }, text: "Para come\xE7ar pequeno e crescer no seu ritmo.", features: ["1 projeto ativo", "Relat\xF3rios b\xE1sicos", "Ajuda da comunidade", "Modelos prontos"] },
+  { id: "pro", name: "Pro", description: "Para quem vive disso", icon: "bolt", badge: "Popular", featured: true, price: { month: 24, year: 19 }, seats: { max: 10 }, features: ["Projetos sem limite", "Relat\xF3rios avan\xE7ados", "Atendimento priorit\xE1rio", "Dom\xEDnio pr\xF3prio"] },
+  { id: "equipe", name: "Equipe", description: "Para times que crescem", icon: "people", price: { month: 49, year: 39 }, seats: { min: 3, max: 50 }, features: ["Tudo do Pro", "Espa\xE7os compartilhados", "Pap\xE9is e permiss\xF5es", "Gerente dedicado"] }
+];
+mount(/* @__PURE__ */ h("div", { className: "col", style: { gap: 48 } }, /* @__PURE__ */ h(PricingTable, { plans: PLANOS, currency: "BRL", onChoose: () => {
+} }), /* @__PURE__ */ h(PricingTable, { plans: PLANOS, currency: "BRL", defaultPeriod: "year", layout: "carousel", "aria-label": "Planos, no celular", onChoose: () => {
+}, style: { width: 390, justifySelf: "center" } })));
+</script>
+</body>
+</html>

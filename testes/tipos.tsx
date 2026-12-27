@@ -1,4 +1,4 @@
-// Confere os tipos das 49 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
+// Confere os tipos das 61 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
 // Cada @ts-expect-error é um uso errado que os tipos têm de recusar.
 import { createRef, type ReactNode } from "react";
 import * as UI from "../dist/blipen-ui.mjs";
@@ -15,6 +15,7 @@ export const PECAS: Record<string, ReactNode> = {
   BlipenMark: <UI.BlipenMark size={20} className="marca" />,
   Breadcrumb: <UI.Breadcrumb items={[{ label: "Início", href: "/" }]} separator="chevron" />,
   Button: <><Button ref={botao} {...salvar} /><UI.Button loading iconRight={<i />} onClick={(e) => e.currentTarget.blur()}>Ir</UI.Button></>,
+  Calendar: <UI.Calendar defaultValue="2026-12-25" view="month" weekStart={1} events={[{ date: "2026-12-25", time: "18:00", title: "Ceia" }]} onChange={(d) => d.slice(0, 4)} onAdd={(d: string) => d} />,
   Card: <UI.Card as="section" interactive />,
   CardContent: <UI.CardContent>Texto</UI.CardContent>,
   CardFooter: <UI.CardFooter>Texto</UI.CardFooter>,
@@ -24,11 +25,15 @@ export const PECAS: Record<string, ReactNode> = {
   Dial: <><UI.Dial state="reading" label="Entrar" onClick={nada} /><UI.Dial value={80} caption="de 100" /></>,
   Dialog: <UI.Dialog open onOpenChange={(aberto: boolean) => void aberto} title="Novo" footer={<b />} />,
   DropdownMenu: <UI.DropdownMenu trigger={({ triggerProps }) => <Button {...triggerProps}>Mais</Button>} items={[{ label: "Copiar", onSelect: nada }]} />,
+  Dropzone: <UI.Dropzone accept=".pdf,image/*" maxSize={20e6} onFiles={(f) => f.map((x) => x.name)} onReject={(r) => r.some((x) => x.reason === "size")} />,
   EmptyState: <UI.EmptyState title="Vazio" icon="search" />,
+  FileItem: <UI.FileItem name="a.pdf" file={new File([], "a.pdf")} size={10} loaded={4} onRemove={() => {}} />,
+  FileUpload: <UI.FileUpload files={[{ id: "1", name: "a.pdf", size: 10, status: "waiting" }]} onAdd={(f) => f.length} onRemove={(id) => id.slice(1)} onDone={() => {}} />,
   FormField: <><UI.FormField label="Nome"><input /></UI.FormField><UI.FormField label="Tipo">{(c) => <input id={c.id} />}</UI.FormField></>,
   Icon: <UI.Icon name="face" size={20} strokeWidth="2.2" className="x" />,
   IconButton: <UI.IconButton icon="copy" label="Copiar" pressed />,
   ItemMark: <UI.ItemMark initial="B" size="lg" />,
+  Keypad: <UI.Keypad value="04" length={6} letters={false} action={{ icon: "fingerprint", label: "Usar a digital", onClick: nada }} onChange={(v) => v.length} onComplete={(v) => v.slice(1)} disabled className="x" />,
   Kbd: <UI.Kbd keys={["mod", "K"]} platform="mac" />,
   Loading: <UI.Loading label="Carregando"><UI.Skeleton line /></UI.Loading>,
   LocaleRoot: <UI.LocaleRoot locale="pt-BR" className="raiz">Texto</UI.LocaleRoot>,
@@ -37,16 +42,23 @@ export const PECAS: Record<string, ReactNode> = {
   NotificationStack: <UI.NotificationStack notices={[{ id: "a", title: "Oi", text: "Texto" }]} onDismiss={(n) => n.id} />,
   NumberInput: <UI.NumberInput value={3} onValueChange={(n) => n?.toFixed()} unit="min" />,
   OtpInput: <UI.OtpInput length={6} onComplete={(c) => c.length} status="error" />,
+  PermissionDial: <UI.PermissionDial icon="bell" on count={3} />,
+  PermissionFlow: <UI.PermissionFlow steps={[{ id: "avisos", icon: "bell", title: "Avisos", label: "Notificações" }]} onRequest={async (id) => id === "avisos"} onDone={(ids) => ids.length} />,
+  PermissionRow: <UI.PermissionRow icon="camera" label="Câmera" allowed={false} onChange={(sim) => !sim} />,
   Popover: <UI.Popover open onClose={nada} side="top">Texto</UI.Popover>,
+  PricingTable: <UI.PricingTable currency="BRL" plans={[{ id: "a", name: "Pro", icon: "bolt", featured: true, price: { month: 24, year: 19 }, seats: { max: 10 }, features: ["Um"] }, { id: "b", name: "Empresa", priceLabel: "Sob consulta", action: <a href="/vendas">Falar</a> }]} onChoose={async (c) => c.total !== 0} confirmation={{ label: "Abrir", onContinue: (c) => void c.plan }} />,
   ProgressBar: <><UI.ProgressBar label="Enviando" value={null} /><UI.ProgressBar aria-label="Enviando" value={3} max={5} valueText="3 de 5" id="barra" /></>,
   ProgressTracker: <UI.ProgressTracker steps={[{ id: "a", label: "A", done: true }]} />,
   ScrollArea: <UI.ScrollArea fade maxHeight={200} aria-label="Lista" />,
+  ScrollSelect: <UI.ScrollSelect ref={campo} label="Raio" value={24} max={60} step={2} format={(n) => n + " px"} onChange={(n) => n.toFixed()} size="sm" name="raio" />,
+  ArcSlider: <UI.ArcSlider ref={campo} label="Brilho" icon="sun" detail="Luz quente" value={40} step={5} unit="%" onChange={(n) => n.toFixed()} off offText="Apagada" size="sm" name="brilho" />,
   SegmentedControl: <SegmentedControl<"a" | "b"> aria-label="Ver" options={[{ value: "a" }, { value: "b", count: 2 }]} onChange={(v: "a" | "b") => v} />,
   Select: <UI.Select ref={botao} options={[{ value: "a", label: "A" }]} onChange={(v, o) => v + o.label} />,
   Separator: <UI.Separator orientation="vertical" />,
   Skeleton: <UI.Skeleton width="60%" height={12} />,
   Spinner: <UI.Spinner size={20} label="Entrando" />,
   StatCard: <><UI.StatCard label="Nota" value={82} change={6} changeUnit="pontos" period="em 30 dias" chart={<b />} footer="Hoje" /><UI.StatCard label="Fracas" value="12" betterWhen="lower" loading id="fracas" /></>,
+  StepDots: <UI.StepDots step={1} total={3} />,
   // StepDialog é feita só de classes (.ob-etapa); não tem componente
   Switch: <UI.Switch label="Avisos" placement="end" defaultChecked />,
   TabItem: <UI.TabItem icon="all" label="Início" badge="4" onClick={(e) => e.preventDefault()} />,
@@ -56,8 +68,8 @@ export const PECAS: Record<string, ReactNode> = {
   ThemeSwitch: <UI.ThemeSwitch theme="dark" label="Tema" onChange={(x: "light" | "dark") => x} />,
   ToggleGroup: <><UI.ToggleGroup items={[{ value: "a" }]} onChange={(v: string[]) => v} /><UI.ToggleGroup type="single" variant="tray" items={[{ value: "a" }]} onChange={(v: string | null) => v} /></>,
   Tooltip: <UI.Tooltip content="Copiar" shortcut="⌘C"><button>x</button></UI.Tooltip>,
-  TrendChart: <><UI.TrendChart label="Nota" labels={["jan", "fev"]} current={[1, null]} previous={[2, 3]} unit="%" height={160} initialPoint={1} /><UI.TrendChart compact label="Nota" labels={[]} current={[]} /></>,
   TreeView: <UI.TreeView items={[{ id: "a", label: "A", children: [] }]} onSelect={(id, no) => id + no.label} />,
+  TrendChart: <><UI.TrendChart label="Nota" labels={["jan", "fev"]} current={[1, null]} previous={[2, 3]} unit="%" height={160} initialPoint={1} /><UI.TrendChart compact label="Nota" labels={[]} current={[]} /></>,
 };
 export const errados = <>
   {/* @ts-expect-error não existe essa variante */}
@@ -66,8 +78,18 @@ export const errados = <>
   <UI.Icon name="nada" />
   {/* @ts-expect-error botão só de ícone precisa de nome */}
   <UI.IconButton icon="copy" />
+  {/* @ts-expect-error o dia é um texto, "2026-12-25" */}
+  <UI.Calendar value={new Date()} />
+  {/* @ts-expect-error cada arquivo da lista precisa de um id */}
+  <UI.FileUpload files={[{ name: "a.pdf" }]} />
+  {/* @ts-expect-error a etapa precisa do nome da permissão */}
+  <UI.PermissionFlow steps={[{ id: "a", icon: "bell", title: "Avisos" }]} />
+  {/* @ts-expect-error o valor é texto: em número, o zero da frente some */}
+  <UI.Keypad value={482} />
   {/* @ts-expect-error item sem nome */}
   <UI.NavItem icon="all" />
+  {/* @ts-expect-error tabela de preço sem moeda */}
+  <UI.PricingTable plans={[]} />
   {/* @ts-expect-error a dica precisa de um elemento */}
   <UI.Tooltip content="x">texto</UI.Tooltip>
   {/* @ts-expect-error o valor precisa ser uma das opções */}

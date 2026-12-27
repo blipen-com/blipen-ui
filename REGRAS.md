@@ -7,6 +7,7 @@ O visual se chama **Relevo**: tudo é da cor do fundo e se separa por luz e somb
 1. **Uma superfície só.** Página, painel, cartão e botão têm a mesma cor; o que muda é a sombra. O que se toca sobe, o que se preenche ou está ligado afunda.
 2. **Uma cor de marca; o resto é estado.** O laranja marca a ação principal, o que está ligado e o que está escolhido, sempre num detalhe (rótulo, ícone, ponto, barra), nunca no botão inteiro. As outras cores dizem um estado, sempre com a palavra junto.
 3. **Um sistema, todas as superfícies.** A mesma peça no computador, no navegador e no celular. Muda a densidade, não o desenho.
+4. **Nenhuma exceção sem o ok de quem cuida da biblioteca.** Efeito, movimento, canto, cor, sombra ou tamanho que não esteja nestas regras não entra, nem quando a referência tem. Da referência vem a ideia; o visual é o daqui. Se parecer que falta algo, pergunte antes, com propostas.
 
 ## Cores
 
@@ -17,7 +18,7 @@ O visual se chama **Relevo**: tudo é da cor do fundo e se separa por luz e somb
 - Hover de item de menu suspenso em `color-subtle`; linha de lista não muda de cor, sobe mais. Divisória entre linhas de um cartão em `color-border`. Nada ganha borda.
 - Ação principal: botão da cor da base, com o rótulo em `color-accent` e o ícone em `color-primary` (`#ff5a30`). Uma por tela. Não preencha botão de laranja: ele deixa de ser do mesmo material e sai do relevo.
 - **O laranja puro nunca é texto.** No claro ele dá 2,5:1 sobre a base. Texto e ícone laranja são `color-accent`, mais fundo no claro.
-- Como forma, o laranja aparece em: ícone do botão principal, chave ligada, barra e anel de progresso, a linha e o ponto do controle deslizante e o símbolo do Blipen. Como o contraste da forma também é baixo no claro, ela nunca é a única pista: há sempre uma palavra, um número ou uma mudança de posição.
+- Como forma, o laranja aparece em: ícone do botão principal, chave ligada, barra e anel de progresso, a linha e o ponto do controle deslizante, os pontos e a barra de um compromisso no calendário e o símbolo do Blipen. Como o contraste da forma também é baixo no claro, ela nunca é a única pista: há sempre uma palavra, um número ou uma mudança de posição.
 - O que está escolhido (item aberto, lugar no menu, aba ativa) muda de relevo e leva ícone e contagem a `color-accent`; na barra de abas do celular, o nome também. Não ganha fundo colorido.
 - Links e endereços de site em `color-link`.
 - **Estado**, sempre com fundo suave e texto da mesma cor: `color-success` sobre `color-success-soft` (bom, copiado), `color-info` (sincronizando), `color-warning` (atenção, perto do fim), `color-danger` (erro, excluir). O perigo é carmim, para não se confundir com o laranja: um botão de excluir é da cor da base com texto em `color-danger`.
@@ -45,8 +46,11 @@ O visual se chama **Relevo**: tudo é da cor do fundo e se separa por luz e somb
 - **Flutua** só o que cobre a tela: `shadow-popover` ou `shadow-dialog`. No celular, a barra de abas também flutua, porque a lista passa por baixo dela; se subisse como as linhas, pareceria mais uma. A sombra cai em três camadas para baixo e para a direita, como a dos botões, e a borda tem espessura. Menu e dica não têm luz clara por fora, porque podem estar sobre o site dos outros; o diálogo tem, porque cobre só o nosso app.
 - **Ponteiro por cima, a peça sobe um degrau** (de `shadow-raised-sm` para `shadow-card`); apertada, afunda. Sem contorno, mancha cinza ou cor de fundo. A passagem leva `duration-standard`.
 - **Um traço de progresso só.** Reto ou em círculo: uma linha laranja fina que corre dentro de um sulco mais largo. Parada, a linha é lisa e de uma cor só, também com o círculo cheio. Só enquanto se move ela ganha um degradê, do laranja cheio à metade da força, que corre por ela e some quando assenta. É o único degradê do sistema: botões e superfícies são sempre lisos. Quando o valor muda, a ponta sai devagar, dispara e assenta em 0,7 segundo. Na entrada, o arco anda devagar em volta do mostrador, gira depressa enquanto confirma e fecha o círculo quando abre.
+- **O que se gira tem riscos em volta** (`ScrollSelect`). O risco à frente da marca é um sulco, o que ela já passou sobe, e só o da marca é laranja. Enquanto gira, um rastro laranja vem atrás e se apaga. A borda serrilhada e a marca giram; a luz e as sombras ficam paradas. É escolha de valor, não progresso.
+- **Quantidade que se ajusta enche um arco** (`ArcSlider`). O traço laranja de sempre corre no sulco em volta do botão, até a bolinha que se arrasta. Os riscos por fora acendem atrás dela, mais fortes perto do valor, e o do valor é mais comprido. O número rola para cima quando aumenta e para baixo quando diminui. Desligado, o arco se recolhe e nada fica laranja.
 - **A escolha desliza.** No menu, na árvore, na barra do celular e nos seletores, o sulco é uma peça só que vai da opção antiga à nova. Em peças soltas, como as linhas da lista, a antiga sobe enquanto a nova afunda.
 - **Erro abre uma gaveta.** O campo com erro vira a tampa (`shadow-lid`) de uma gaveta afundada em `color-danger-soft`, com o ícone e a mensagem em `color-danger` dentro. A gaveta desce sob o campo, que não sai do lugar, e fecha quando o valor fica certo. É igual em todos os campos, na caixa de seleção e no código. Nada de texto vermelho solto embaixo do campo. A mensagem diz o que fazer.
+- **Onde se solta, tracejado.** A área que recebe arquivos é um sulco com uma linha tracejada por dentro. É a única linha tracejada do sistema: parada, em `color-border-strong`; com um arquivo por perto, laranja.
 - **Relevo não basta sozinho.** Campo em uso afunda um pouco mais e tem o cursor e o ícone em laranja, caixa vazia é um sulco mais escuro que a base e marcada ganha o sinal em laranja, erro abre uma gaveta com ícone e texto. Quem não vê a sombra ainda precisa achar o controle.
 - **Sombra é desfocada, sempre.** Nada de fio de 1px (`box-shadow` com espalhamento, ou `inset` sem desfoque) em canto colorido: em tela 1×, a curva vira degrau. A face do botão é chapada, sem brilho nem sombra por dentro em repouso; quem dá volume é a sombra de fora.
 - **Botão não fica em cima de botão.** Se a peça inteira se aperta (uma linha da lista) e há também uma ação (preencher), as duas ficam lado a lado, cada uma solta na base, com 12px entre elas. Dentro da peça ficam só textos, selos e códigos.
@@ -70,18 +74,20 @@ O visual se chama **Relevo**: tudo é da cor do fundo e se separa por luz e somb
 - **Foco:** campo de texto em uso não ganha contorno nem sombra mais escura: afunda um pouco, no mesmo tom (`shadow-inset-focus`), com o cursor e o ícone em laranja. Para quem navega com o teclado, botões e linhas têm um anel de `focus-width` em `color-focus`, neutro, 2px para fora (para dentro em linhas de lista); com o mouse ou o toque ele não aparece, nem quando uma janela abre e leva o foco para o primeiro botão. Em menu e lista de opções não há anel: a linha em uso sobe em relevo, com o mouse e com o teclado.
 - Tudo o que se faz com o mouse se faz com o teclado: a lista anda com `↑` `↓`, `↵` abre ou preenche, `Esc` fecha.
 - **O mostrador** (`Dial`) é a assinatura do sistema: no máximo um por tela, no gesto principal do produto.
+- **O ícone de uma permissão acorda** (`PermissionDial`) quando ela é dada: passa de `color-muted` a `color-accent` com um movimento só dele (o sino toca, o alfinete cai, a câmera dispara) e uma luz laranja atrás, que some quando ele para. Em repouso o disco é liso, como todo botão. Vale como o mostrador da tela: um só.
 
 ## Ícones
 
 - Linha com traço arredondado de 1,9px numa grade de 24, na cor do texto. 16px por padrão, 12px em chevrons, 14px em botões pequenos, 20px em estados vazios.
 - `color-muted` em repouso, `color-ink` no hover ou ligado. Cor de estado só dentro de selo ou aviso.
 - Categoria tem ícone fixo, em `color-ink`.
+- Arquivo tem ícone pela família (`FileItem`): imagem, vídeo, áudio, PDF, texto, planilha, apresentação, compactado, código, chave e folha em branco. Todos em `color-ink`, lisos, sem a sigla escrita: a terminação já está no nome. **Imagem que dá para abrir aparece ela mesma**, no lugar do ícone.
 - Todo botão só de ícone tem `aria-label` e tooltip com o mesmo texto.
 - Os ícones das prévias são desenhos provisórios nesse traço. O conjunto definitivo ainda não foi escolhido.
 
 ## Componentes affectUI
 
-Toda peça de interface começa pelo item affectUI gratuito, na variante clean. Item pago (Pro) não entra na biblioteca. Os itens reais estão empacotados em `dist/blipen-ui.js`, no global `window.BlipenUI` (`BlipenUI.Button`, `BlipenUI.TextField`…), e são eles que os cartões da base mostram. No código do produto, instale com `npx shadcn@latest add @affectui/<slug>-clean`: o arquivo cai em `src/components/ui/` e não é editado. A cor e o raio chegam nos itens pelos tokens `--aui-*`, que `blipen-ui.css` aponta para os tokens deste sistema; o relevo, pela seção "Relevo" do mesmo arquivo, que veste cada item dentro de um elemento `.ob`.
+Toda peça de interface começa pelo item affectUI gratuito, na variante clean. Item pago (Pro) não entra na biblioteca: `StatCard`, `TrendChart` e `Calendar` são peças nossas, em `src/indicador.jsx`, `src/grafico.jsx` e `src/calendario.jsx`; `Dropzone`, `FileItem` e `FileUpload` também, em `src/arquivos.jsx`. `PricingTable` também é nossa, em `src/preco.jsx`. Os itens reais estão empacotados em `dist/blipen-ui.js`, no global `window.BlipenUI` (`BlipenUI.Button`, `BlipenUI.TextField`…), e são eles que os cartões da base mostram. No código do produto, instale com `npx shadcn@latest add @affectui/<slug>-clean`: o arquivo cai em `src/components/ui/` e não é editado. A cor e o raio chegam nos itens pelos tokens `--aui-*`, que `blipen-ui.css` aponta para os tokens deste sistema; o relevo, pela seção "Relevo" do mesmo arquivo, que veste cada item dentro de um elemento `.ob`.
 
 | Para | Item affectUI |
 |---|---|

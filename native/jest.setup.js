@@ -1,0 +1,44 @@
+// O Reanimated anima no lado nativo, que não existe no Jest. Aqui cada valor vai direto ao fim.
+jest.mock('react-native-reanimated', () => {
+  const { useRef } = jest.requireActual('react');
+  const { Text, View } = jest.requireActual('react-native');
+  const valor = (inicial) => {
+    const v = { value: inicial, get: () => v.value, set: (novo) => { v.value = novo; } };
+    return v;
+  };
+  return {
+    __esModule: true,
+    default: { Text, View, createAnimatedComponent: (componente) => componente },
+    Easing: { bezier: () => (x) => x },
+    ReduceMotion: { Never: 'never' },
+    interpolate: (v, entrada, saida) => {
+      const i = Math.max(1, entrada.findIndex((x) => v <= x));
+      return saida[i - 1] + ((v - entrada[i - 1]) / (entrada[i] - entrada[i - 1])) * (saida[i] - saida[i - 1]);
+    },
+    interpolateColor: (v, _entrada, [de, para]) => (v < 0.5 ? de : para),
+    useAnimatedProps: (faz) => faz(),
+    useAnimatedStyle: (faz) => faz(),
+    useDerivedValue: (faz) => valor(faz()),
+    useReducedMotion: () => false,
+    useFrameCallback: () => ({ setActive: () => {} }),
+    useSharedValue: (inicial) => {
+      const guarda = useRef(null);
+      guarda.current ??= valor(inicial);
+      return guarda.current;
+    },
+    withTiming: (fim) => fim,
+    withRepeat: (fim) => fim,
+    withSequence: (...fins) => fins.at(-1),
+    withDelay: (_espera, fim) => fim,
+    cancelAnimation: () => {},
+  };
+});
+
+jest.mock('react-native-worklets', () => ({ scheduleOnRN: (faz, ...valores) => faz(...valores), scheduleOnUI: () => {} }));
+
+// O dedo também é do lado nativo. O último gesto montado fica em `gestos.pan`, e o teste chama os passos dele.
+jest.mock('react-native-gesture-handler', () => {
+  const { View } = jest.requireActual('react-native');
+  const gestos = { pan: null };
+  return { gestos, GestureHandlerRootView: View, GestureDetector: ({ children }) => children, usePanGesture: (config) => (gestos.pan = config) };
+});

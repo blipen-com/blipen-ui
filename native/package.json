@@ -1,0 +1,67 @@
+{
+  "name": "@blipen-com/ui-native",
+  "version": "0.1.0",
+  "private": true,
+  "description": "As peças da Blipen UI em React Native (Expo). Entra nos apps por cópia: ver README.md.",
+  "scripts": {
+    "tokens": "node scripts/tokens.mjs",
+    "textos": "node scripts/textos.mjs",
+    "fontes": "node scripts/fontes.mjs",
+    "gera": "yarn tokens && yarn textos && yarn fontes",
+    "confere": "node scripts/tokens.mjs --check && node scripts/textos.mjs --check && node scripts/fontes.mjs --check",
+    "copia": "node scripts/copia.mjs",
+    "tipos": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "jest",
+    "verify": "yarn confere && yarn tipos && yarn lint && yarn test"
+  },
+  "peerDependencies": {
+    "expo": "~58.1.1",
+    "expo-blur": "~58.0.7",
+    "expo-font": "~58.0.12",
+    "expo-localization": "~58.0.5",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "15.16.0",
+    "react-native-worklets": "0.13.3"
+  },
+  "devDependencies": {
+    "@react-native/jest-preset": "^0.88.1",
+    "@testing-library/react-native": "^14.1.1",
+    "@types/jest": "30.0.0",
+    "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
+    "expo": "~58.1.1",
+    "expo-blur": "~58.0.7",
+    "expo-font": "~58.0.12",
+    "expo-localization": "~58.0.5",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "15.16.0",
+    "react-native-worklets": "0.13.3",
+    "subset-font": "^2.10.0",
+    "test-renderer": "^1.0.0",
+    "typescript": "~6.0.3"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "testTimeout": 60000,
+    "setupFiles": ["<rootDir>/jest.setup.js"],
+    "testPathIgnorePatterns": ["/node_modules/", "<rootDir>/exemplo/"],
+    "modulePathIgnorePatterns": ["<rootDir>/exemplo/"],
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(react-native|@react-native|expo|@expo))",
+      "/node_modules/react-native-reanimated/plugin/",
+      "/node_modules/@react-native/babel-preset/"
+    ]
+  }
+}

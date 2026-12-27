@@ -1,0 +1,32 @@
+<!-- @dsCard group="Blipen UI" height=300 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>PermissionDial — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { PermissionDial, Button } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+function Demo() {
+  const [on, setOn] = React.useState(["bell"]);
+  return /* @__PURE__ */ h("div", { className: "row", style: { gap: 28, alignItems: "flex-start" } }, [["bell", "Notifica\xE7\xF5es"], ["pin", "Localiza\xE7\xE3o"], ["camera", "C\xE2mera"]].map(([icon, nome]) => /* @__PURE__ */ h("div", { key: icon, className: "col", style: { justifyItems: "center", gap: 18 } }, /* @__PURE__ */ h(PermissionDial, { icon, on: on.includes(icon), count: icon === "bell" ? 3 : void 0 }), /* @__PURE__ */ h(Button, { variant: "secondary", size: "sm", "aria-pressed": on.includes(icon), onClick: () => setOn(on.includes(icon) ? on.filter((x) => x !== icon) : [...on, icon]) }, nome))), /* @__PURE__ */ h(PermissionDial, { done: true }));
+}
+mount(/* @__PURE__ */ h(Demo, null));
+</script>
+</body>
+</html>

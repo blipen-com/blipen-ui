@@ -1,0 +1,33 @@
+<!-- @dsCard group="Blipen UI" height=660 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ArcSlider — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { SegmentedControl, ArcSlider, Switch } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const O_QUE = { luz: { label: "Brilho", icon: "sun", detail: "Luz quente", unit: "%", step: 5 }, clima: { label: "Temperatura", detail: "Dentro, 27\xB0", min: 16, max: 30, format: (n) => n + "\xB0" } };
+function Demo() {
+  const [qual, setQual] = React.useState("luz"), [v, setV] = React.useState({ luz: 40, clima: 22 }), [liga, setLiga] = React.useState({ luz: true, clima: true });
+  return /* @__PURE__ */ h("div", { className: "col", style: { boxSizing: "border-box", width: 356, padding: 28, gap: 26, justifyItems: "center", borderRadius: "var(--radius-2xl)", boxShadow: "var(--shadow-raised-lg)" } }, /* @__PURE__ */ h(SegmentedControl, { fullWidth: true, "aria-label": "O que ajustar", value: qual, onChange: setQual, options: [{ value: "luz", label: "Luz" }, { value: "clima", label: "Clima" }] }), /* @__PURE__ */ h(ArcSlider, { key: "arco", ...O_QUE[qual], value: v[qual], onChange: (n) => setV({ ...v, [qual]: n }), off: !liga[qual] }), /* @__PURE__ */ h("div", { style: { width: "100%" } }, /* @__PURE__ */ h(Switch, { placement: "end", label: "Sala", description: qual === "luz" ? "Luz do teto" : "Ar-condicionado", checked: liga[qual], onChange: (e) => setLiga({ ...liga, [qual]: e.target.checked }) })));
+}
+mount(/* @__PURE__ */ h("div", { className: "row", style: { gap: 48, alignItems: "flex-start", padding: 12 } }, /* @__PURE__ */ h(Demo, null), /* @__PURE__ */ h("div", { className: "col", style: { gap: 28 } }, /* @__PURE__ */ h(ArcSlider, { size: "sm", label: "Volume", icon: "volume", defaultValue: 75, unit: "%" }), /* @__PURE__ */ h(ArcSlider, { size: "sm", label: "Ventilador", defaultValue: 2, max: 3, off: true })), /* @__PURE__ */ h("div", { className: "col", style: { gap: 28 } }, /* @__PURE__ */ h(ArcSlider, { size: "sm", label: "Pausa", defaultValue: 15, max: 60, step: 5, unit: "min", detail: "Por dia" }), /* @__PURE__ */ h(ArcSlider, { size: "sm", label: "Volume m\xE1ximo", defaultValue: 60, unit: "%", disabled: true }))));
+</script>
+</body>
+</html>

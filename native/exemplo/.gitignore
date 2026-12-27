@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+/ios/
+/android/
+expo-env.d.ts
+# A cópia da Blipen UI: `yarn start` a refaz.
+/src/blipen-ui/
+/modules/blipen-*/
+/assets/fonts/
+# O que sobra da compilação dos módulos do exemplo.
+/modules/*/android/build/

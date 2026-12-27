@@ -58,6 +58,10 @@ export const PATCHES = {
     ["new Intl.NumberFormat(undefined, formatOptions)", "new Intl.NumberFormat(__loc(), formatOptions)"],
   ],
   "otp-input": [
+    // O código também muda por fora (Keypad): a caixa em uso vai para o fim dele, como quando se digita no próprio campo.
+    ["const counter = useRef(0);", "const counter = useRef(0);\n  const typed = useRef<string | null>(null);"],
+    ["    prevCode.current = code;", "    prevCode.current = code;\n    if (typed.current !== code) setIdx(Math.min(code.length, length - 1));\n    typed.current = null;"],
+    ["    if (value === undefined) setInner(next);", "    typed.current = next;\n    if (value === undefined) setInner(next);"],
     ['errorMessage = "That code didn\'t work. Try again.",', `errorMessage = ${T("aui.otp.error")},`],
     ['successLabel = "Verified",', `successLabel = ${T("aui.otp.verified")},`],
     ['label = "Verification code",', `label = ${T("aui.otp.label")},`],

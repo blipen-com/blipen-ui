@@ -22,7 +22,7 @@ import { trocaTema, useEntraEmFoco } from "./movimento.js";
 import "./dica.js";
 import "./foco.js";
 import { ICONS, DESVIO } from "./icons.jsx";
-import { useLocale, formatNumber } from "./i18n.jsx";
+import { t, useLocale, formatNumber } from "./i18n.jsx";
 // @fim-da-cabeca
 import { Children } from "react";
 /** Ícone de linha do conjunto da Blipen UI, pelo nome. Decorativo: o rótulo ao lado diz o que é. */
@@ -379,6 +379,125 @@ export function NavItem({ icon, label, count, current = false, href = "#", child
       <span className="ob-nav__label">{label ?? children}</span>
       {count != null && <span className="ob-nav__count">{count}</span>}
     </a>
+  );
+}
+
+// Falso até o valor mudar pela primeira vez: o que já veio na página não entra de novo.
+function useMudou(valor) {
+  const [antes, setAntes] = useState(valor), [mudou, setMudou] = useState(false);
+  if (antes !== valor) { setAntes(valor); setMudou(true); }
+  return mudou;
+}
+
+/**
+ * O mostrador de uma permissão: o ícone dorme em cinza e acorda em laranja quando ela é dada. O sino toca, o alfinete cai,
+ * a câmera fecha o obturador; outro ícone só cresce. Com `done`, o traço fecha o círculo e o ícone vira um certo.
+ * É só desenho: quem diz o estado em palavras é a `PermissionRow` ou o texto ao lado.
+ */
+export function PermissionDial({ icon = "bell", on = false, count, done = false, className, ...rest }) {
+  const mudou = useMudou(on);
+  return (
+    <span {...rest} className={["ob-dial ob-sinal", className].filter(Boolean).join(" ")} data-state={done ? "done" : "idle"} data-icone={icon} data-on={on || undefined} data-acorda={(on && mudou) || undefined} aria-hidden="true">
+      <Anel destino={done ? "cheio" : "nada"} size={184} raio={80} grosso={4.6} classe="ob-anel--dial" />
+      <span className="ob-dial__knob">
+        <span className="ob-sinal__luz" />
+        <span className="ob-dial__icone"><Icon name={icon} size={44} /></span>
+        <span className="ob-dial__certo"><Icon name="check" size={44} /></span>
+        {icon === "pin" && <span className="ob-sinal__onda" />}
+        {count != null && <span className="ob-sinal__conta">{count}</span>}
+      </span>
+    </span>
+  );
+}
+
+/** Uma permissão com o seu estado em palavras e a chave. `busy`: o aparelho está perguntando à pessoa. */
+export function PermissionRow({ icon, label, allowed = false, busy = false, disabled, allowedText, notAllowedText, onChange, className, ...rest }) {
+  useLocale();
+  const texto = busy ? t("aui.perm.waiting") : allowed ? allowedText ?? t("aui.perm.allowed") : notAllowedText ?? t("aui.perm.notAllowed");
+  const mudou = useMudou(texto);
+  return (
+    <div {...rest} className={["ob-permissao", className].filter(Boolean).join(" ")} data-allowed={allowed || undefined} data-disabled={disabled || undefined}>
+      {icon && <Icon name={icon} size={18} />}
+      <Switch placement="end" label={label} description={<span key={texto} className="ob-permissao__estado" data-entra={mudou || undefined}>{texto}</span>} checked={allowed} disabled={disabled} aria-busy={busy || undefined} onChange={(e) => !busy && onChange?.(e.target.checked)} />
+    </div>
+  );
+}
+
+/** Em que etapa a pessoa está, em pontos. O da vez se estica em laranja. `step` começa em 1. */
+export function StepDots({ step = 1, total, className, ...rest }) {
+  useLocale();
+  return (
+    <span role="img" aria-label={t("aui.step", { step, total })} {...rest} className={["ob-pontos", className].filter(Boolean).join(" ")}>
+      {Array.from({ length: total }, (_, i) => <i key={i} data-atual={i + 1 === step || undefined} />)}
+    </span>
+  );
+}
+
+/**
+ * Pede as permissões uma a uma e termina com o resumo do que foi permitido. `onRequest(id)` é onde o app faz o pedido de
+ * verdade ao aparelho: a chave só liga se ele devolver true. Seguir sem permitir é sempre possível.
+ */
+export function PermissionFlow({ steps, granted, defaultGranted = [], defaultStep = 1, onChange, onRequest, onSkip, onDone, doneTitle, doneText, className, style, "aria-label": nome }) {
+  useLocale();
+  const total = steps.length;
+  const [dentro, setDentro] = useState(defaultGranted), [etapa, setEtapa] = useState(defaultStep), [pedindo, setPedindo] = useState([]);
+  const dadas = granted ?? dentro, ultimas = useRef(dadas), pedidos = useRef(new Set());
+  useLayoutEffect(() => { ultimas.current = dadas; }, [dadas]);
+  const vez = Math.max(1, Math.min(total + 1, etapa)), fim = vez > total, mudou = useMudou(vez);
+
+  const grava = (id, sim) => {
+    const novas = ultimas.current.filter((x) => x !== id).concat(sim ? id : []);
+    if (granted === undefined) { ultimas.current = novas; setDentro(novas); }
+    onChange?.(novas);
+  };
+  const muda = async (id, sim) => {
+    if (!sim || !onRequest) return grava(id, sim);
+    if (pedidos.current.has(id)) return;
+    pedidos.current.add(id); setPedindo([...pedidos.current]);
+    let deixou = false;
+    try { deixou = (await onRequest(id)) === true; } catch {} // pedido que falha é o mesmo que não permitido
+    pedidos.current.delete(id); setPedindo([...pedidos.current]);
+    if (deixou) grava(id, true);
+  };
+
+  const titulo = fim ? doneTitle ?? t("aui.perm.allSet") : steps[vez - 1].title, onde = fim ? t("aui.perm.done") : t("aui.step", { step: vez, total });
+  return (
+    <section className={["ob-fluxo", className].filter(Boolean).join(" ")} aria-label={nome ?? t("aui.perm.label")} style={{ ...style, "--passo": vez - 1 }}>
+      <div className="ob-fluxo__topo">
+        <span key={onde} className="ob-fluxo__conta" data-entra={mudou || undefined} aria-hidden="true">{onde}</span>
+        <span className="ob-sr" role="status">{onde + ". "}{titulo}</span>
+        {onSkip && !fim && <Button variant="ghost" size="sm" onClick={() => onSkip(dadas)}>{t("aui.perm.skip")}</Button>}
+      </div>
+      <div className="ob-fluxo__trilho">
+        {steps.map((s, i) => (
+          <div key={s.id} className="ob-fluxo__etapa" data-fora={i !== vez - 1 || undefined}>
+            <PermissionDial icon={s.icon} on={dadas.includes(s.id)} count={s.count} />
+            <div className="ob-fluxo__texto"><h2 className="text-heading">{s.title}</h2>{s.text != null && <p>{s.text}</p>}</div>
+            <PermissionRow icon={s.icon} label={s.label} allowed={dadas.includes(s.id)} busy={pedindo.includes(s.id)} onChange={(sim) => muda(s.id, sim)} />
+          </div>
+        ))}
+        <div className="ob-fluxo__etapa" data-fora={!fim || undefined}>
+          <PermissionDial done={fim} />
+          <div className="ob-fluxo__texto"><h2 className="text-heading">{doneTitle ?? t("aui.perm.allSet")}</h2>{doneText != null && <p>{doneText}</p>}</div>
+          <ul className="ob-fluxo__resumo" data-entra={(fim && mudou) || undefined}>
+            {steps.map((s, i) => {
+              const sim = dadas.includes(s.id);
+              return (
+                <li key={s.id} data-allowed={sim || undefined} style={{ "--i": i }}>
+                  <Icon name={s.icon} size={20} />
+                  <span className="ob-sr">{s.label}: {t(sim ? "aui.perm.allowed" : "aui.perm.notAllowed")}</span>
+                  {sim && <span className="ob-fluxo__certo"><Icon name="check" size={12} strokeWidth="2.6" /></span>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+      <div className="ob-fluxo__pe">
+        {!fim && <StepDots step={vez} total={total} aria-hidden="true" />}
+        {(!fim || onDone) && <NextButton label={t(fim ? "aui.perm.finish" : "aui.perm.next")} onClick={() => (fim ? onDone(dadas) : setEtapa(vez + 1))} />}
+      </div>
+    </section>
   );
 }
 

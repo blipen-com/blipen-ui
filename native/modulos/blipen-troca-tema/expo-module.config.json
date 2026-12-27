@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["TrocaTemaModule"] },
+  "android": { "modules": ["com.blipen.ui.trocatema.TrocaTemaModule"] }
+}

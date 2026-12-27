@@ -1,0 +1,37 @@
+<!-- @dsCard group="Blipen UI" height=740 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ScrollSelect — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { IconButton, ScrollSelect, SegmentedControl } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+function Demo() {
+  const [qual, setQual] = React.useState("raio"), [v, setV] = React.useState({ raio: 30, sombra: 60, tamanho: 40 });
+  const nome = { raio: "Raio", sombra: "Sombra", tamanho: "Tamanho" }, lado = 64 + v.tamanho * 0.5, s = v.sombra / 100;
+  const sombra = [["light", -6], ["shade", 7]].map(([cor, d]) => d * s + "px " + d * s + "px " + 15 * s + "px var(--color-relief-" + cor + ")").join(", ");
+  return /* @__PURE__ */ h("div", { className: "col", style: { boxSizing: "border-box", width: 340, padding: 24, gap: 22, justifyItems: "center", borderRadius: "var(--radius-2xl)", boxShadow: "var(--shadow-raised-lg)" } }, /* @__PURE__ */ h("div", { className: "row", style: { justifyContent: "space-between", width: "100%" } }, /* @__PURE__ */ h("span", { className: "text-subheading" }, "Forma do cart\xE3o"), /* @__PURE__ */ h(IconButton, { icon: "refresh", label: "Voltar ao come\xE7o", onClick: () => {
+    setV({ raio: 0, sombra: 0, tamanho: 0 });
+    setQual("raio");
+  } })), /* @__PURE__ */ h("div", { className: "ob-card ob-card--well", style: { boxSizing: "border-box", width: "100%", height: 150, display: "grid", placeItems: "center" } }, /* @__PURE__ */ h("div", { style: { width: lado * 1.4, height: lado, borderRadius: v.raio * 0.5, background: "var(--color-page)", boxShadow: sombra } })), /* @__PURE__ */ h(ScrollSelect, { label: nome[qual], value: v[qual], onChange: (n) => setV({ ...v, [qual]: n }) }), /* @__PURE__ */ h(SegmentedControl, { variant: "buttons", fullWidth: true, "aria-label": "O que ajustar", value: qual, onChange: setQual, options: Object.keys(nome).map((value) => ({ value, label: nome[value] })) }));
+}
+mount(/* @__PURE__ */ h("div", { className: "row", style: { gap: 48, alignItems: "flex-start", padding: 12 } }, /* @__PURE__ */ h(Demo, null), /* @__PURE__ */ h("div", { className: "col", style: { gap: 28 } }, /* @__PURE__ */ h(ScrollSelect, { size: "sm", label: "Volume", defaultValue: 0.5, max: 1, step: 0.05, format: (n) => Math.round(n * 100) + "%" }), /* @__PURE__ */ h(ScrollSelect, { size: "sm", label: "Qualidade", defaultValue: 1, max: 2, format: (n) => ["Baixa", "M\xE9dia", "Alta"][n] }), /* @__PURE__ */ h(ScrollSelect, { size: "sm", label: "Minutos", defaultValue: 10, min: 1, max: 60, disabled: true }))));
+</script>
+</body>
+</html>

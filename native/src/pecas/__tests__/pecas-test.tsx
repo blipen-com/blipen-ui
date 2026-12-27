@@ -1,0 +1,255 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type { ReactElement } from 'react';
+import type { SharedValue } from 'react-native-reanimated';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import {
+  Acoes, AtrasDoVeu, Avatar, Badge, BlipenMark, BlipenUI, Button, Calendar, Checkbox, Dial, EmptyState, FormField, Icon, IconButton, ItemMark, NavItem, OtpInput, ProgressBar,
+  SegmentedControl, Select, Separator, Spinner, StepDialog, Switch, TabBar, TabItem, TagInput, Tela, TextArea, TextField, ThemeSwitch, type FuncoesDoApp, type Tema,
+} from '../../index';
+
+const TELA = { frame: { x: 0, y: 0, width: 320, height: 640 }, insets: { top: 0, bottom: 0, left: 0, right: 0 } };
+const monta = (peca: ReactElement, { locale = 'pt-BR', tema = 'light', funcoes }: { locale?: string; tema?: Tema; funcoes?: FuncoesDoApp } = {}) =>
+  render(
+    <SafeAreaProvider initialMetrics={TELA}>
+      <BlipenUI locale={locale} preferencia={tema} funcoes={funcoes}>{peca}</BlipenUI>
+    </SafeAreaProvider>,
+  );
+const toca = async (no: Parameters<typeof fireEvent.press>[0]) => {
+  await fireEvent.press(no);
+};
+
+const OPCOES = [{ value: 'a', label: 'Um' }, { value: 'b', label: 'Dois', description: 'O segundo' }, { value: 'c', label: 'Três', disabled: true }] as const;
+const TODAS: [string, ReactElement][] = [
+  ['Avatar', <Avatar key="x" name="Marina Costa" status="online" />],
+  ['Avatar de agente', <Avatar key="x" kind="agent" seed="blip" working />],
+  ['Badge', <Badge key="x" tone="success" dot live>Ativo</Badge>],
+  ['BlipenMark', <BlipenMark key="x" />],
+  ['Button', <Button key="x" loading>Salvar</Button>],
+  ['Calendar', <Calendar key="x" defaultValue="2026-12-25" events={[{ date: '2026-12-25', time: '18:00', title: 'Ceia', place: 'Casa' }]} onAdd={() => {}} />],
+  ['Calendar de mês, vazio', <Calendar key="x" defaultValue="2026-12-25" defaultView="month" />],
+  ['Checkbox', <Checkbox key="x" label="Aceito" error="Falta marcar" variant="card" />],
+  ['Dial', <Dial key="x" value={62} caption="de 100" />],
+  ['EmptyState', <EmptyState key="x" title="Nada aqui" text="Ainda." />],
+  ['FormField', <FormField key="x" label="Modo" required error="Escolha um" counter="1/3"><SegmentedControl options={OPCOES} /></FormField>],
+  ['Icon', <Icon key="x" name="check" />],
+  ['IconButton', <IconButton key="x" icon="x" label="Fechar" />],
+  ['ItemMark', <ItemMark key="x" initial="B" />],
+  ['NavItem', <Acoes key="x"><NavItem icon="check" label="Tudo" count={1284} current /><NavItem icon="x">Outra</NavItem></Acoes>],
+  ['OtpInput', <OtpInput key="x" separator onResend={() => {}} />],
+  ['ProgressBar', <ProgressBar key="x" value={40} label="Envio" />],
+  ['SegmentedControl', <SegmentedControl key="x" options={OPCOES} aria-label="Modo" />],
+  ['SegmentedControl tray', <SegmentedControl key="x" options={OPCOES} variant="tray" fullWidth aria-label="Modo" />],
+  ['SegmentedControl underline', <SegmentedControl key="x" options={OPCOES} variant="underline" kind="tabs" aria-label="Modo" />],
+  ['Select', <Select key="x" options={OPCOES} label="Plano" error="Escolha um" optional />],
+  ['Separator', <Separator key="x" label="ou" />],
+  ['Spinner', <Spinner key="x" label="Carregando" />],
+  ['StepDialog', <StepDialog key="x" aria-label="Etapa"><Button>Continuar</Button></StepDialog>],
+  ['Switch', <Switch key="x" label="Avisos" description="Por e-mail" />],
+  ['TabBar', <TabBar key="x"><TabItem icon="check" label="Início" current badge={3} /><TabItem icon="x" label="Fim" /></TabBar>],
+  ['TagInput', <TagInput key="x" label="Etiquetas" defaultValue={['casa', 'rua']} max={3} avatar optional hint="Até três" />],
+  ['Tela', <Tela key="x" titulo="Itens" legenda="Pasta" voltar={{ nome: 'Voltar', onClick: () => {} }} vao={16} escreve><TextField label="Nome" /></Tela>],
+  ['TextArea', <TextArea key="x" label="Nota" optional counter maxLength={1200} expandable error="Muito curta" />],
+  ['TextField', <TextField key="x" label="Nome" type="password" optional error="Falta o nome" />],
+  ['ThemeSwitch', <ThemeSwitch key="x" label="Tema escuro" />],
+];
+
+describe.each(['light', 'dark'] as const)('no tema %s', (tema) => {
+  test.each(TODAS)('%s aparece, sem texto por traduzir', async (_nome, peca) => {
+    for (const locale of ['pt-BR', 'en', 'es', 'fr', 'de', 'it']) {
+      const { toJSON, unmount } = await monta(peca, { locale, tema });
+      const tudo = JSON.stringify(toJSON());
+      expect(tudo).not.toMatch(/aui\.|\{(count|n|nome|label)\}|NaN/);
+      await unmount();
+    }
+  });
+});
+
+it('Select: abre no lugar do campo, escolhe, avisa e fecha', async () => {
+  jest.useFakeTimers();
+  const { default: metodos } = jest.requireActual<{ default: { measureInWindow: jest.Mock } }>('@react-native/jest-preset/jest/MockNativeMethods');
+  metodos.measureInWindow.mockImplementation((diz: (...v: number[]) => void) => diz(16, 100, 288, 38));
+  const onChange = jest.fn();
+  await monta(<Select options={OPCOES} label="Plano" onChange={onChange} />);
+  const valor = () => screen.getByLabelText('Plano').props.accessibilityValue.text;
+  expect(valor()).toBe('Escolha…');
+  await toca(screen.getByLabelText('Plano'));
+  await toca(screen.getByLabelText('Três'));
+  expect(onChange).not.toHaveBeenCalled();
+  await toca(screen.getByLabelText('Dois. O segundo'));
+  expect(onChange.mock.calls).toEqual([['b', OPCOES[1]]]);
+  await act(async () => jest.runAllTimersAsync());
+  jest.useRealTimers();
+  expect(screen.queryByLabelText('Um')).toBeNull();
+  expect(valor()).toBe('Dois');
+});
+
+it('SegmentedControl: começa na primeira livre e troca ao toque; a desligada não troca', async () => {
+  const onChange = jest.fn();
+  await monta(<SegmentedControl options={[{ value: 'x', label: 'Zero', disabled: true }, ...OPCOES]} variant="tray" onChange={onChange} aria-label="Modo" />);
+  expect(screen.getByLabelText('Um').props.accessibilityState.checked).toBe(true);
+  await toca(screen.getByLabelText('Dois'));
+  await toca(screen.getByLabelText('Três'));
+  expect(onChange.mock.calls).toEqual([['b']]);
+  expect(screen.getByLabelText('Dois').props.accessibilityState.checked).toBe(true);
+});
+
+it('OtpInput: limpa o que chega, completa uma vez e trava ao conferir', async () => {
+  const onChange = jest.fn();
+  const onComplete = jest.fn();
+  const peca = (status: 'idle' | 'verifying') => <OtpInput onChange={onChange} onComplete={onComplete} status={status} />;
+  const tela = await monta(peca('idle'));
+  const campo = () => screen.getByLabelText(/6 dígitos/);
+  await fireEvent.changeText(campo(), '482 913');
+  expect(onChange.mock.calls).toEqual([['482913']]);
+  expect(onComplete.mock.calls).toEqual([['482913']]);
+  await tela.rerender(
+    <SafeAreaProvider initialMetrics={TELA}><BlipenUI locale="pt-BR" preferencia="light">{peca('verifying')}</BlipenUI></SafeAreaProvider>,
+  );
+  await fireEvent.changeText(campo(), '4');
+  expect(onChange).toHaveBeenCalledTimes(1);
+});
+
+it('OtpInput: depois do erro, o código sai sozinho', async () => {
+  jest.useFakeTimers();
+  const onChange = jest.fn();
+  const peca = (status: 'idle' | 'error') => (
+    <SafeAreaProvider initialMetrics={TELA}><BlipenUI locale="pt-BR" preferencia="light"><OtpInput defaultValue="482913" status={status} onChange={onChange} /></BlipenUI></SafeAreaProvider>
+  );
+  const { rerender } = await render(peca('idle'));
+  await rerender(peca('error'));
+  await act(async () => jest.advanceTimersByTimeAsync(1000));
+  jest.useRealTimers();
+  expect(onChange.mock.calls).toEqual([['']]);
+});
+
+it('os toques avisam o app, e o botão de copiar só existe com a função dele', async () => {
+  const funcoes = { aoUsar: jest.fn(), copiar: jest.fn() };
+  const { unmount } = await monta(<TextField label="Código" value="abc" copyable />);
+  expect(screen.queryByLabelText(/Copiar/)).toBeNull();
+  await unmount();
+  await monta(<TextField label="Código" value="abc" copyable />, { funcoes });
+  await toca(screen.getByLabelText(/Copiar/));
+  expect(funcoes.copiar).toHaveBeenCalledWith('abc');
+  expect(funcoes.aoUsar).toHaveBeenCalled();
+});
+
+it('Switch e Checkbox: sozinhos guardam o valor; controlados, só avisam', async () => {
+  const onChange = jest.fn();
+  await monta(<><Switch label="Avisos" onChange={onChange} /><Checkbox label="Fixo" checked={false} onChange={onChange} /></>);
+  await toca(screen.getByLabelText('Avisos'));
+  await toca(screen.getByLabelText('Fixo'));
+  expect(onChange.mock.calls).toEqual([[true], [true]]);
+  expect(screen.getByLabelText('Avisos').props.accessibilityState.checked).toBe(true);
+  expect(screen.getByLabelText('Fixo').props.accessibilityState.checked).toBe(false);
+});
+
+const digita = (campo: Parameters<typeof fireEvent.changeText>[0], texto: string) => fireEvent.changeText(campo, texto);
+const tecla = (campo: Parameters<typeof fireEvent>[0], key: string) => fireEvent(campo, 'keyPress', { nativeEvent: { key } });
+
+it('TagInput: a vírgula e o botão do teclado põem; a repetida e a vazia não entram', async () => {
+  const onChange = jest.fn();
+  await monta(<TagInput label="Etiquetas" onChange={onChange} />);
+  const campo = () => screen.getByLabelText('Etiquetas');
+  await digita(campo(), 'casa, rua, casa');
+  expect(onChange.mock.calls).toEqual([[['casa', 'rua']]]);
+  expect(campo().props.value).toBe(' casa');
+  await fireEvent(campo(), 'submitEditing', { nativeEvent: { text: ' casa' } });
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(campo().props.value).toBe('');
+  expect(campo().props.placeholder).toBe('Adicionar mais…');
+});
+
+it('TagInput: o que não passa fica no campo, com o aviso, e some ao escrever de novo', async () => {
+  const onChange = jest.fn();
+  await monta(<TagInput label="Convidar" splitOnSpace onChange={onChange} validate={(e) => /@.+\./.test(e) || `Complete ${e}`} />);
+  const campo = () => screen.getByLabelText('Convidar');
+  await digita(campo(), 'a@b.com ana@ rui@c.com ');
+  expect(onChange.mock.calls).toEqual([[['a@b.com', 'rui@c.com']]]);
+  expect(campo().props.value).toBe('ana@');
+  expect(screen.getByText('Complete ana@')).toBeOnTheScreen();
+  const onDraft = campo().props.value;
+  await digita(campo(), `${onDraft}x`);
+  expect(campo().props.value).toBe('ana@x');
+});
+
+it('TagInput: apagar com o campo vazio marca a última e, na segunda vez, tira', async () => {
+  const onChange = jest.fn();
+  await monta(<TagInput label="Etiquetas" defaultValue={['casa', 'rua']} onChange={onChange} />);
+  const campo = () => screen.getByLabelText('Etiquetas');
+  await tecla(campo(), 'Backspace');
+  expect(onChange).not.toHaveBeenCalled();
+  await tecla(campo(), 'Backspace');
+  expect(onChange.mock.calls).toEqual([[['casa']]]);
+  await toca(screen.getByLabelText('Remover: casa'));
+  expect(onChange.mock.calls.at(-1)).toEqual([[]]);
+});
+
+it('TagInput: no limite, o campo para; quem salva sabe o que ainda não virou ficha; o app diz o que é igual', async () => {
+  const onChange = jest.fn();
+  const onDraftChange = jest.fn();
+  await monta(<TagInput label="Etiquetas" defaultValue={['Casa']} max={2} onChange={onChange} onDraftChange={onDraftChange} sameTag={(a, b) => a.toLowerCase() === b.toLowerCase()} />);
+  const campo = () => screen.getByLabelText('Etiquetas');
+  await digita(campo(), 'casa,');
+  expect(onChange).not.toHaveBeenCalled();
+  await digita(campo(), 'rua');
+  expect(onDraftChange.mock.calls.at(-1)).toEqual(['rua']);
+  await fireEvent(campo(), 'blur', {});
+  expect(onChange.mock.calls).toEqual([[['Casa', 'rua']]]);
+  expect(onDraftChange.mock.calls.at(-1)).toEqual(['']);
+  expect(campo().props.editable).toBe(false);
+  expect(screen.getByText('2/2')).toBeOnTheScreen();
+});
+
+it('TextArea: conta no formato do idioma, e o botão dá e tira espaço', async () => {
+  const onExpandedChange = jest.fn();
+  await monta(<TextArea label="Nota" defaultValue="Oi" counter maxLength={1200} expandable onExpandedChange={onExpandedChange} />);
+  expect(screen.getByText('2/1.200')).toBeOnTheScreen();
+  await toca(screen.getByLabelText('Mais espaço'));
+  await toca(screen.getByLabelText('Menos espaço'));
+  expect(onExpandedChange.mock.calls).toEqual([[true], [false]]);
+});
+
+it('FormField: o controle recebe o nome e o desligado; um grupo os recebe na função', async () => {
+  const onChange = jest.fn();
+  const { unmount } = await monta(<FormField label="Plano" disabled><Select options={OPCOES} onChange={onChange} /></FormField>);
+  expect(screen.getByLabelText('Plano').props.accessibilityState.disabled).toBe(true);
+  await unmount();
+  await monta(<FormField label="Modo">{(controle) => <SegmentedControl options={OPCOES} {...controle} />}</FormField>);
+  expect(screen.getAllByLabelText('Modo').length).toBeGreaterThan(0);
+  expect(screen.getByText('Modo')).toBeOnTheScreen();
+});
+
+it('NavItem: diz o nome com a conta e se é o lugar aberto', async () => {
+  const onClick = jest.fn();
+  await monta(<NavItem icon="check" label="Tudo" count={1284} current onClick={onClick} />);
+  const linha = screen.getByLabelText('Tudo, 1.284');
+  expect(linha.props.accessibilityState.selected).toBe(true);
+  await toca(linha);
+  expect(onClick).toHaveBeenCalledTimes(1);
+});
+
+it('Button: diz se está aberto o que ele abre', async () => {
+  await monta(<Button aria-expanded={false}>Mais opções</Button>);
+  expect(screen.getByLabelText('Mais opções').props.accessibilityState.expanded).toBe(false);
+});
+
+it('atrás de uma folha, nenhum campo recebe o que se digita', async () => {
+  const veu = { get: () => 0, set: () => {} } as unknown as SharedValue<number>;
+  const campos = (coberta: boolean) => (
+    <SafeAreaProvider initialMetrics={TELA}><BlipenUI locale="pt-BR" preferencia="light">
+      <AtrasDoVeu veu={veu} coberta={coberta}><TextField label="A" /><TextArea label="B" /><TagInput label="C" /><OtpInput label="D" /></AtrasDoVeu>
+    </BlipenUI></SafeAreaProvider>
+  );
+  const abertos = () => [/^A/, /^B/, /^C/, /^D/].map((nome) => screen.getByLabelText(nome, { includeHiddenElements: true }).props.editable);
+  const { rerender } = await render(campos(false));
+  expect(abertos()).toEqual([true, true, true, true]);
+  await rerender(campos(true));
+  expect(abertos()).toEqual([false, false, false, false]);
+});
+
+it('fora do BlipenUI, a peça diz o que falta', async () => {
+  const mudo = jest.spyOn(console, 'error').mockImplementation(() => {});
+  await expect(render(<Badge>Oi</Badge>)).rejects.toThrow(/BlipenUI/);
+  mudo.mockRestore();
+});

@@ -1,0 +1,339 @@
+# Blipen UI em React Native (Expo)
+
+As peças da Blipen UI para os apps de celular. Têm o mesmo nome, as mesmas propriedades e o mesmo desenho da versão React.
+As cores, as medidas, as sombras, os ícones e os textos vêm dos mesmos arquivos dela, por script.
+
+Hoje há 27 das 61 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
+
+- [Pôr em um app](#pôr-em-um-app)
+- [Usar](#usar): tema, idiomas, funções do app
+- [O que muda em relação à versão React](#o-que-muda-em-relação-à-versão-react)
+- [Ver as peças](#ver-as-peças): o app de exemplo
+- [Mexer na biblioteca](#mexer-na-biblioteca)
+
+## Pôr em um app
+
+Pede Expo 58, React Native 0.88, iOS 17 ou mais novo e Android 10 (API 29) ou mais novo. Tem código nativo: funciona com
+`expo-dev-client` ou em uma compilação própria, e não no Expo Go.
+
+As peças entram por **cópia**. O app fica com os arquivos dentro dele, e a próxima cópia os atualiza.
+
+**1. Copie.** Desta pasta, com o caminho do app:
+
+```bash
+node scripts/copia.mjs ../../meu-app
+```
+
+O app recebe:
+
+| O quê | Onde |
+|---|---|
+| As peças | `src/blipen-ui/` |
+| Os módulos nativos | `modules/blipen-relevo/` e `modules/blipen-troca-tema/` |
+| A fonte Inter, um arquivo por peso | `assets/fonts/Inter-*.ttf` |
+
+Guarde esses arquivos no git do app, mas não os mude lá. Se alguém mudar, a próxima cópia para e diz quais foram, em vez
+de apagar. `--por-cima` copia mesmo assim, e `--check` só confere, o que serve para o CI.
+
+**2. Instale o que elas usam.** Dentro do app:
+
+```bash
+npx expo install expo-blur expo-build-properties expo-font expo-localization react-native-gesture-handler react-native-reanimated react-native-safe-area-context react-native-svg react-native-worklets
+```
+
+O script de cópia avisa se faltar algum. O `expo install` já escreve alguns nomes em `plugins`: no próximo passo, ponha
+estas entradas no lugar delas.
+
+**3. Ligue a fonte e as versões mínimas** em `app.config.js` (ou no `app.json`, com os mesmos valores):
+
+```js
+const pesos = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold' };
+const arquivo = (nome) => `./assets/fonts/Inter-${nome}.ttf`;
+
+module.exports = {
+  // …
+  userInterfaceStyle: 'automatic',
+  plugins: [
+    ['expo-build-properties', { ios: { deploymentTarget: '17.0' }, android: { minSdkVersion: 29 } }],
+    ['expo-localization', { supportedLocales: ['pt-BR', 'en', 'es', 'fr', 'de', 'it'] }],
+    ['expo-font', {
+      ios: { fonts: Object.values(pesos).map(arquivo) },
+      android: {
+        fonts: [{
+          fontFamily: 'Inter',
+          fontDefinitions: Object.entries(pesos).map(([peso, nome]) => ({ path: arquivo(nome), weight: Number(peso) })),
+        }],
+      },
+    }],
+  ],
+};
+```
+
+O Android 10 é o primeiro em que o React Native desenha a sombra de dentro, que é metade do Relevo.
+
+**4. Compile de novo.** Os módulos nativos são achados sozinhos em `modules/`:
+
+```bash
+npx expo prebuild
+```
+
+```bash
+npx expo run:ios
+```
+
+## Usar
+
+```tsx
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
+import { BlipenUI, Button } from './src/blipen-ui';
+
+export default function App() {
+  return (
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <BlipenUI>
+        <Button onClick={() => {}}>Salvar</Button>
+      </BlipenUI>
+    </SafeAreaProvider>
+  );
+}
+```
+
+`BlipenUI` fica uma vez só, em volta do app inteiro. Para trazer uma peça sozinha: `./src/blipen-ui/pecas/Button`.
+
+### Tema
+
+Sem nada, as peças seguem o aparelho. Para guardar a escolha da pessoa:
+
+```tsx
+<BlipenUI preferencia={guardada} aoMudarTema={guarda}>
+```
+
+`preferencia` é `'light'`, `'dark'` ou `'system'`. As peças não gravam nada: guardar é do app.
+
+- `ThemeSwitch` já troca o tema, com o círculo que cresce a partir dela.
+- Em uma tela de ajustes, `useTema().muda('dark')`. Com um segundo valor, `{ x, y }`, o círculo cresce daquele ponto.
+- `useTema().cor` traz as cores do tema em uso, e `useCorAnimada('page', 'backgroundColor')`, uma cor que acompanha a troca.
+  Ponha essa no fundo das suas telas.
+- Dentro de um diálogo seu, ponha `<Base>` em volta das peças. No escuro, ele é um degrau mais claro, e elas ficam da mesma cor.
+
+### Idiomas
+
+Português, inglês, espanhol, francês, alemão e italiano vêm prontos. Sem `locale`, vale o idioma do aparelho; se as peças
+não o falarem, inglês. As funções são as da versão React: `t`, `setLocale`, `getLocale`, `getLocales`, `matchLocale`,
+`formatNumber`, `isRtl` e `useLocale`.
+
+Os textos do app entram pela mesma porta, sem mudar a cópia:
+
+```ts
+addMessages('pt-BR', { 'app.itens': { one: '{count} item', other: '{count} itens' } });
+```
+
+```tsx
+const { t } = useTextos();
+t('app.itens', { count: 3 }); // 3 itens
+```
+
+Dentro de um componente use `useTextos()`: com o `t` importado, a tela não é refeita quando o idioma muda.
+
+### O que as peças pedem ao app
+
+```tsx
+const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
+<BlipenUI funcoes={funcoes}>
+```
+
+| Função | Para quê | Sem ela |
+|---|---|---|
+| `copiar(texto)` | O botão de copiar do `TextField`. O app decide como copiar e por quanto tempo | O botão não aparece |
+| `aoUsar()` | Avisa a cada toque, letra ou arrasto. Serve a quem conta o tempo parado | Nada |
+
+### Os módulos nativos
+
+| Módulo | O que faz | Sem ele |
+|---|---|---|
+| `blipen-relevo` | Desenha o relevo de uma linha uma vez e usa a mesma imagem nas outras. É o que deixa uma lista longa rolar lisa, com `RelevoParado` | A sombra é a comum, mais lenta em listas longas |
+| `blipen-troca-tema` | O círculo da troca de tema. A imagem da tela fica só na memória | Os dois temas se fundem |
+
+## O que muda em relação à versão React
+
+**Em todas**
+
+- `onClick` e `onChange` continuam com esses nomes. `onChange` entrega o valor, e não o evento.
+- `className` e `inputClassName` não existem. Use `style`, para margem e largura.
+- O texto de dentro de uma peça é `string`, e não um elemento.
+- Um ícone recebe a cor por `color`, porque no React Native ele não herda a do texto.
+- "Reduzir movimento" e o tamanho de letra do aparelho valem sozinhos. Até 200%, as peças crescem ou quebram linha.
+- Idiomas da direita para a esquerda: o app liga com `I18nManager`, e precisa reabrir.
+
+**Peça por peça**
+
+| Peça | Diferença |
+|---|---|
+| `Avatar` | `color` pinta o desenho do agente |
+| `Calendar` | A data e a agenda entram só com opacidade e deslocamento, sem o borrão. Não há as setas do teclado para andar pelos dias: cada dia é um botão. Com letra maior que 130%, um compromisso quebra linha em vez de ser cortado; o número grande não cresce, e os dias crescem até caber no disco |
+| `Checkbox`, `Switch` | `checked`, `defaultChecked`, `onChange(checked)`. Não há `name` nem `value`, porque não há formulário |
+| `EmptyState` | O leitor de tela não o anuncia quando ele aparece no meio do uso. Se for importante, anuncie no app |
+| `Button` | `aria-expanded` diz ao leitor de tela se está aberto o que o botão abre |
+| `FormField` | `children` é um controle só, que recebe o nome e `disabled`, ou uma função que os recebe: `{(controle) => <Grupo {...controle} />}`. O asterisco de `required` só aparece: o React Native não tem como dizer "obrigatório" ao leitor de tela |
+| `IconButton` | `color` muda a cor do ícone. `espelhado` vira só o ícone, para um lado usar o desenho do outro |
+| `ItemMark` | `parada`: em uma lista longa, sem cor animada. `color`: a cor do ícone ou da inicial |
+| `NavItem` | Cada linha é uma peça solta, como na versão React no celular, e o sulco não desliza de uma para outra. Ponha as linhas dentro de `Acoes`. `count` aceita um texto. Com letra maior que a comum, o que não cabe quebra |
+| `LocaleRoot` | Ao trocar o idioma, refaz os textos sem desmontar a tela. O que já foi digitado fica |
+| `OtpInput` | Uma caixa de texto só por trás das casas. O código que chega por SMS é sugerido pelo teclado |
+| `SegmentedControl` | Os três `size` têm a mesma altura, como na versão React em tela de toque. Não há `aria-labelledby`: use `aria-label` |
+| `Select` | Abre por cima de tudo, inclusive da `TabBar`. O botão voltar do Android fecha. Não há `name`, `required`, `id` nem `ref` |
+| `Separator` | É sempre decorativo: não há `decorative` |
+| `StepDialog` | Na versão React é só CSS. Aqui é um componente: veja abaixo |
+| `TabItem` | Fica dentro de `TabBar`, que na versão React é só CSS |
+| `TagInput` | `sameTag(a, b)` diz quando duas são a mesma. `onDraftChange(texto)` avisa o que está escrito e ainda não virou etiqueta: quem salva sem tirar o foco do campo precisa disso. A etiqueta tirada sai na hora, sem encolher, e a caixa cresce com elas, sem rolar por dentro |
+| `TextArea` | Cresce até `maxRows` e depois rola. O botão de mais espaço é o mesmo. A pessoa não puxa o canto |
+| `TextField` | No Android, sem foco, mostra o começo de um texto que não cabe. Os três `size` têm 50 de altura, como na versão React em tela de toque. `type="password"` volta a ocultar quando o campo perde o foco ou o app sai da tela |
+| `ThemeSwitch` | Troca o tema sozinha e só depois chama `onChange`. Não há `egg` |
+
+**`StepDialog`**
+
+```tsx
+{etapa !== 'fechada' && (
+  <StepDialog aria-label="Convidar alguém" passo={passo} saindo={etapa === 'saindo'} onSaiu={() => setEtapa('fechada')}>
+    …
+  </StepDialog>
+)}
+```
+
+`passo` é um texto que dá nome ao passo mostrado: quando ele muda, o teclado fecha e o diálogo volta ao começo.
+Para fechar, ponha `saindo` e só o tire da tela em `onSaiu`: é o tempo de ele descer. Ele ocupa o espaço de quem o contém,
+então deixe-o por último na tela. Tocar fora não fecha.
+
+Em volta da tela de trás, ponha o `AtrasDoVeu`, com o mesmo `veu`. Ele borra a tela no Android, a esconde do leitor de tela e
+impede que ela receba o que se digita em um teclado físico. No iPhone quem borra é o diálogo.
+
+```tsx
+const veu = useSharedValue(0); // do react-native-reanimated
+
+<AtrasDoVeu veu={veu} coberta={aberto}>
+  <MinhaTela />
+</AtrasDoVeu>
+{aberto && <StepDialog veu={veu} …>…</StepDialog>}
+```
+
+Um campo feito pelo app também precisa respeitar isso: `editable={useAoAlcance()}`.
+
+**`Folha`**: a folha que sobe de baixo (`.ob-sheet`, na versão React)
+
+```tsx
+<Folha aberta={aberta} veu={veu} alto={<Titulo />} apoio={<Explicacao />} onFechar={fecha}>
+  …
+</Folha>
+```
+
+Fica sempre montada, por último na tela, com o `AtrasDoVeu` em volta do resto. `alto` fica parado e serve para arrastar, como a
+barra: não ponha botões nele. `apoio` é um texto embaixo; a partir de 150% de letra ele rola com a lista. Os vãos do alto são do app.
+Tocar no véu, arrastar e o voltar do Android chamam `onFechar`, e é o app que muda `aberta`. Passe sempre a mesma função, com
+`useCallback`. Com um campo dentro, ela sobe com o teclado.
+
+**`Tela`**: uma tela que rola, com o topo do celular (`.ob-topo`)
+
+```tsx
+<Tela titulo="Arquivos" vao={16} respiro={16} barra={<TabBar>…</TabBar>}>…</Tela>
+<Tela titulo="Contrato" legenda="Editando" voltar={{ nome: 'Voltar', onClick: volta }} vao={24} escreve>…</Tela>
+```
+
+- Sem `voltar`, é uma primeira tela, com o título grande. O topo prende ao rolar, e o conteúdo passa por baixo.
+- `escreve` é para telas com campos: o campo em uso, e o aviso dele, ficam sempre acima do teclado.
+- `acoes` são os botões do fim do topo; diga a largura deles em `larguraDasAcoes`.
+- `barra` recolhe sozinha ao rolar, se a tela estiver dentro de `Abas`.
+- Para montar outra tela, as partes vêm soltas: `useTopo`, `Topo`, `TituloDoTopo` e `useCampoAVista`.
+
+**`TabBar`**
+
+```tsx
+<Abas current={0}>
+  <MinhaTela />
+  <TabBar>
+    <TabItem icon="bolt" label="Início" current onClick={…} />
+    …
+  </TabBar>
+</Abas>
+```
+
+Ela flutua sobre a tela: no fim da rolagem, deixe `ALTURA_DA_BARRA` mais a margem de baixo do aparelho. `Abas` é opcional
+e serve para recolher a barra ao rolar, com `useAbas()?.recua(true)`. A `Tela` já faz isso.
+
+## Ver as peças
+
+`exemplo/` é um app Expo com todas as peças e estados, e com a troca de tema, de idioma e de tamanho de letra.
+
+```bash
+cd exemplo && yarn install
+```
+
+```bash
+yarn ios
+```
+
+```bash
+yarn android
+```
+
+Ele usa a própria cópia, refeita a cada `yarn start`: assim também prova o script. Usa a porta 8097.
+Um link abre o ponto que se quer conferir:
+
+```bash
+xcrun simctl openurl booted "blipenui://ver?tela=campos&tema=dark&idioma=de&letra=2&rola=600"
+```
+
+`tela` é `acoes`, `campos` ou `escolhas`, ou uma tela inteira, `lista` ou `ficha`; `letra` é `1`, `1.3` ou `2`; `etapa=1` abre o
+`StepDialog`, e `folha=1`, a `Folha`. Trocar a letra com o app aberto é um truque do exemplo: no iPhone, um campo já usado pode ficar
+com a letra antiga. Se isso acontecer, abra o app de novo.
+
+## Mexer na biblioteca
+
+| Comando | O que faz |
+|---|---|
+| `yarn gera` | Lê de novo cores, medidas, ícones, textos e fonte da Blipen UI |
+| `yarn confere` | Diz se algo mudou na Blipen UI e ainda não veio para cá |
+| `yarn verify` | Confere, e roda tipos, lint e testes |
+| `yarn copia <app>` | Leva para um app |
+
+- `src/base/tokens.ts`, `pecas.ts`, `icones.ts`, `src/idiomas/textos.ts` e `fonts/` são **gerados**. Não mexa neles: mude a
+  Blipen UI e rode `yarn gera`. Se um nome sumir do CSS, o script para e diz qual.
+- Cor e medida só entram por esses arquivos. O lint recusa uma cor escrita em uma peça.
+- `src/pecas/` tem uma peça por arquivo. `src/interno/` tem o que elas dividem, como o relevo, o toque e a gaveta de erro.
+
+## A situação de cada peça
+
+**Pronta**: está aqui. **Falta**: ainda não foi feita em React Native.
+
+| Peça | Situação | Peça | Situação |
+|---|---|---|---|
+| AlertDialog | Falta | NotificationStack | Falta |
+| ArcSlider | Falta | NumberInput | Falta |
+| Avatar | **Pronta** | OtpInput | **Pronta** |
+| AvatarGroup | Falta | PermissionDial | Falta |
+| Badge | **Pronta** | PermissionFlow | Falta |
+| BlipenMark | **Pronta** | PermissionRow | Falta |
+| Breadcrumb | Falta | Popover | Falta |
+| Button | **Pronta** | PricingTable | Falta |
+| Calendar | **Pronta** | ProgressBar | **Pronta** |
+| Card | Falta | ProgressTracker | Falta |
+| CardContent | Falta | ScrollArea | Falta |
+| CardFooter | Falta | ScrollSelect | Falta |
+| CardHeader | Falta | SegmentedControl | **Pronta** |
+| Checkbox | **Pronta** | Select | **Pronta** |
+| CodeBlock | Falta | Separator | **Pronta** |
+| Dial | **Pronta** | Skeleton | Falta |
+| Dialog | Falta | Spinner | **Pronta** |
+| DropdownMenu | Falta | StatCard | Falta |
+| Dropzone | Falta | StepDialog | **Pronta** |
+| EmptyState | **Pronta** | StepDots | Falta |
+| FileItem | Falta | Switch | **Pronta** |
+| FileUpload | Falta | TabItem | **Pronta** |
+| FormField | **Pronta** | TagInput | **Pronta** |
+| Icon | **Pronta** | TextArea | **Pronta** |
+| IconButton | **Pronta** | TextField | **Pronta** |
+| ItemMark | **Pronta** | ThemeSwitch | **Pronta** |
+| Kbd | Falta | ToggleGroup | Falta |
+| Keypad | Falta | Tooltip | Falta |
+| Loading | Falta | TreeView | Falta |
+| LocaleRoot | **Pronta** | TrendChart | Falta |
+| NavItem | **Pronta** |  |  |

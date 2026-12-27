@@ -11,8 +11,8 @@ test("tipos: cada nome exportado tem tipo, e cada tipo tem um nome exportado", (
   assert.deepEqual([...le("types/servidor.d.ts").matchAll(/declare function (\w+)/g)].map((m) => m[1]).sort(), Object.keys(servidor).sort());
 });
 test("tipos: IconName é igual ao conjunto de ícones", () => { assert.deepEqual([.../type IconName = ([^;]*);/.exec(tipos)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort(), [...UI.iconNames].sort()); });
-test("as 49 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
-  assert.equal(PECAS.length, 49);
+test("as 61 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
+  assert.equal(PECAS.length, 61);
   const usos = le("testes/tipos.tsx");
   for (const n of PECAS.filter((x) => x !== "StepDialog")) {
     assert.ok(UI[n], n); assert.match(usos, new RegExp(`^  ${n}: `, "m"));
@@ -67,4 +67,63 @@ test("TrendChart: marcas redondas, linha interrompida, um ponto só, iguais e se
   assert.equal(linha([1, 2, null, 3, 4]).match(/M/g).length, 2); assert.equal(linha([1, NaN, 3, undefined, 4]), "");
   assert.match(desenha("TrendChart", { label: "x", labels: ["a"], current: [5] }), /ob-grafico__ponto/);
   for (const compact of [false, true]) assert.match(desenha("TrendChart", { label: "x", labels: [], current: [], compact }), /Ainda não há valores/);
+});
+test("Calendar: meses de quatro a seis semanas, começo da semana e mês mais curto", async () => {
+  const { grade, paraNumero: n, paraTexto, somaMes } = await import("../dist/interno/calendario.mjs");
+  const de = (d, c) => { const g = grade(n(d), c); return [paraTexto(g.inicio), g.semanas, g.linha, g.coluna]; };
+  assert.deepEqual(de("2026-12-25", 1), ["2026-11-30", 5, 3, 4]); assert.deepEqual(de("2026-12-25", 0), ["2026-11-29", 5, 3, 5]);
+  assert.deepEqual(de("2027-02-28", 1), ["2027-02-01", 4, 3, 6]); assert.deepEqual(de("2026-08-31", 1), ["2026-07-27", 6, 5, 0]);
+  for (const [d, mais, espera] of [["2027-01-31", 1, "2027-02-28"], ["2028-01-31", 1, "2028-02-29"], ["2026-12-31", 1, "2027-01-31"], ["2027-01-15", -1, "2026-12-15"]]) assert.equal(paraTexto(somaMes(n(d), mais)), espera);
+  for (const ruim of ["2026-02-30", "2026-13-01", "25/12/2026", "", null, undefined, new Date()]) assert.equal(n(ruim), null, String(ruim));
+  for (let d = n("2026-01-01"); d < n("2030-01-01"); d++) for (const c of [0, 1]) { const g = grade(d, c); assert.equal(g.inicio + g.linha * 7 + g.coluna, d); assert.ok(g.linha < g.semanas && g.semanas >= 4 && g.semanas <= 6); }
+});
+test("Calendar: o servidor escreve no idioma do pedido e, sem um dia escolhido, só guarda o lugar", () => {
+  const html = (l, p) => renderToString(h(UI.LocaleRoot, { locale: l }, h(UI.Calendar, p))), p = { defaultValue: "2026-12-25", events: [{ date: "2026-12-25", title: "Ceia" }] };
+  assert.match(html("pt-BR", p), /Sexta-feira.*Dezembro de 2026.*aria-label="domingo".*1 compromisso.*Ceia/s);
+  assert.match(html("de", p), /Freitag.*Dezember 2026.*aria-label="Montag"/s);
+  assert.match(html("en", {}), /data-vaga/); assert.doesNotMatch(html("en", p), /data-vaga/);
+});
+test("Dropzone, FileItem e FileUpload: o que entra, o que sai e o texto em cada idioma", async () => {
+  const { aceita, separa, vista } = await import("../dist/interno/arquivos.mjs"), a = (name, type) => ({ name, type });
+  for (const [f, accept, espera] of [[a("x.PDF", ""), ".pdf", true], [a("x.pdf", "application/pdf"), "application/pdf", true], [a("x.heic", "image/heic"), "image/*", true], [a("x.pdf", "application/pdf"), ".png, image/*", false], [a("x.heic", ""), "image/*", true], [a("x.pdf", ""), "image/*", false], [a("x.png", "text/plain"), "image/*", false], [a("x"), undefined, true], [a("x.exe"), "*/*", true]]) assert.equal(aceita(f, accept), espera, f.name + " " + accept);
+  for (const [n, espera] of [["foto.png", ["foto", ".png"]], ["LEIA-ME", ["LEIA-ME", ""]], [".env", [".env", ""]], ["a.b.tar", ["a.b", ".tar"]], ["ata 12. reunião geral", ["ata 12. reunião geral", ""]]]) assert.deepEqual(separa(n), espera);
+  const { familia } = await import("../dist/interno/arquivos.mjs");
+  for (const [n, type, espera] of [["a.PNG", "", "image"], ["a.pdf", "", "pdf"], ["a.b.xlsx", "", "sheet"], ["a.key", "", "slides"], ["a.pem", "", "key"], ["a.tar.gz", "", "zip"], ["png", "", "file"], ["foto", "image/webp", "image"], ["a.xyz", "audio/x", "audio"], ["a.constructor", "", "file"], ["LEIA-ME", "", "file"]]) assert.equal(familia(n, type), espera, n);
+  const l = (s) => [...s].map((id) => ({ id })), ve = (v) => v.map((x) => (x.sai ? x.file.id : x.file.id.toUpperCase())).join("");
+  const um = vista([], l("abcd")), dois = vista(um, l("ad")), tres = vista(dois, l("ade"));
+  assert.equal(ve(um), "ABCD"); assert.equal(ve(dois), "AbcD"); assert.equal(ve(tres), "AbcDE"); assert.equal(ve(vista(tres, l("abde"))), "ABcDE"); assert.equal(ve(vista(um, [])), "abcd");
+  const html = (idioma, p) => renderToString(h(UI.LocaleRoot, { locale: idioma }, p)).replace(/<!-- -->/g, "").replace(/[\u00a0\u202f]/g, " ");
+  const envio = h(UI.FileUpload, { onRemove() {}, accept: ".png,.jpg,.pdf", maxSize: 20e6, files: [{ id: "1", name: "a.pdf", size: 3.1e6, loaded: 1e6, secondsLeft: 4 }] });
+  assert.match(html("pt-BR", envio), /1 arquivo · adicione.*Solte arquivos aqui.*PNG, JPG ou PDF · até 20 MB.*32%.*1,0 de 3,1 MB · faltam 4 s.*aria-valuenow="32".*Cancelar: a\.pdf/s);
+  assert.match(html("en", envio), /1 file · add.*PNG, JPG, or PDF · up to 20 MB.*1\.0 of 3\.1 MB · 4 s left/s);
+  assert.match(html("pt-BR", h(UI.FileItem, { name: "a.pdf", size: 5, loaded: 5 })), /data-estado="done".*data-familia="pdf"/s); assert.match(html("pt-BR", h(UI.FileItem, { name: "a.pdf", error: "Caiu" })), /data-estado="error".*Caiu/s);
+});
+test("PermissionFlow: o servidor escreve no idioma do pedido, na etapa certa, e o resumo diz o que foi permitido", () => {
+  const steps = [{ id: "a", icon: "bell", title: "Avisos", label: "Notificações" }, { id: "b", icon: "pin", title: "Lugar", label: "Local" }];
+  const html = (l, p) => renderToString(h(UI.LocaleRoot, { locale: l }, h(UI.PermissionFlow, { steps, ...p }))).replaceAll("<!-- -->", "");
+  assert.match(html("pt-BR", {}), /role="status">Etapa 1 de 2\. Avisos</); assert.match(html("de", { defaultStep: 2 }), /role="status">Schritt 2 von 2\. Lugar</);
+  const fim = html("pt-BR", { defaultStep: 9, defaultGranted: ["b"] });
+  assert.match(fim, /role="status">Concluído\. Tudo pronto</); assert.match(fim, />Notificações: Não permitido</); assert.match(fim, />Local: Permitido</);
+  assert.doesNotMatch(fim, /Pular/); assert.match(html("pt-BR", { onSkip() {} }), /Pular/);
+});
+test("Keypad: o servidor desenha as teclas no idioma do pedido, sem escrever o valor", () => {
+  const html = (l, p) => renderToString(h(UI.LocaleRoot, { locale: l }, h(UI.Keypad, p))), acao = { icon: "face", label: "Rosto", onClick() {} };
+  const pt = html("pt-BR", { defaultValue: "7391", length: 6, action: acao });
+  assert.match(pt, /aria-label="Teclado numérico"/); assert.match(pt, /aria-label="Apagar"/); assert.match(pt, /aria-label="Rosto"/); assert.doesNotMatch(pt, /7391/);
+  assert.equal(pt.match(/<button/g).length, 12); assert.equal(html("en", { letters: false }).match(/<button/g).length, 11);
+  assert.match(html("de", {}), /aria-label="Ziffernblock"/); assert.doesNotMatch(html("en", { letters: false }), /GHI/); assert.match(html("en", {}), /GHI/);
+});
+test("PricingTable: a conta do mês, do ano e das pessoas", async () => {
+  const { conta, casas } = await import("../dist/interno/preco.mjs"), pro = { price: { month: 24, year: 19 } };
+  assert.deepEqual(conta(pro, "month", 5), { total: 120, anual: false, desconto: 0, economia: 0 });
+  assert.deepEqual(conta(pro, "year", 5), { total: 95, anual: true, desconto: 1 - 19 / 24, economia: 300 });
+  assert.equal(conta({ price: { month: 19.9 } }, "year", 3).total, 59.7); assert.equal(conta({ price: 12 }, "year").anual, false);
+  assert.equal(conta({ price: { month: 10, year: 12 } }, "year").economia, 0); assert.equal(conta({ priceLabel: "x" }, "month"), null);
+  assert.deepEqual(casas(1234.5, "BRL", "pt-BR"), { simbolo: "R$", antes: true, inteiro: ["4", "3", "2", ".", "1"], fracao: [",", "5", "0"] });
+  assert.deepEqual(casas(95, "EUR", "de"), { simbolo: "€", antes: false, inteiro: ["5", "9"], fracao: [] });
+});
+test("PricingTable: o servidor já entrega o preço, no idioma do pedido", () => {
+  const html = (l, x) => renderToString(h(UI.LocaleRoot, { locale: l }, h(UI.PricingTable, { currency: "BRL", defaultPeriod: "year", plans: [{ id: "a", name: "Pro", price: { month: 24, year: 19 }, seats: { min: 5, max: 9 } }], ...x })));
+  assert.match(html("pt-BR"), /R\$\s95 por mês/); assert.match(html("pt-BR"), /Cobrança anual · economia de R\$\s300/); assert.match(html("en"), /R\$95 per month/);
+  assert.doesNotMatch(html("pt-BR", { plans: [{ id: "a", name: "Pro", price: 10 }] }), /role="radiogroup"/); // sem preço por ano, não há período a trocar
 });

@@ -1,0 +1,34 @@
+<!-- @dsCard group="Blipen UI" height=600 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>FileItem — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { FileItem } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const CAPA = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath fill='%234fb0fe' d='M0 0h44v44H0z'/%3E%3Ccircle cx='31' cy='13' r='5' fill='%23e6c24d'/%3E%3Cpath fill='%237dcf9f' d='m0 36 14-15 10 10 7-6 13 12v7H0z'/%3E%3C/svg%3E";
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(270px, 400px))", gap: 14, columnGap: 40 } }, /* @__PURE__ */ h(FileItem, { name: "painel-de-ideias.png", src: CAPA, size: 31e5, loaded: 12e5, secondsLeft: 4, onRemove: () => {
+} }), /* @__PURE__ */ h(FileItem, { name: "contrato.pdf", size: 14e5, onRemove: () => {
+} }), /* @__PURE__ */ h(FileItem, { name: "apresentacao.key", size: 48e6, status: "waiting", onRemove: () => {
+} }), /* @__PURE__ */ h(FileItem, { name: "planilha-de-custos-do-ano-inteiro-revisada.xlsx", size: 82e4, error: "A conex\xE3o caiu", onRetry: () => {
+}, onRemove: () => {
+} }), /* @__PURE__ */ h(FileItem, { name: "LEIA-ME", size: 2400 }), /* @__PURE__ */ h(FileItem, { name: "foto-da-equipe.jpg", size: 52e5 }), /* @__PURE__ */ h(FileItem, { name: "abertura.mp4", size: 96e6 }), /* @__PURE__ */ h(FileItem, { name: "entrevista.mp3", size: 124e5 }), /* @__PURE__ */ h(FileItem, { name: "ata-da-reuniao.docx", size: 64e3 }), /* @__PURE__ */ h(FileItem, { name: "marca.zip", size: 31e6 }), /* @__PURE__ */ h(FileItem, { name: "tema.json", size: 8200 }), /* @__PURE__ */ h(FileItem, { name: "servidor.pem", size: 1700 })));
+</script>
+</body>
+</html>

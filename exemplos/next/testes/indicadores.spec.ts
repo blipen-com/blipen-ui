@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { biscoitos, hidratada, IDIOMAS, ouve } from "./comum";
 // StatCard e TrendChart, nas páginas de prévia: leitura dos valores, medidas e largura fluida.
 const abre = async (page: Page, peca: string) => { await page.goto("/pecas/" + peca); await hidratada(page); };
-const NOTA = "Nota de segurança por mês";
+const NOTA = "Nota por mês";
 
 test("gráfico: o ponteiro marca o ponto mais próximo e, ao sair, volta ao destacado", async ({ page }) => {
   await abre(page, "TrendChart");

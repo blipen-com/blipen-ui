@@ -101,6 +101,7 @@ SOFTWARE.
 - Projeto: https://github.com/rsms/inter, no formato distribuído por `@fontsource-variable/inter`
 - Licença: SIL Open Font License 1.1
 - Arquivo: `fonts/inter-latin-wght-normal.woff2` → `dist/fonts/inter-latin-wght-normal.woff2`
+- Também em `native/fonts/`: um arquivo por peso, gerado da mesma fonte por `native/scripts/fontes.mjs`
 
 ```text
 Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)

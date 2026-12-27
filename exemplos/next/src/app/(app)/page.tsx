@@ -1,6 +1,6 @@
 // Página do servidor: nenhuma linha daqui vai para o navegador. As peças chegam por import normal, com textos e elementos.
 import Link from "next/link";
-import { Avatar, AvatarGroup, Badge, Button, Card, CardContent, CardFooter, CardHeader, Checkbox, Dialog, FormField, IconButton, Kbd, ProgressBar, SegmentedControl, Select, Separator, Switch, TextField, Tooltip } from "@blipen-com/ui";
+import { Avatar, AvatarGroup, Badge, Button, Card, CardContent, CardFooter, CardHeader, Checkbox, Dialog, FormField, IconButton, Kbd, ProgressBar, SegmentedControl, Select, Separator, StatCard, Switch, TextField, Tooltip, TrendChart } from "@blipen-com/ui";
 import { TrocaIdioma, TrocaTema } from "@/exemplo/Aparencia";
 import { aparencia } from "@/exemplo/pedido";
 import { Salva } from "@/exemplo/Salva";
@@ -30,6 +30,7 @@ export default async function Pagina() {
           <CardFooter><Salva /></CardFooter>
         </Card>
         <div style={{ display: "grid", gap: 20 }}>
+          <StatCard label={x.visitas} value={12840} change={12.5} changeUnit="%" chart={<TrendChart compact label={x.visitas} labels={["1", "2", "3", "4"]} current={[4, 7, 6, 9]} />} />
           <ProgressBar label={x.projeto} value={42} />
           <Separator label={x.equipe} />
           <div className="linha entre">

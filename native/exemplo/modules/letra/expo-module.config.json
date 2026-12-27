@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["LetraModule"] },
+  "android": { "modules": ["com.blipen.ui.exemplo.letra.LetraModule"] }
+}

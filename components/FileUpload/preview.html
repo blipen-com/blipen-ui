@@ -1,0 +1,54 @@
+<!-- @dsCard group="Blipen UI" height=580 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>FileUpload — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { FileUpload } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const CAPA = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath fill='%234fb0fe' d='M0 0h44v44H0z'/%3E%3Ccircle cx='31' cy='13' r='5' fill='%23e6c24d'/%3E%3Cpath fill='%237dcf9f' d='m0 36 14-15 10 10 7-6 13 12v7H0z'/%3E%3C/svg%3E";
+const PRONTOS = [{ id: "a", name: "painel-de-ideias.png", src: CAPA, size: 31e5 }, { id: "b", name: "contrato.pdf", size: 14e5 }];
+function Demo() {
+  const [files, setFiles] = React.useState([{ ...PRONTOS[0], loaded: 25e5, secondsLeft: 1 }, { ...PRONTOS[1], loaded: 3e5, secondsLeft: 3 }]), [done, setDone] = React.useState(false), serie = React.useRef(0);
+  const muda = (id, novo) => setFiles((l) => l.map((f) => f.id === id ? { ...f, ...novo } : f));
+  const envia = (id, size) => {
+    let foi = 0;
+    const passo = setInterval(() => {
+      foi = Math.min(size, foi + size / 24);
+      muda(id, { loaded: foi });
+      if (foi >= size) clearInterval(passo);
+    }, 120);
+  };
+  const onAdd = (novos) => {
+    const l = novos.map((f) => ({ id: "n" + ++serie.current, file: f, name: f.name, size: f.size, loaded: 0 }));
+    setDone(false);
+    setFiles((x) => [...x, ...l]);
+    l.forEach((f) => envia(f.id, f.size));
+  };
+  return /* @__PURE__ */ h(FileUpload, { files, accept: "image/*,.pdf,.docx,.xlsx,.mp4,.mp3,.zip", maxSize: 2e7, onAdd, onRemove: (id) => {
+    setDone(false);
+    setFiles((l) => l.filter((f) => f.id !== id));
+  }, done, onDone: () => setDone(true) });
+}
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(270px, 360px))", gap: 48, alignItems: "start" } }, /* @__PURE__ */ h(Demo, null), /* @__PURE__ */ h(FileUpload, { files: PRONTOS, accept: "image/*,.pdf,.docx,.xlsx,.mp4,.mp3,.zip", maxSize: 2e7, onRemove: () => {
+}, onDone: () => {
+}, done: true })));
+</script>
+</body>
+</html>

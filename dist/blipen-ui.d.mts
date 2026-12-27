@@ -99,6 +99,44 @@ export type ButtonProps = ComponentPropsWithRef<"button"> & {
 };
 export declare function Button({ variant, size, loading, icon, iconRight, children, className, disabled, onClick, onPointerEnter, type, ref, ...rest }: ButtonProps): JSX.Element;
 
+// ---- Calendar
+export type CalendarEvent = {
+    id?: string;
+    /** O dia, "2026-12-25" */
+    date: string;
+    /** A hora, já escrita como deve aparecer: "18:00". Sem ela, vem antes dos que têm */
+    time?: string;
+    title: string;
+    /** Onde, em cinza depois do título */
+    place?: string;
+};
+export type CalendarProps = {
+    /** O dia escolhido, "2026-12-25". Com ele, quem usa a peça guarda a escolha */
+    value?: string;
+    /** O dia em que começa, se a peça guarda a escolha. Sem ele, hoje */
+    defaultValue?: string;
+    onChange?: (value: string) => void;
+    view?: "week" | "month";
+    defaultView?: "week" | "month";
+    onViewChange?: (view: "week" | "month") => void;
+    /** Cada um vira um ponto no dia (até três) e uma linha embaixo, quando o dia é o escolhido */
+    events?: readonly CalendarEvent[];
+    /** Mostra o botão de adicionar. Recebe o dia escolhido */
+    onAdd?: (date: string) => void;
+    /** O nome do botão de adicionar: "Novo compromisso" */
+    addLabel?: string;
+    /** Um botão a mais no canto de cima, depois das setas */
+    action?: ReactNode;
+    /** O dia de hoje, se não for o do aparelho da pessoa */
+    today?: string;
+    /** 0 começa no domingo e 1, na segunda. Sem ela, o costume do idioma: domingo em português e inglês, segunda nos outros */
+    weekStart?: 0 | 1;
+    className?: string;
+    style?: CSSProperties;
+    "aria-label"?: string;
+};
+export declare function Calendar(props: CalendarProps): JSX.Element;
+
 // ---- card-clean
 type CardElement = "div" | "section" | "article" | "li";
 export type CardProps = ComponentPropsWithRef<"div"> & {
@@ -302,6 +340,34 @@ export type DropdownMenuProps = {
 };
 export declare function DropdownMenu({ trigger, items, align, side, title, header, open: openProp, defaultOpen, onOpenChange, menuClassName, width, empty, className, "aria-label": ariaLabel, }: DropdownMenuProps): JSX.Element;
 
+// ---- Dropzone
+export type FileRejection = { file: File; /** Tipo fora do `accept`, maior que `maxSize`, ou mais de um onde só cabe um */ reason: "type" | "size" | "count" };
+export type DropzoneProps = {
+    /** Os arquivos que passaram por `accept` e `maxSize`. O envio é de quem usa */
+    onFiles?: (files: File[]) => void;
+    /** Os que ficaram de fora. A peça já mostra o motivo na gaveta */
+    onReject?: (rejected: FileRejection[]) => void;
+    /** Como no campo de arquivo: ".png,.pdf", "image/*" ou "application/pdf" */
+    accept?: string;
+    /** Em bytes, de mil em mil: 20e6 são 20 MB */
+    maxSize?: number;
+    multiple?: boolean;
+    disabled?: boolean;
+    label?: ReactNode;
+    /** O texto com o arquivo em cima: "Solte para enviar" */
+    activeLabel?: ReactNode;
+    /** Sem ela, a peça escreve a partir de `accept` e `maxSize`: "PNG ou PDF · até 20 MB" */
+    hint?: ReactNode;
+    /** Abre a gaveta com esta mensagem */
+    error?: ReactNode;
+    /** Nome do campo, para mandar junto com um formulário. Só vale para o que foi escolhido no aparelho, não para o que foi solto */
+    name?: string;
+    className?: string;
+    style?: CSSProperties;
+    "aria-label"?: string;
+};
+export declare function Dropzone(props: DropzoneProps): JSX.Element;
+
 // ---- empty-state-clean
 /** An icon from Hugeicons (e.g. `import { Plug01Icon } from "@hugeicons/core-free-icons"`) – drawn inline */
 export type EmptyStateProps = Omit<ComponentPropsWithRef<"div">, "title"> & {
@@ -319,6 +385,55 @@ export type EmptyStateProps = Omit<ComponentPropsWithRef<"div">, "title"> & {
     tall?: boolean;
 };
 export declare function EmptyState({ title, text, action, icon, bare, tall, className, ...rest }: EmptyStateProps): JSX.Element;
+
+// ---- FileItem e FileUpload
+export type FileStatus = "waiting" | "uploading" | "done" | "error";
+type FileInfo = {
+    name: string;
+    /** Em bytes */
+    size?: number;
+    /** Quantos bytes já foram. Sem ele, o arquivo é dado como enviado */
+    loaded?: number;
+    /** Sem ele, sai de `error`, `loaded` e `size` */
+    status?: FileStatus;
+    /** O que deu errado, em poucas palavras */
+    error?: string;
+    /** O arquivo do aparelho, como `onFiles` e `onAdd` o entregam. Se for imagem, a linha mostra a miniatura dela */
+    file?: Blob;
+    /** O endereço da miniatura, para o que já está no servidor. Sem `src` e sem `file`, a marca é o ícone do tipo do arquivo */
+    src?: string;
+    /** Segundos que faltam. Sem ele, a peça calcula pela velocidade */
+    secondsLeft?: number;
+};
+export type FileItemProps = FileInfo & {
+    onRemove?: () => void;
+    /** Mostra o botão de tentar de novo quando o envio falha */
+    onRetry?: () => void;
+    className?: string;
+    style?: CSSProperties;
+};
+export declare function FileItem(props: FileItemProps): JSX.Element;
+export type FileEntry = FileInfo & { id: string };
+export type FileUploadProps = Pick<DropzoneProps, "accept" | "maxSize" | "multiple" | "disabled" | "label" | "hint" | "error" | "onReject"> & {
+    files?: readonly FileEntry[];
+    onAdd?: (files: File[]) => void;
+    onRemove?: (id: string) => void;
+    onRetry?: (id: string) => void;
+    /** `null` tira o título */
+    title?: ReactNode;
+    /** Sem ela, conta os arquivos. `null` tira a linha */
+    description?: ReactNode;
+    /** Mostra o botão de concluir, que espera os envios terminarem */
+    onDone?: () => void;
+    /** Já concluído: o botão afunda e mostra `doneMessage` */
+    done?: boolean;
+    doneLabel?: ReactNode;
+    doneMessage?: ReactNode;
+    className?: string;
+    style?: CSSProperties;
+    "aria-label"?: string;
+};
+export declare function FileUpload(props: FileUploadProps): JSX.Element;
 
 // ---- form-field-clean
 /** What the field hands its control – spread it onto the element that takes focus */
@@ -514,6 +629,60 @@ export type PopoverProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "chil
 };
 export declare function Popover({ open, onClose, children, side, align, offset, anchor, title, description, width, focusOnOpen, unstyled, className, style, role, ref, ...rest }: PopoverProps): JSX.Element;
 
+// ---- PricingTable
+export type PricingPeriod = "month" | "year";
+export type PricingPlan = {
+    id: string;
+    name: string;
+    /** Para quem é, embaixo do nome */
+    description?: ReactNode;
+    /** Nome de um ícone do conjunto, ou um elemento */
+    icon?: IconName | ReactElement;
+    /** Um selo no canto: "Popular" */
+    badge?: ReactNode;
+    /** O plano em destaque: sobe mais, tem o botão principal e começa à frente. Um só por tabela */
+    featured?: boolean;
+    /** Quanto custa por mês. `year` também é por mês, na cobrança anual: dele saem o desconto e a economia */
+    price?: number | { month: number; year?: number };
+    /** No lugar do preço, para plano sem valor fixo: "Sob consulta" */
+    priceLabel?: string;
+    /** No lugar da linha embaixo do preço, que diz a cobrança e a economia do ano */
+    note?: ReactNode;
+    /** Preço por pessoa: mostra o controle deslizante e multiplica o preço */
+    seats?: { min?: number; max: number; defaultValue?: number; /** No lugar de "Pessoas" */ label?: string };
+    /** Um parágrafo curto antes da lista */
+    text?: ReactNode;
+    features?: readonly ReactNode[];
+    /** No lugar de "Escolher <plano>" */
+    chooseLabel?: string;
+    /** No lugar do botão inteiro, por exemplo um link */
+    action?: ReactNode;
+};
+/** O que a pessoa escolheu. `total` é por mês, já com o número de pessoas */
+export type PricingChoice = { plan: string; period: PricingPeriod; seats: number | undefined; total: number | undefined };
+export type PricingTableProps = {
+    plans: readonly PricingPlan[];
+    /** Código da moeda: "BRL", "USD" */
+    currency: string;
+    period?: PricingPeriod;
+    defaultPeriod?: PricingPeriod;
+    onPeriodChange?: (period: PricingPeriod) => void;
+    /** O plano à frente, quando não cabem em fileira. Sem ele, começa no destaque */
+    plan?: string;
+    defaultPlan?: string;
+    onPlanChange?: (plan: string) => void;
+    /** O botão de um plano. Pode devolver uma promessa: o botão espera, e o cartão vira quando ela termina. Com `false`, não vira */
+    onChoose?: (choice: PricingChoice) => void | boolean | Promise<void | boolean>;
+    /** Os textos do verso do cartão e o botão dele. Sem `onContinue`, o botão desvira o cartão */
+    confirmation?: { title?: ReactNode; text?: ReactNode; label?: string; onContinue?: (choice: PricingChoice) => void };
+    /** auto: fileira onde cabe, um à frente onde não cabe · carousel: sempre um à frente · row: sempre em fileira */
+    layout?: "auto" | "carousel" | "row";
+    className?: string;
+    style?: CSSProperties;
+    "aria-label"?: string;
+};
+export declare function PricingTable(props: PricingTableProps): JSX.Element;
+
 // ---- progress-tracker-clean
 export type ProgressStep = {
     id: string;
@@ -674,6 +843,101 @@ export type SpinnerProps = Omit<ComponentPropsWithRef<"span">, "children"> & {
     label?: string;
 };
 export declare function Spinner({ size, label, className, ...rest }: SpinnerProps): JSX.Element;
+
+// ---- StatCard
+/** Um número com contexto, em um painel de resumo. */
+export type StatCardProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "role" | "aria-labelledby"> & {
+  /** O que o número mede. É também o nome do cartão para o leitor de tela. */
+  label: string;
+  /** Número sai no formato do idioma em uso; texto sai como veio. Sem valor, um traço. */
+  value?: number | string | null;
+  /** Quanto mudou em relação ao período anterior: positivo subiu, negativo caiu, 0 ficou igual. Sem ele, a linha não aparece. */
+  change?: number | null;
+  /** Unidade da variação: "pontos". Com "%", o sinal segue o idioma. */
+  changeUnit?: string;
+  /** Em quanto tempo mudou: "em 30 dias". */
+  period?: string;
+  /** Qual lado é bom. Em "senhas fracas", "lower". Padrão: "higher" */
+  betterWhen?: "higher" | "lower";
+  /** Um gráfico pequeno: `<TrendChart compact />`. */
+  chart?: ReactNode;
+  /** Conteúdo pequeno no fim, abaixo de uma linha fina. */
+  footer?: ReactNode;
+  /** O valor ainda não chegou. Passe já `period`, `chart` e `footer`: eles guardam o lugar. */
+  loading?: boolean;
+};
+export declare function StatCard(props: StatCardProps): JSX.Element;
+
+// ---- Keypad
+export type KeypadProps = Omit<ComponentPropsWithRef<"div">, "children" | "defaultValue" | "onChange" | "role" | "dir"> & {
+    /** Os dígitos, como texto: "0482". Com ele, passe também `onChange` */
+    value?: string;
+    defaultValue?: string;
+    onChange?: (value: string) => void;
+    /** Quantos dígitos cabem. Sem ele, não há limite */
+    length?: number;
+    /** Chamada quando entra o último dígito. Precisa de `length` */
+    onComplete?: (value: string) => void;
+    /** As letras do telefone embaixo dos números */
+    letters?: boolean;
+    /** A tecla à esquerda do zero, por exemplo a biometria. Sem ela, o lugar fica vazio */
+    action?: { /** Nome de um ícone do conjunto, ou um elemento */ icon: IconName | ReactElement; label: string; onClick: () => void };
+    /** Apaga o teclado e ignora os toques, por exemplo enquanto o código é conferido */
+    disabled?: boolean;
+};
+export declare function Keypad(props: KeypadProps): JSX.Element;
+
+// ---- ScrollSelect
+export type ScrollSelectProps = Omit<ComponentPropsWithRef<"input">, "type" | "size" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step"> & {
+    /** O valor. Com ele, passe também `onChange` */
+    value?: number;
+    /** O valor inicial, quando a peça guarda o próprio valor. Sem ele, `min` */
+    defaultValue?: number;
+    /** Chamada a cada passo, também no meio do giro */
+    onChange?: (value: number) => void;
+    min?: number;
+    max?: number;
+    /** De quanto em quanto o valor anda */
+    step?: number;
+    /** O nome do que se ajusta, em uma ou duas palavras, sob o número. Sem ele, passe `aria-label` */
+    label?: string;
+    /** Escreve o valor no meio e nas pontas: (n) => n + "%". Sem ela, o formato do idioma em uso */
+    format?: (value: number) => string;
+    /** md 280 · sm 208 */
+    size?: "sm" | "md";
+};
+export declare function ScrollSelect(props: ScrollSelectProps): JSX.Element;
+
+// ---- ArcSlider
+export type ArcSliderProps = Omit<ComponentPropsWithRef<"input">, "type" | "size" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step"> & {
+    /** O valor. Com ele, passe também `onChange` */
+    value?: number;
+    /** O valor inicial, quando a peça guarda o próprio valor. Sem ele, `min` */
+    defaultValue?: number;
+    /** Chamada a cada passo, também no meio do arrasto */
+    onChange?: (value: number) => void;
+    min?: number;
+    max?: number;
+    /** De quanto em quanto o valor anda */
+    step?: number;
+    /** O nome do que se ajusta, em uma ou duas palavras, sobre o número. Sem ele, passe `aria-label` */
+    label?: string;
+    /** Um ícone do conjunto, antes do nome */
+    icon?: IconName;
+    /** Uma linha curta sob o número */
+    detail?: string;
+    /** A unidade, menor, ao lado do número: "%", "min" */
+    unit?: string;
+    /** Escreve o número: (n) => n + "°". Sem ela, o formato do idioma em uso */
+    format?: (value: number) => string;
+    /** Desligado: o arco se recolhe, `offText` entra no lugar do número e o valor fica guardado */
+    off?: boolean;
+    /** O que se lê quando está desligado. Sem ele, "Desligado", no idioma em uso */
+    offText?: string;
+    /** md 280 · sm 208 */
+    size?: "sm" | "md";
+};
+export declare function ArcSlider(props: ArcSliderProps): JSX.Element;
 
 // ---- switch-clean
 export type SwitchProps = Omit<ComponentPropsWithRef<"input">, "type" | "size" | "role"> & {
@@ -887,9 +1151,35 @@ export type TreeViewProps = {
 };
 export declare function TreeView({ items, expanded: expandedProp, defaultExpanded, onExpandedChange, selected: selectedProp, defaultSelected, onSelect, guides, emptyText, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, className, }: TreeViewProps): JSX.Element;
 
+// ---- TrendChart
+/** Um número ao longo do tempo. */
+export type TrendChartProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "role" | "aria-label"> & {
+  /** Nome para leitor de tela. Não aparece na tela. */
+  label: string;
+  /** Um por ponto, do mais antigo ao mais novo: "jan", "fev". */
+  labels: readonly string[];
+  /** A série atual, na ordem de `labels`. `null` é um valor que falta: a linha se interrompe. */
+  current: readonly (number | null | undefined)[];
+  /** A série do período anterior, tracejada. */
+  previous?: readonly (number | null | undefined)[] | undefined;
+  /** Nome da série atual. Padrão: "Atual", no idioma em uso */
+  currentLabel?: string;
+  /** Nome da série anterior. Padrão: "Anterior", no idioma em uso */
+  previousLabel?: string;
+  /** Unidade dos valores: "pontos". Com "%", o sinal segue o idioma e aparece também no eixo. */
+  unit?: string;
+  /** Altura do desenho em px, sem a legenda e as datas. Padrão: 200, ou 48 com `compact` */
+  height?: number;
+  /** Miniatura: só a linha. */
+  compact?: boolean;
+  /** Índice do ponto que já começa destacado. */
+  initialPoint?: number;
+};
+export declare function TrendChart(props: TrendChartProps): JSX.Element;
+
 // ---- Blipen UI
 /** Nome de um ícone do conjunto da Blipen UI. */
-export type IconName = "search" | "scan" | "fill" | "key" | "lock" | "card" | "note" | "identity" | "person" | "passkey" | "terminal" | "ship" | "snake" | "volume" | "volume-off" | "copy" | "eye" | "eye-off" | "refresh" | "star" | "shield" | "plus" | "chevron-down" | "back" | "settings" | "vault" | "open" | "alert" | "check" | "x" | "minus" | "square" | "fingerprint" | "face" | "share" | "edit" | "all" | "wand" | "archive" | "trash" | "tag" | "people" | "history" | "link" | "globe" | "download" | "device" | "bolt" | "more" | "clip" | "arrow-right" | "sun" | "moon";
+export type IconName = "search" | "scan" | "fill" | "key" | "lock" | "card" | "note" | "identity" | "person" | "passkey" | "terminal" | "ship" | "snake" | "volume" | "volume-off" | "copy" | "eye" | "eye-off" | "refresh" | "star" | "shield" | "plus" | "chevron-down" | "back" | "settings" | "vault" | "open" | "alert" | "check" | "backspace" | "x" | "minus" | "square" | "fingerprint" | "face" | "share" | "edit" | "all" | "wand" | "archive" | "trash" | "tag" | "people" | "history" | "link" | "globe" | "download" | "device" | "bolt" | "more" | "clip" | "arrow-right" | "bell" | "pin" | "camera" | "sun" | "moon";
 /** `icon` de Button, IconButton, Badge e EmptyState aceita também um IconName, ou "blipen" para o símbolo da marca; TextField ganha `prefixIcon` e `suffixIcon`. */
 /** Os nomes do conjunto, na ordem do arquivo. */
 export declare const iconNames: readonly IconName[];
@@ -924,6 +1214,72 @@ export declare function Dial(props: DialProps): JSX.Element;
 /** O botão redondo de seguir, par do mostrador: um arco gira em volta enquanto confirma, fecha e se recolhe. */
 export type NextButtonProps = { state?: "idle" | "reading" | "done"; icon?: IconName; label: string; onClick?: () => void };
 export declare function NextButton(props: NextButtonProps): JSX.Element;
+/** O mostrador de uma permissão: o ícone acorda quando ela é dada. Só desenho; o estado em palavras fica ao lado. */
+export type PermissionDialProps = Omit<ComponentPropsWithoutRef<"span">, "children"> & {
+  /** Padrão: "bell". "bell", "pin" e "camera" têm movimento próprio; os outros crescem */
+  icon?: IconName;
+  /** A permissão foi dada */
+  on?: boolean;
+  /** Um número pequeno ao lado do ícone, à vista quando está ligado */
+  count?: number;
+  /** Acabou: o traço fecha o círculo e o ícone vira um certo */
+  done?: boolean;
+};
+export declare function PermissionDial(props: PermissionDialProps): JSX.Element;
+/** Uma permissão, com o estado em palavras e a chave. */
+export type PermissionRowProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "onChange"> & {
+  icon?: IconName;
+  /** O nome dela: "Notificações" */
+  label: ReactNode;
+  allowed?: boolean;
+  /** O aparelho está perguntando à pessoa: a chave espera a resposta */
+  busy?: boolean;
+  disabled?: boolean;
+  /** No lugar de "Permitido" */
+  allowedText?: string;
+  /** No lugar de "Não permitido" */
+  notAllowedText?: string;
+  onChange?: (allowed: boolean) => void;
+};
+export declare function PermissionRow(props: PermissionRowProps): JSX.Element;
+/** Em que etapa a pessoa está, em pontos. */
+export type StepDotsProps = Omit<ComponentPropsWithoutRef<"span">, "children"> & { /** Começa em 1 */ step?: number; total: number };
+export declare function StepDots(props: StepDotsProps): JSX.Element;
+export type PermissionStep = {
+  id: string;
+  icon: IconName;
+  /** O que a pessoa ganha: "Fique por dentro" */
+  title: string;
+  /** Por que o app pede, em uma ou duas linhas */
+  text?: ReactNode;
+  /** O nome da permissão: "Notificações" */
+  label: string;
+  /** O número ao lado do ícone, quando permitida */
+  count?: number;
+};
+/** Pede as permissões uma a uma e termina com o resumo. */
+export type PermissionFlowProps = {
+  steps: readonly PermissionStep[];
+  /** Os ids já permitidos. Com ele, quem usa a peça guarda o estado */
+  granted?: readonly string[];
+  defaultGranted?: readonly string[];
+  /** A etapa em que começa, a partir de 1. Uma a mais que o total abre no resumo */
+  defaultStep?: number;
+  onChange?: (granted: string[]) => void;
+  /** Faz o pedido ao aparelho. A chave só liga se a resposta for true. Sem ele, liga na hora */
+  onRequest?: (id: string) => boolean | Promise<boolean>;
+  /** Mostra "Pular", que sai do fluxo */
+  onSkip?: (granted: readonly string[]) => void;
+  /** O botão do resumo. Sem ele, o resumo não tem botão */
+  onDone?: (granted: readonly string[]) => void;
+  /** No lugar de "Tudo pronto" */
+  doneTitle?: string;
+  doneText?: ReactNode;
+  className?: string;
+  style?: CSSProperties;
+  "aria-label"?: string;
+};
+export declare function PermissionFlow(props: PermissionFlowProps): JSX.Element;
 /** Troca entre claro e escuro. */
 export type ThemeSwitchProps = { theme?: "light" | "dark"; label: string; /** O ícone de um tema especial ligado. A chave fica ligada e serve para desligá-lo */ egg?: string; onChange?: (theme: "light" | "dark") => void };
 export declare function ThemeSwitch(props: ThemeSwitchProps): JSX.Element;
@@ -945,52 +1301,6 @@ export type ProgressBarProps = Omit<ComponentPropsWithoutRef<"div">, "children" 
   className?: string;
 };
 export declare function ProgressBar(props: ProgressBarProps): JSX.Element;
-/** Um número com contexto, em um painel de resumo. */
-export type StatCardProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "role" | "aria-labelledby"> & {
-  /** O que o número mede. É também o nome do cartão para o leitor de tela. */
-  label: string;
-  /** Número sai no formato do idioma em uso; texto sai como veio. Sem valor, um traço. */
-  value?: number | string | null;
-  /** Quanto mudou em relação ao período anterior: positivo subiu, negativo caiu, 0 ficou igual. Sem ele, a linha não aparece. */
-  change?: number | null;
-  /** Unidade da variação: "pontos". Com "%", o sinal segue o idioma. */
-  changeUnit?: string;
-  /** Em quanto tempo mudou: "em 30 dias". */
-  period?: string;
-  /** Qual lado é bom. Em "senhas fracas", "lower". Padrão: "higher" */
-  betterWhen?: "higher" | "lower";
-  /** Um gráfico pequeno: `<TrendChart compact />`. */
-  chart?: ReactNode;
-  /** Conteúdo pequeno no fim, abaixo de uma linha fina. */
-  footer?: ReactNode;
-  /** O valor ainda não chegou. Passe já `period`, `chart` e `footer`: eles guardam o lugar. */
-  loading?: boolean;
-};
-export declare function StatCard(props: StatCardProps): JSX.Element;
-/** Um número ao longo do tempo. */
-export type TrendChartProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "role" | "aria-label"> & {
-  /** Nome para leitor de tela. Não aparece na tela. */
-  label: string;
-  /** Um por ponto, do mais antigo ao mais novo: "jan", "fev". */
-  labels: readonly string[];
-  /** A série atual, na ordem de `labels`. `null` é um valor que falta: a linha se interrompe. */
-  current: readonly (number | null | undefined)[];
-  /** A série do período anterior, tracejada. */
-  previous?: readonly (number | null | undefined)[] | undefined;
-  /** Nome da série atual. Padrão: "Atual", no idioma em uso */
-  currentLabel?: string;
-  /** Nome da série anterior. Padrão: "Anterior", no idioma em uso */
-  previousLabel?: string;
-  /** Unidade dos valores: "pontos". Com "%", o sinal segue o idioma e aparece também no eixo. */
-  unit?: string;
-  /** Altura do desenho em px, sem a legenda e as datas. Padrão: 200, ou 48 com `compact` */
-  height?: number;
-  /** Miniatura: só a linha. */
-  compact?: boolean;
-  /** Índice do ponto que já começa destacado. */
-  initialPoint?: number;
-};
-export declare function TrendChart(props: TrendChartProps): JSX.Element;
 /** Os textos do jogo no idioma em uso: `asteroids`, em site.textos.js. */
 export type LoosePiecesText = { jogo: string; jogar: string; continuar: string; novo: string; deNovo: string; pausar: string; pausado: string; fim: string; novoRecorde: string; menu: string; fechar: string; som: string; nome: string; /** Com `{n}` */ fase: string; fases: string; /** Os nomes das dez fases */ nomes: string[]; bloqueada: string; pontos: string; recorde: string; melhores: string; vidas: string; girar: string; acelerar: string; atirar: string; espaco: string; escolha: string; habilidades: string; /** Com `{n}` */ nivel: string; poderes: Record<"triplo" | "lento" | "fura" | "onda" | "escudo", string>; /** Nome e o que faz */ fixas: Record<"cadencia" | "propulsor" | "blindagem" | "alcance" | "vida" | "sorte", string[]> };
 /** Troca o tema com o círculo que cresce de `origin` (sem ele, do que está com o foco). `null` quando quem troca é o sistema: os temas se fundem. */

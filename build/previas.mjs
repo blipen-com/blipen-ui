@@ -16,9 +16,118 @@ P.LocaleRoot = [320, T`function Demo() { const loc = useLocale(); return <Locale
   <Select aria-label="Idioma" value={loc} onChange={setLocale} options={[["pt-BR", "Português (Brasil)"], ["en", "English"], ["es", "Español"], ["fr", "Français"], ["de", "Deutsch"], ["it", "Italiano"]].map(([value, label]) => ({ value, label }))} />
   <TextField type="password" label="Senha" optional /><NumberInput aria-label="Quantidade" defaultValue={3} /><span><Kbd keys={["shift", "enter"]} /></span></div></LocaleRoot>; }
 mount(<Demo />);`];
+P.Calendar = [620, T`const DIAS = [["01", "Relatório"], ["03", "Dentista"], ["07", "Reunião"], ["07", "Academia"], ["09", "Aula"], ["11", "Almoço"], ["14", "Reunião"], ["14", "Mercado"], ["16", "Aula"], ["18", "Festa"], ["18", "Entrega"], ["18", "Jantar"], ["21", "Reunião"], ["22", "Compras"], ["30", "Mala"]].map(([d, title]) => ({ date: "2026-12-" + d, title }));
+const AGENDA = [...DIAS, { date: "2026-12-23", time: "09:40", title: "Voo para Lisboa", place: "GRU" }, { date: "2026-12-23", time: "22:15", title: "Hotel", place: "Baixa" }, { date: "2026-12-25", time: "18:00", title: "Ceia de Natal", place: "Casa" }, { date: "2026-12-26", time: "13:00", title: "Almoço", place: "Avó" }, { date: "2026-12-31", time: "23:30", title: "Ano-novo", place: "Terraço" }];
+mount(<div className="row" style={{ alignItems: "flex-start", gap: 40 }}>
+  <Calendar defaultValue="2026-12-25" today="2026-12-22" events={AGENDA} onAdd={() => {}} style={{ width: 360 }} />
+  <Calendar defaultValue="2026-12-23" defaultView="month" today="2026-12-22" events={AGENDA} onAdd={() => {}} style={{ width: 360 }} />
+</div>);`];
+P.ScrollSelect = [740, T`function Demo() {
+  const [qual, setQual] = React.useState("raio"), [v, setV] = React.useState({ raio: 30, sombra: 60, tamanho: 40 });
+  const nome = { raio: "Raio", sombra: "Sombra", tamanho: "Tamanho" }, lado = 64 + v.tamanho * 0.5, s = v.sombra / 100;
+  const sombra = [["light", -6], ["shade", 7]].map(([cor, d]) => d * s + "px " + d * s + "px " + 15 * s + "px var(--color-relief-" + cor + ")").join(", ");
+  return <div className="col" style={{ boxSizing: "border-box", width: 340, padding: 24, gap: 22, justifyItems: "center", borderRadius: "var(--radius-2xl)", boxShadow: "var(--shadow-raised-lg)" }}>
+    <div className="row" style={{ justifyContent: "space-between", width: "100%" }}><span className="text-subheading">Forma do cartão</span><IconButton icon="refresh" label="Voltar ao começo" onClick={() => { setV({ raio: 0, sombra: 0, tamanho: 0 }); setQual("raio"); }} /></div>
+    <div className="ob-card ob-card--well" style={{ boxSizing: "border-box", width: "100%", height: 150, display: "grid", placeItems: "center" }}><div style={{ width: lado * 1.4, height: lado, borderRadius: v.raio * 0.5, background: "var(--color-page)", boxShadow: sombra }} /></div>
+    <ScrollSelect label={nome[qual]} value={v[qual]} onChange={(n) => setV({ ...v, [qual]: n })} />
+    <SegmentedControl variant="buttons" fullWidth aria-label="O que ajustar" value={qual} onChange={setQual} options={Object.keys(nome).map((value) => ({ value, label: nome[value] }))} />
+  </div>;
+}
+mount(<div className="row" style={{ gap: 48, alignItems: "flex-start", padding: 12 }}><Demo /><div className="col" style={{ gap: 28 }}>
+  <ScrollSelect size="sm" label="Volume" defaultValue={0.5} max={1} step={0.05} format={(n) => Math.round(n * 100) + "%"} />
+  <ScrollSelect size="sm" label="Qualidade" defaultValue={1} max={2} format={(n) => ["Baixa", "Média", "Alta"][n]} />
+  <ScrollSelect size="sm" label="Minutos" defaultValue={10} min={1} max={60} disabled />
+</div></div>);`];
+P.Dropzone = [540, T`mount(<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(270px, 340px))", gap: 40 }}>
+  <Dropzone accept=".png,.jpg,.pdf" maxSize={20e6} />
+  <Dropzone accept="image/*" multiple={false} label="Solte a foto da capa" />
+  <Dropzone accept=".png,.jpg,.pdf" maxSize={20e6} error="contrato.docx não entra aqui. Envie PNG, JPG ou PDF." />
+  <Dropzone accept=".pdf" disabled />
+</div>);`];
+const CAPA = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath fill='%234fb0fe' d='M0 0h44v44H0z'/%3E%3Ccircle cx='31' cy='13' r='5' fill='%23e6c24d'/%3E%3Cpath fill='%237dcf9f' d='m0 36 14-15 10 10 7-6 13 12v7H0z'/%3E%3C/svg%3E";
+P.FileItem = [600, `const CAPA = ${JSON.stringify(CAPA)};\n` + T`mount(<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(270px, 400px))", gap: 14, columnGap: 40 }}>
+  <FileItem name="painel-de-ideias.png" src={CAPA} size={3100000} loaded={1200000} secondsLeft={4} onRemove={() => {}} />
+  <FileItem name="contrato.pdf" size={1400000} onRemove={() => {}} />
+  <FileItem name="apresentacao.key" size={48000000} status="waiting" onRemove={() => {}} />
+  <FileItem name="planilha-de-custos-do-ano-inteiro-revisada.xlsx" size={820000} error="A conexão caiu" onRetry={() => {}} onRemove={() => {}} />
+  <FileItem name="LEIA-ME" size={2400} />
+  <FileItem name="foto-da-equipe.jpg" size={5200000} />
+  <FileItem name="abertura.mp4" size={96000000} />
+  <FileItem name="entrevista.mp3" size={12400000} />
+  <FileItem name="ata-da-reuniao.docx" size={64000} />
+  <FileItem name="marca.zip" size={31000000} />
+  <FileItem name="tema.json" size={8200} />
+  <FileItem name="servidor.pem" size={1700} />
+</div>);`];
+P.FileUpload = [580, `const CAPA = ${JSON.stringify(CAPA)};\n` + T`const PRONTOS = [{ id: "a", name: "painel-de-ideias.png", src: CAPA, size: 3100000 }, { id: "b", name: "contrato.pdf", size: 1400000 }];
+function Demo() {
+  const [files, setFiles] = React.useState([{ ...PRONTOS[0], loaded: 2500000, secondsLeft: 1 }, { ...PRONTOS[1], loaded: 300000, secondsLeft: 3 }]), [done, setDone] = React.useState(false), serie = React.useRef(0);
+  const muda = (id, novo) => setFiles((l) => l.map((f) => (f.id === id ? { ...f, ...novo } : f)));
+  // o envio é de mentira: anda sozinho até o fim
+  const envia = (id, size) => { let foi = 0; const passo = setInterval(() => { foi = Math.min(size, foi + size / 24); muda(id, { loaded: foi }); if (foi >= size) clearInterval(passo); }, 120); };
+  const onAdd = (novos) => { const l = novos.map((f) => ({ id: "n" + ++serie.current, file: f, name: f.name, size: f.size, loaded: 0 })); setDone(false); setFiles((x) => [...x, ...l]); l.forEach((f) => envia(f.id, f.size)); };
+  return <FileUpload files={files} accept="image/*,.pdf,.docx,.xlsx,.mp4,.mp3,.zip" maxSize={20e6} onAdd={onAdd} onRemove={(id) => { setDone(false); setFiles((l) => l.filter((f) => f.id !== id)); }} done={done} onDone={() => setDone(true)} />;
+}
+mount(<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(270px, 360px))", gap: 48, alignItems: "start" }}>
+  <Demo />
+  <FileUpload files={PRONTOS} accept="image/*,.pdf,.docx,.xlsx,.mp4,.mp3,.zip" maxSize={20e6} onRemove={() => {}} onDone={() => {}} done />
+</div>);`];
+const PERMISSOES = T`[{ id: "avisos", icon: "bell", count: 3, title: "Fique por dentro", text: "Permita as notificações para não perder nada importante.", label: "Notificações" }, { id: "lugar", icon: "pin", title: "Veja o que há por perto", text: "Permita a localização para achar lugares perto de você.", label: "Localização" }, { id: "camera", icon: "camera", title: "Registre o momento", text: "Permita a câmera para ler códigos e enviar fotos.", label: "Câmera" }]`;
+P.PermissionDial = [300, T`function Demo() { const [on, setOn] = React.useState(["bell"]); return <div className="row" style={{ gap: 28, alignItems: "flex-start" }}>
+  {[["bell", "Notificações"], ["pin", "Localização"], ["camera", "Câmera"]].map(([icon, nome]) => <div key={icon} className="col" style={{ justifyItems: "center", gap: 18 }}><PermissionDial icon={icon} on={on.includes(icon)} count={icon === "bell" ? 3 : undefined} /><Button variant="secondary" size="sm" aria-pressed={on.includes(icon)} onClick={() => setOn(on.includes(icon) ? on.filter((x) => x !== icon) : [...on, icon])}>{nome}</Button></div>)}
+  <PermissionDial done /></div>; }
+mount(<Demo />);`];
+P.PermissionRow = [350, T`function Demo() { const [sim, setSim] = React.useState(true); return <div className="col" style={{ width: 340, gap: 14 }}>
+  <PermissionRow icon="bell" label="Notificações" allowed={sim} onChange={setSim} /><PermissionRow icon="pin" label="Localização" /><PermissionRow icon="camera" label="Câmera" busy /></div>; }
+mount(<Demo />);`];
+P.StepDots = [120, T`function Demo() { const [n, setN] = React.useState(1); return <div className="row" style={{ gap: 28 }}><StepDots step={n} total={3} /><Button variant="secondary" size="sm" onClick={() => setN((n % 3) + 1)}>Próxima</Button><StepDots step={4} total={5} /></div>; }
+mount(<Demo />);`];
+P.PermissionFlow = [680, T`const ETAPAS = ${PERMISSOES};
+mount(<div className="row" style={{ alignItems: "flex-start", gap: 40 }}>
+  <PermissionFlow steps={ETAPAS} onSkip={() => {}} onDone={() => {}} style={{ width: 360 }} />
+  <PermissionFlow steps={ETAPAS} defaultGranted={["avisos", "camera"]} defaultStep={4} doneText="Você já pode começar." onDone={() => {}} style={{ width: 360 }} />
+</div>);`];
+P.Keypad = [600, T`function Demo() {
+  const [codigo, setCodigo] = React.useState(""), [estado, setEstado] = React.useState("idle");
+  const confere = (c) => { setEstado("verifying"); setTimeout(() => setEstado(c === "739204" ? "success" : "error"), 1100); };
+  return <div className="col" style={{ boxSizing: "border-box", width: 356, padding: 28, gap: 22, justifyItems: "center", borderRadius: "var(--radius-2xl)", boxShadow: "var(--shadow-raised-lg)" }}>
+    <div className="col" style={{ gap: 4, textAlign: "center" }}><span className="text-heading-sm">Digite o código</span><span className="text-caption ob-muted">Aqui, o certo é 739204.</span></div>
+    <div style={{ width: "100%", height: 82 }}><OtpInput align="center" value={codigo} status={estado} errorMessage="Código incorreto" onChange={(c) => { setCodigo(c); if (c) setEstado("idle"); }} onComplete={confere} /></div>
+    <Keypad length={6} value={codigo} disabled={estado === "verifying" || estado === "success"} onChange={(c) => { setCodigo(c); setEstado("idle"); }} onComplete={confere} action={{ icon: "fingerprint", label: "Usar a digital", onClick: () => { setCodigo("739204"); setEstado("success"); } }} />
+  </div>;
+}
+mount(<div className="row" style={{ gap: 48, alignItems: "flex-start", padding: 12 }}><Demo /><div className="col" style={{ gap: 36, width: 300 }}>
+  <Keypad letters={false} length={4} aria-label="PIN" />
+  <Keypad letters={false} disabled aria-label="PIN, esperando" />
+</div></div>);`];
+P.ArcSlider = [660, T`const O_QUE = { luz: { label: "Brilho", icon: "sun", detail: "Luz quente", unit: "%", step: 5 }, clima: { label: "Temperatura", detail: "Dentro, 27°", min: 16, max: 30, format: (n) => n + "°" } };
+function Demo() {
+  const [qual, setQual] = React.useState("luz"), [v, setV] = React.useState({ luz: 40, clima: 22 }), [liga, setLiga] = React.useState({ luz: true, clima: true });
+  return <div className="col" style={{ boxSizing: "border-box", width: 356, padding: 28, gap: 26, justifyItems: "center", borderRadius: "var(--radius-2xl)", boxShadow: "var(--shadow-raised-lg)" }}>
+    <SegmentedControl fullWidth aria-label="O que ajustar" value={qual} onChange={setQual} options={[{ value: "luz", label: "Luz" }, { value: "clima", label: "Clima" }]} />
+    <ArcSlider key="arco" {...O_QUE[qual]} value={v[qual]} onChange={(n) => setV({ ...v, [qual]: n })} off={!liga[qual]} />
+    <div style={{ width: "100%" }}><Switch placement="end" label="Sala" description={qual === "luz" ? "Luz do teto" : "Ar-condicionado"} checked={liga[qual]} onChange={(e) => setLiga({ ...liga, [qual]: e.target.checked })} /></div>
+  </div>;
+}
+mount(<div className="row" style={{ gap: 48, alignItems: "flex-start", padding: 12 }}><Demo /><div className="col" style={{ gap: 28 }}>
+  <ArcSlider size="sm" label="Volume" icon="volume" defaultValue={75} unit="%" />
+  <ArcSlider size="sm" label="Ventilador" defaultValue={2} max={3} off />
+</div><div className="col" style={{ gap: 28 }}>
+  <ArcSlider size="sm" label="Pausa" defaultValue={15} max={60} step={5} unit="min" detail="Por dia" />
+  <ArcSlider size="sm" label="Volume máximo" defaultValue={60} unit="%" disabled />
+</div></div>);`];
+P.PricingTable = [1190, T`const PLANOS = [
+  { id: "inicio", name: "Início", description: "Para projetos pessoais", icon: "person", price: { month: 12, year: 10 }, text: "Para começar pequeno e crescer no seu ritmo.", features: ["1 projeto ativo", "Relatórios básicos", "Ajuda da comunidade", "Modelos prontos"] },
+  { id: "pro", name: "Pro", description: "Para quem vive disso", icon: "bolt", badge: "Popular", featured: true, price: { month: 24, year: 19 }, seats: { max: 10 }, features: ["Projetos sem limite", "Relatórios avançados", "Atendimento prioritário", "Domínio próprio"] },
+  { id: "equipe", name: "Equipe", description: "Para times que crescem", icon: "people", price: { month: 49, year: 39 }, seats: { min: 3, max: 50 }, features: ["Tudo do Pro", "Espaços compartilhados", "Papéis e permissões", "Gerente dedicado"] },
+];
+mount(<div className="col" style={{ gap: 48 }}>
+  <PricingTable plans={PLANOS} currency="BRL" onChoose={() => {}} />
+  <PricingTable plans={PLANOS} currency="BRL" defaultPeriod="year" layout="carousel" aria-label="Planos, no celular" onChoose={() => {}} style={{ width: 390, justifySelf: "center" }} />
+</div>);`];
 P.StatCard = [560, T`const MESES = ["jul", "ago", "set", "out", "nov", "dez"];
 mount(<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 230px), 1fr))", gap: 24 }}>
-  <StatCard label="Nota de segurança" value={82} change={6} changeUnit="pontos" period="em 30 dias" chart={<TrendChart compact label="Nota de segurança por mês" labels={MESES} current={[64, 66, 71, 70, 76, 82]} unit="pontos" initialPoint={5} />} footer="Calculada hoje" />
+  <StatCard label="Nota" value={82} change={6} changeUnit="pontos" period="em 30 dias" chart={<TrendChart compact label="Nota por mês" labels={MESES} current={[64, 66, 71, 70, 76, 82]} unit="pontos" initialPoint={5} />} footer="Calculada hoje" />
   <StatCard label="Senhas fracas" value={12} change={-33} changeUnit="%" period="em 30 dias" betterWhen="lower" chart={<TrendChart compact label="Senhas fracas por mês" labels={MESES} current={[21, 20, 18, 18, 15, 12]} initialPoint={5} />} footer="De 214 senhas" />
   <StatCard label="Senhas repetidas" value={9} change={2} period="em 30 dias" betterWhen="lower" footer="De 214 senhas" />
   <StatCard label="Itens guardados" value={1284} change={0} period="em 30 dias" />
@@ -27,7 +136,7 @@ mount(<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minm
 </div>);`];
 P.TrendChart = [640, T`const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 mount(<div style={{ display: "grid", gap: 36, maxWidth: 640 }}>
-  <TrendChart label="Nota de segurança por mês" labels={MESES} current={[58, 61, 60, 66, null, 69, 72, 71, 75, 74, 79, 82]} previous={[49, 50, 54, 53, 55, 58, 57, 60, 59, 62, 61, 63]} currentLabel="2026" previousLabel="2025" unit="pontos" initialPoint={8} />
+  <TrendChart label="Nota por mês" labels={MESES} current={[58, 61, 60, 66, null, 69, 72, 71, 75, 74, 79, 82]} previous={[49, 50, 54, 53, 55, 58, 57, 60, 59, 62, 61, 63]} currentLabel="2026" previousLabel="2025" unit="pontos" initialPoint={8} />
   <TrendChart compact label="Senhas fracas por mês" labels={MESES} current={[31, 30, 28, 29, 26, 24, 21, 20, 18, 18, 15, 12]} initialPoint={11} />
   <TrendChart label="Senhas vazadas por mês" labels={MESES} current={[]} height={120} />
 </div>);`];

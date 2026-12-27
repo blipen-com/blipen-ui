@@ -71,6 +71,7 @@ export function OtpInput({
   const stamps = useRef([]);
   const delays = useRef([]);
   const counter = useRef(0);
+  const typed = useRef(null);
   if (prevCode.current !== code) {
     const before = prevCode.current;
     const changed = [...code].map((c, i) => c !== before[i]);
@@ -82,6 +83,8 @@ export function OtpInput({
       delays.current[i] = bulk ? (i - first) * 45 : 0;
     });
     prevCode.current = code;
+    if (typed.current !== code) setIdx(Math.min(code.length, length - 1));
+    typed.current = null;
   }
   const active = Math.min(idx, code.length, length - 1);
   const sepAt = separator === true ? Math.floor(length / 2) : typeof separator === "number" ? separator : 0;
@@ -90,6 +93,7 @@ export function OtpInput({
   const showError = status === "error" && errorShown;
   const showRing = !busy && !disabled && (focused || code.length > 0 && code.length < length);
   const commit = (next, nextIdx, user = true) => {
+    typed.current = next;
     if (value === void 0) setInner(next);
     if (next !== code) onChange?.(next);
     setIdx(Math.max(0, Math.min(nextIdx, next.length, length - 1)));
