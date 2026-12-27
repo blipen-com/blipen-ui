@@ -2,6 +2,10 @@
 
 Toda versão publicada tem uma entrada aqui. Números no formato [semver](https://semver.org/lang/pt-BR/): antes da 1.0.0, uma mudança que quebra algo sobe o número do meio.
 
+## 0.1.2
+
+- Peças novas: StatCard, um número com contexto, e TrendChart, um número ao longo do tempo
+
 ## 0.1.1
 
 - Todo envio para a main publica no npm
