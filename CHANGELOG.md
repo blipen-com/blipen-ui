@@ -2,6 +2,10 @@
 
 Toda versão publicada tem uma entrada aqui. Números no formato [semver](https://semver.org/lang/pt-BR/): antes da 1.0.0, uma mudança que quebra algo sobe o número do meio.
 
+## 0.1.3
+
+- Peças novas: ArcSlider, Calendar, Dropzone, FileItem, FileUpload, Keypad, PermissionDial, PermissionFlow, PermissionRow, PricingTable, ScrollSelect e StepDots; e a versão React Native, em native/
+
 ## 0.1.2
 
 - Peças novas: StatCard, um número com contexto, e TrendChart, um número ao longo do tempo
