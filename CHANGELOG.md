@@ -2,6 +2,11 @@
 
 Toda versão publicada tem uma entrada aqui. Números no formato [semver](https://semver.org/lang/pt-BR/): antes da 1.0.0, uma mudança que quebra algo sobe o número do meio.
 
+## 0.1.6
+
+- README curto, com uma página de regras por assunto, em inglês e em português
+- README em português fica em docs/, para o npm mostrar sempre o inglês
+
 ## 0.1.5
 
 - Toda peça traz os comportamentos da página: o anel de foco não aparece mais com o mouse quando a página só tem Switch, Calendar, AlertDialog e outras
