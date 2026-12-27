@@ -102,7 +102,8 @@ test("clicar no arquivo mostra a imagem ou o texto na janela, e o PDF em uma aba
   // clicar em cima do nome também abre
   const r = (await linha("foto.png").locator(".ob-arquivo__nome").boundingBox())!; await page.mouse.click(r.x + 10, r.y + 8);
   const janela = page.getByRole("dialog", { name: "foto.png" }), foto = janela.getByRole("img", { name: "foto.png" }); await expect(foto).toBeVisible();
-  await expect.poll(() => foto.evaluate((c) => [...(c as HTMLCanvasElement).getContext("2d")!.getImageData(5, 5, 1, 1).data].join())).toBe("0,170,0,255");
+  // lê a cor em uma cópia nova a cada vez: ler várias vezes o mesmo canvas faz o Chrome reclamar, e a queixa seria do teste
+  await expect.poll(() => foto.evaluate((c) => { const x = document.createElement("canvas").getContext("2d")!; x.drawImage(c as HTMLCanvasElement, 0, 0); return [...x.getImageData(5, 5, 1, 1).data].join(); })).toBe("0,170,0,255");
   const f = (await foto.boundingBox())!, tela = page.viewportSize()!; expect(f.width / f.height).toBeCloseTo(1600 / 2400, 2); expect(f.y).toBeGreaterThan(0); expect(f.y + f.height).toBeLessThan(tela.height);
   await page.keyboard.press("Escape"); await expect(janela).toHaveCount(0); await expect(ver).toBeFocused();
   await linha("falso.pdf").getByRole("button", { name: "Ver: falso.pdf", exact: true }).click(); expect(await page.evaluate(() => (window as unknown as { abas: string[] }).abas)).toEqual(["application/pdf"]);
