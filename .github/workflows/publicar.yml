@@ -1,24 +1,54 @@
-# Publica no npm quando um lançamento é criado no GitHub. A prova de identidade é a do próprio GitHub (OIDC):
-# não existe chave do npm guardada aqui. O npm precisa ter este arquivo cadastrado como publicador confiável do pacote.
+# Todo envio para a main publica uma versão no npm: testes, número da versão, publicação.
+# A prova de identidade é a do próprio GitHub (OIDC): não existe chave do npm guardada aqui.
+# O npm tem este arquivo e o ambiente "npm" cadastrados como publicador confiável do pacote.
 name: Publicar
 on:
-  release: { types: [published] }
+  push: { branches: [main] }
 permissions: { contents: read }
 concurrency: { group: publicar, cancel-in-progress: false }
 jobs:
   testes:
     uses: ./.github/workflows/testes.yml
-  publicar:
+  # Escolhe o número e o grava na main, com a entrada no CHANGELOG e a etiqueta. Só este passo pode escrever no
+  # repositório, e ele não instala nada. O envio feito pelo próprio fluxo não dispara o fluxo de novo.
+  versao:
     needs: testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: write }
+    outputs:
+      commit: ${{ steps.grava.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, package-manager-cache: false }
+      - id: grava
+        run: |
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "::notice::Há um envio mais novo na main. Ele publica as duas mudanças."
+            exit 0
+          fi
+          versao="$(node build/versao.mjs)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json CHANGELOG.md
+          git diff --cached --quiet || git commit -m "Versão $versao"
+          git tag "v$versao"
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/v$versao"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  publicar:
+    needs: versao
+    if: needs.versao.outputs.commit != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm
     permissions: { contents: read, id-token: write }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        with: { ref: "${{ needs.versao.outputs.commit }}", persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24, registry-url: "https://registry.npmjs.org", package-manager-cache: false }
       - run: npm install --global npm@12.2.3 # a publicação confiável pede 11.5.1 ou mais novo
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm publish --access public

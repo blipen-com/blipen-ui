@@ -212,9 +212,13 @@ Cada página carrega só as peças que usa. Um botão soma cerca de 13 KB compri
 
 ### Publicar uma versão
 
-1. Suba o número com `npm version <número> --no-git-tag-version` e escreva a entrada no `CHANGELOG.md`.
-2. Leve para `main` com os testes passando.
-3. Crie no GitHub um lançamento com a etiqueta `v<número>`. O fluxo `publicar.yml` roda todos os testes e só então publica, sem chave guardada.
+**Todo envio para `main` publica no npm.** O fluxo `publicar.yml` roda todos os testes e, se passarem, escolhe o número, escreve a entrada no `CHANGELOG.md`, cria a etiqueta e publica, sem chave guardada. Leva alguns minutos.
+
+- **Número:** sobe o último dígito sozinho (0.1.0 → 0.1.1). Para outro número, como em uma mudança que quebra algo, rode antes `npm version <número> --no-git-tag-version` e envie junto.
+- **Lista de mudanças:** usa os títulos dos commits. Para escrever à mão, ponha a entrada `## <número>` no `CHANGELOG.md` antes de enviar.
+- **Enviar sem publicar:** ponha `[skip ci]` na mensagem do último commit do envio. Os testes também não rodam.
+- **Depois de cada publicação,** rode `git pull`: o fluxo grava o número na `main`.
+- **Um teste falhou:** nada é publicado. Corrija e envie de novo.
 
 ## Licença e avisos
 

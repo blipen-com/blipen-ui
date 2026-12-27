@@ -14,7 +14,5 @@ for (const f of readdirSync(join(raiz, "dist"), { recursive: true }).map((f) => 
 if (process.env.npm_command === "publish") {
   if (pkg.private) faltas.push("o pacote ainda está com private: true (npm pkg delete private)");
   if (!readFileSync(join(raiz, "CHANGELOG.md"), "utf8").includes(`\n## ${pkg.version}\n`)) faltas.push(`falta a versão ${pkg.version} no CHANGELOG.md`);
-  const etiqueta = process.env.GITHUB_REF_TYPE === "tag" ? process.env.GITHUB_REF_NAME : null;
-  if (etiqueta && etiqueta !== "v" + pkg.version) faltas.push(`a etiqueta ${etiqueta} não é v${pkg.version}`);
 }
 if (faltas.length) { console.error("Não dá para publicar:\n- " + faltas.join("\n- ")); process.exit(1); }
