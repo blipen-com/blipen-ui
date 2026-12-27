@@ -6,9 +6,9 @@ test("PricingTable: escolhe o período, as pessoas e o plano", async ({ page }) 
   await page.setViewportSize({ width: 900, height: 1200 });
   await page.goto("/pecas/PricingTable"); await hidratada(page);
   const fileira = page.locator(".ob-precos").first(), carrossel = page.locator(".ob-precos").nth(1), frente = carrossel.locator("[data-frente]");
-  // em fileira, todos se usam; no carrossel, só o da frente
+  // em fileira, todos se usam; no carrossel, só o da frente, e isso só depois que a peça mede a própria largura: por isso a espera
   const parados = (t: typeof fileira) => t.locator(".ob-preco").evaluateAll((l) => l.map((e) => (e as HTMLElement).inert));
-  expect(await parados(fileira)).toEqual([false, false, false]); expect(await parados(carrossel)).toEqual([true, false, true]);
+  await expect.poll(() => parados(carrossel)).toEqual([true, false, true]); expect(await parados(fileira)).toEqual([false, false, false]);
   await fileira.getByText("Anual", { exact: true }).click();
   await expect(fileira.getByText("Cobrança anual · economia de R$ 24")).toBeVisible();
   await frente.getByRole("slider").focus(); for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
