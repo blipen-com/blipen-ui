@@ -172,7 +172,7 @@ export function proxy(pedido: NextRequest) {
   const nonce = btoa(crypto.randomUUID()), dev = process.env.NODE_ENV !== "production";
   const politica = [
     "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`, "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:", "font-src 'self'", `connect-src 'self'${dev ? " ws:" : ""}`, "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
+    "img-src 'self' data:", "media-src 'self' blob:", "font-src 'self'", `connect-src 'self'${dev ? " ws:" : ""}`, "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
   ].join("; ");
   const headers = new Headers(pedido.headers);
   headers.set("content-security-policy", politica);

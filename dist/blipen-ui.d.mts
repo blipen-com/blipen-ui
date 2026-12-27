@@ -406,6 +406,8 @@ type FileInfo = {
     secondsLeft?: number;
 };
 export type FileItemProps = FileInfo & {
+    /** O que o clique na linha faz. Sem ele, a peça mostra o que sabe: imagem e texto em uma janela; PDF, vídeo e áudio em uma aba */
+    onOpen?: () => void;
     onRemove?: () => void;
     /** Mostra o botão de tentar de novo quando o envio falha */
     onRetry?: () => void;
@@ -417,6 +419,8 @@ export type FileEntry = FileInfo & { id: string };
 export type FileUploadProps = Pick<DropzoneProps, "accept" | "maxSize" | "multiple" | "disabled" | "label" | "hint" | "error" | "onReject"> & {
     files?: readonly FileEntry[];
     onAdd?: (files: File[]) => void;
+    /** No lugar do que a linha faz ao clicar */
+    onOpen?: (id: string) => void;
     onRemove?: (id: string) => void;
     onRetry?: (id: string) => void;
     /** `null` tira o título */
@@ -1220,6 +1224,8 @@ export type PermissionDialProps = Omit<ComponentPropsWithoutRef<"span">, "childr
   icon?: IconName;
   /** A permissão foi dada */
   on?: boolean;
+  /** O pedido foi negado: o ícone se cala e fica riscado. Com `on`, vale o `on` */
+  denied?: boolean;
   /** Um número pequeno ao lado do ícone, à vista quando está ligado */
   count?: number;
   /** Acabou: o traço fecha o círculo e o ícone vira um certo */
@@ -1266,7 +1272,7 @@ export type PermissionFlowProps = {
   /** A etapa em que começa, a partir de 1. Uma a mais que o total abre no resumo */
   defaultStep?: number;
   onChange?: (granted: string[]) => void;
-  /** Faz o pedido ao aparelho. A chave só liga se a resposta for true. Sem ele, liga na hora */
+  /** Faz o pedido ao aparelho. A chave só liga se a resposta for true; senão, o ícone fica riscado. Sem ele, liga na hora */
   onRequest?: (id: string) => boolean | Promise<boolean>;
   /** Mostra "Pular", que sai do fluxo */
   onSkip?: (granted: readonly string[]) => void;

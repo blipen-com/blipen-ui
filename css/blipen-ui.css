@@ -1178,11 +1178,10 @@ html:not([data-ponteiro]) .ob-arco__campo:focus-visible + .ob-arco__disco .ob-ar
 @media (prefers-reduced-motion: reduce) { .ob-arco :is(.ob-arco__bola, .ob-arco__bola > b, .ob-arco__ponta, .ob-arco__riscos--cheios, .ob-arco__valor > span, .ob-arco__nome > svg) { transition: none; } }
 
 /* ---------- Dropzone, FileItem e FileUpload ---------- */
-/* A área é um sulco com um botão redondo no meio. O arquivo chega perto: o tracejado acorda e o botão pende para ele. Em cima: a área
+/* A área é um sulco com um botão redondo no meio. O arquivo chega perto: o sulco afunda mais e o botão pende para ele. Em cima: a área
    afunda e cresce, e o botão sobe. Solto: o arquivo voa até o botão, que afunda para engolir. */
 .ob-solta { --puxa-x: 0px; --puxa-y: 0px; position: relative; z-index: 1; isolation: isolate; min-width: 0; color: var(--color-ink); }
 .ob-solta__area { position: relative; display: grid; box-sizing: border-box; justify-items: center; align-content: center; width: 100%; min-height: 172px; margin: 0; padding: 24px 28px 22px; border: 0; border-radius: var(--radius-lg); background: var(--color-page); box-shadow: var(--shadow-inset); color: inherit; font: inherit; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: box-shadow var(--duration-standard) ease, scale var(--duration-calm) var(--ease-out); }
-.ob-solta__area::after { content: ""; position: absolute; inset: 9px; border: 1.5px dashed var(--color-border-strong); border-radius: 15px; pointer-events: none; transition: border-color var(--duration-standard) ease; }
 .ob-solta__disco { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 14px; border-radius: 999px; background: var(--color-page); box-shadow: var(--shadow-raised-sm), var(--sem-dentro); color: var(--color-muted); transition: box-shadow var(--duration-standard) ease, color var(--duration-standard) ease, translate var(--duration-calm) var(--ease-out), scale var(--duration-calm) var(--ease-out); }
 .ob-solta__nome { display: grid; justify-items: center; font-size: 15px; font-weight: 600; line-height: 22px; letter-spacing: -0.01em; }
 .ob-solta__nome > span { grid-area: 1 / 1; transition: opacity var(--duration-quick) ease, translate var(--duration-calm) var(--ease-out); }
@@ -1191,10 +1190,9 @@ html:not([data-ponteiro]) .ob-arco__campo:focus-visible + .ob-arco__disco .ob-ar
 .ob-solta__toque { display: none; }
 @media (hover: none) { .ob-solta__mouse { display: none; } .ob-solta__toque { display: inline; } }
 .ob-solta__area:hover:not(:disabled) .ob-solta__disco { box-shadow: var(--shadow-card), var(--sem-dentro); color: var(--color-accent); }
-.ob-solta[data-onde] .ob-solta__area::after { border-color: color-mix(in srgb, var(--color-primary) 45%, transparent); }
+.ob-solta[data-onde] .ob-solta__area { box-shadow: var(--shadow-inset-focus); }
 .ob-solta[data-onde] .ob-solta__disco { color: var(--color-primary); translate: var(--puxa-x) var(--puxa-y); }
 .ob-solta[data-onde="sobre"] .ob-solta__area.ob-solta__area { box-shadow: var(--shadow-inset-focus); scale: 1.02; }
-.ob-solta[data-onde="sobre"] .ob-solta__area::after { border-color: var(--color-primary); }
 .ob-solta[data-onde="sobre"] .ob-solta__disco { box-shadow: var(--shadow-card), var(--sem-dentro); translate: var(--puxa-x) calc(var(--puxa-y) - 4px); scale: 1.06; }
 .ob-solta[data-onde="sobre"] [data-vez="parado"] { opacity: 0; translate: 0 -6px; }
 .ob-solta[data-onde="sobre"] [data-vez="sobre"] { opacity: 1; translate: none; }
@@ -1202,7 +1200,7 @@ html:not([data-ponteiro]) .ob-arco__campo:focus-visible + .ob-arco__disco .ob-ar
 .ob-solta[data-disabled] .ob-solta__area { color: var(--color-muted); cursor: default; }
 .ob-solta[data-disabled] .ob-solta__disco { box-shadow: none; }
 /* o arquivo no ar, com a sombra do que flutua */
-.ob-solta__voo { position: absolute; z-index: 2; top: -36px; left: -29px; display: grid; place-items: center; width: 58px; height: 72px; border-radius: var(--radius-sm); background: var(--color-overlay); box-shadow: var(--shadow-popover); color: var(--color-ink); pointer-events: none; }
+.ob-solta__voo { position: absolute; z-index: 2; top: -36px; left: -29px; display: grid; grid-template: 100% / 100%; place-items: center; width: 58px; height: 72px; border-radius: var(--radius-sm); background: var(--color-overlay); box-shadow: var(--shadow-popover); color: var(--color-ink); pointer-events: none; }
 .ob-solta__voo canvas:not([hidden]) { display: block; width: 100%; height: 100%; min-height: 0; border-radius: inherit; object-fit: cover; }
 /* o que não entrou abre a mesma gaveta dos campos: a área vira a tampa */
 .ob-solta::before { content: ""; position: absolute; z-index: -1; inset: -5px; border-radius: calc(var(--radius-lg) + 5px); background: var(--color-danger-soft); box-shadow: var(--shadow-inset-sm); opacity: 0; transition: opacity 240ms ease; pointer-events: none; }
@@ -1219,7 +1217,19 @@ html:not([data-ponteiro]) .ob-arco__campo:focus-visible + .ob-arco__disco .ob-ar
 .ob-arquivo p { margin: 0; }
 .ob-arquivo__texto { grid-column: 2; }
 .ob-arquivo__acoes { grid-column: 3; }
-.ob-arquivo__marca { display: grid; place-items: center; width: 44px; height: 44px; }
+.ob-arquivo__marca { display: grid; grid-template: 100% / 100%; place-items: center; width: 44px; height: 44px; }
+/* o arquivo que se abre: a linha inteira se toca, e o que ela já tinha de ação fica por cima. Sobe um degrau sob o ponteiro e afunda ao apertar */
+.ob-arquivo { position: relative; box-shadow: var(--shadow-raised-sm), var(--sem-dentro); transition: box-shadow var(--duration-standard) var(--ease-out); }
+.ob-arquivo__abre { position: absolute; inset: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ob-arquivo__abre:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.ob-arquivo > :is(.ob-arquivo__marca, .ob-arquivo__texto) { pointer-events: none; }
+.ob-arquivo__acoes { position: relative; }
+.ob-arquivo:has(> .ob-arquivo__abre:hover) { box-shadow: var(--shadow-card), var(--sem-dentro); }
+.ob-arquivo:has(> .ob-arquivo__abre:active) { box-shadow: var(--sem-fora), var(--shadow-inset-sm); }
+.ob-visor .ui-dlgc__title { overflow-wrap: anywhere; }
+.ob-visor .ui-dlgc__body > :is(canvas, img) { display: block; width: auto; height: auto; max-width: 100%; max-height: max(160px, calc(100dvh - 220px)); margin: 0 auto; border-radius: var(--radius-sm); }
+.ob-visor pre { box-sizing: border-box; max-height: max(160px, calc(100dvh - 220px)); margin: 0; padding: 16px 18px; overflow: auto; border-radius: var(--radius-lg); box-shadow: var(--shadow-inset-sm); color: var(--color-ink); font-family: var(--font-mono); font-size: 13px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ob-visor pre:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
 .ob-arquivo__marca :is(img, canvas):not([hidden]) { display: block; width: 100%; height: 100%; border-radius: var(--radius-sm); object-fit: cover; }
 .ob-arquivo__texto { min-width: 0; transition: translate var(--duration-slow) var(--ease-out); }
 .ob-arquivo__nome { display: flex; align-items: baseline; font-size: 14px; font-weight: 600; line-height: 20px; letter-spacing: -0.01em; white-space: nowrap; }
@@ -1269,7 +1279,7 @@ html:not([data-ponteiro]) .ob-arco__campo:focus-visible + .ob-arco__disco .ob-ar
 .ob .ob-envio .ob-envio__fim.ob-envio__fim { width: 100%; margin-top: 22px; }
 .ob .ob-envio .ob-envio__fim.ob-envio__fim.ob-envio__fim[data-feito] { box-shadow: var(--sem-fora), var(--shadow-inset-sm); cursor: default; }
 @media (prefers-reduced-motion: reduce) {
-  :is(.ob-solta, .ob-arquivo) :is(span, div, svg, button, p), .ob-solta__area::after, .ob-solta::before { transition: none !important; animation: none !important; }
+  :is(.ob-solta, .ob-arquivo) :is(span, div, svg, button, p), .ob-solta::before { transition: none !important; animation: none !important; }
   .ob-solta[data-onde] .ob-solta__disco, .ob-solta[data-onde="sobre"] .ob-solta__area { translate: none; scale: none; }
 }
 
@@ -1294,6 +1304,20 @@ html:not([data-ponteiro]) .ob-arco__campo:focus-visible + .ob-arco__disco .ob-ar
 .ob-sinal[data-acorda][data-icone="camera"] .ob-dial__icone svg { animation: none; }
 .ob-sinal[data-acorda][data-icone="camera"] .ob-dial__icone circle { transform-box: fill-box; transform-origin: center; animation: ob-sinal-obturador var(--duration-slow) ease; }
 .ob-sinal[data-acorda][data-icone="camera"] .ob-sinal__luz { animation: ob-sinal-flash calc(var(--duration-slow) * 2) ease-out var(--duration-quick); }
+/* negada: o avesso do acordar. O ícone se cala, em cinza, e um risco o corta. O primeiro traço, da cor do disco, abre o vão */
+.ob-sinal__risco { position: absolute; inset: 0; overflow: visible; fill: none; stroke-linecap: round; }
+.ob-sinal__risco path { stroke: var(--color-page); stroke-width: 2.6; stroke-dasharray: 1 2; }
+.ob-sinal__risco path + path { stroke: currentColor; stroke-width: 1.9; }
+.ob-sinal[data-cala] .ob-sinal__risco path { animation: ob-sinal-risca var(--duration-slow) var(--ease-out) var(--duration-slow) backwards; }
+.ob-sinal[data-cala] .ob-dial__icone > svg:first-child { animation: ob-sinal-encolhe calc(var(--duration-slow) * 1.4) ease-in-out; }
+.ob-sinal[data-cala][data-icone="bell"] .ob-dial__icone > svg:first-child { transform-origin: 50% 12%; animation-name: ob-sinal-abafa; }
+.ob-sinal[data-cala][data-icone="pin"] .ob-dial__icone > svg:first-child { transform-origin: 50% 88%; animation-name: ob-sinal-tomba; }
+.ob-sinal[data-cala][data-icone="camera"] .ob-dial__icone > svg:first-child circle { transform-box: fill-box; transform-origin: center; animation: ob-sinal-lente calc(var(--duration-slow) * 1.8) var(--ease-out); }
+@keyframes ob-sinal-risca { from { stroke-dashoffset: 1.1; opacity: 0; } 1% { opacity: 1; } }
+@keyframes ob-sinal-encolhe { 40% { transform: scale(0.93); } }
+@keyframes ob-sinal-abafa { 18% { transform: rotate(9deg); } 42% { transform: rotate(-7deg); } 62% { transform: rotate(2deg); } }
+@keyframes ob-sinal-tomba { 0% { transform: translateY(-14px); animation-timing-function: ease-in; } 28% { transform: none; } 44% { transform: translateY(-4px) rotate(7deg); } 66% { transform: rotate(17deg); } 84% { transform: rotate(-3deg); } }
+@keyframes ob-sinal-lente { 35%, 60% { transform: scale(0.12); } }
 @keyframes ob-sinal-luz { 30% { opacity: 0.34; } }
 @keyframes ob-sinal-flash { 18% { opacity: 0.8; } }
 @keyframes ob-sinal-cresce { from { transform: scale(0.72); } }
@@ -1341,7 +1365,7 @@ html:not([data-ponteiro]) .ob-arco__campo:focus-visible + .ob-arco__disco .ob-ar
 @keyframes ob-fluxo-certo { from { opacity: 0; scale: 0.4; } }
 .ob-fluxo__pe { display: grid; justify-items: center; align-content: end; gap: 20px; min-height: 90px; padding: 0 24px; }
 @media (prefers-reduced-motion: reduce) {
-  .ob-sinal[data-acorda][data-icone] *, .ob-permissao__estado[data-entra], .ob-fluxo__conta[data-entra], .ob-fluxo__resumo[data-entra] :is(li, .ob-fluxo__certo) { animation: none; }
+  .ob-sinal.ob-sinal:is([data-acorda], [data-cala])[data-icone][data-icone] .ob-dial__knob *, .ob-permissao__estado[data-entra], .ob-fluxo__conta[data-entra], .ob-fluxo__resumo[data-entra] :is(li, .ob-fluxo__certo) { animation: none; }
   .ob-sinal .ob-dial__icone, .ob-sinal .ob-sinal__conta.ob-sinal__conta, .ob-permissao > svg, .ob-permissao__estado, .ob-pontos i, .ob-fluxo__trilho, .ob-fluxo__etapa[data-fora] { transition: none; }
 }
 

@@ -1,4 +1,6 @@
 import type { PropsWithChildren } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { LocaleRoot, type LocaleTag } from '../idiomas/i18n';
 import { CamadaDeCima } from '../interno/Sobreposta';
@@ -22,9 +24,14 @@ export function BlipenUI({ preferencia, aoMudarTema, locale, funcoes, children }
     <LocaleRoot locale={locale}>
       <TemaProvider preferencia={preferencia} aoMudar={aoMudarTema}>
         <FuncoesProvider funcoes={funcoes}>
-          <CamadaDeCima>{children}</CamadaDeCima>
+          {/* A raiz dos gestos fica por fora das telas. Dentro de uma rolagem, no Android, ela não a impediria de levar o dedo de quem gira uma peça. */}
+          <GestureHandlerRootView style={estilos.tudo}>
+            <CamadaDeCima>{children}</CamadaDeCima>
+          </GestureHandlerRootView>
         </FuncoesProvider>
       </TemaProvider>
     </LocaleRoot>
   );
 }
+
+const estilos = StyleSheet.create({ tudo: { flex: 1 } });

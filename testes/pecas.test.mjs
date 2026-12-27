@@ -89,6 +89,8 @@ test("Dropzone, FileItem e FileUpload: o que entra, o que sai e o texto em cada 
   for (const [n, espera] of [["foto.png", ["foto", ".png"]], ["LEIA-ME", ["LEIA-ME", ""]], [".env", [".env", ""]], ["a.b.tar", ["a.b", ".tar"]], ["ata 12. reunião geral", ["ata 12. reunião geral", ""]]]) assert.deepEqual(separa(n), espera);
   const { familia } = await import("../dist/interno/arquivos.mjs");
   for (const [n, type, espera] of [["a.PNG", "", "image"], ["a.pdf", "", "pdf"], ["a.b.xlsx", "", "sheet"], ["a.key", "", "slides"], ["a.pem", "", "key"], ["a.tar.gz", "", "zip"], ["png", "", "file"], ["foto", "image/webp", "image"], ["a.xyz", "audio/x", "audio"], ["a.constructor", "", "file"], ["LEIA-ME", "", "file"]]) assert.equal(familia(n, type), espera, n);
+  const { comoAbre } = await import("../dist/interno/arquivos.mjs"), f = (type = "") => new Blob(["a"], { type });
+  for (const [n, arq, src, espera] of [["a.png", f(), , "imagem"], ["a.png", , , null], ["a.png", , "/a.png", "imagem"], ["a.pdf", , "/capa.png", null], ["a.pdf", f(), "/capa.png", "aba"], ["a.mp4", f(), , "aba"], ["a.json", f(), , "texto"], ["a.csv", f(), , "texto"], ["LEIA-ME", f("text/plain"), , "texto"], ["a.docx", f(), , null], ["a.zip", f(), , null], ["a.pem", f("text/plain"), , null]]) assert.equal(comoAbre(n, arq, src), espera, n);
   const l = (s) => [...s].map((id) => ({ id })), ve = (v) => v.map((x) => (x.sai ? x.file.id : x.file.id.toUpperCase())).join("");
   const um = vista([], l("abcd")), dois = vista(um, l("ad")), tres = vista(dois, l("ade"));
   assert.equal(ve(um), "ABCD"); assert.equal(ve(dois), "AbcD"); assert.equal(ve(tres), "AbcDE"); assert.equal(ve(vista(tres, l("abde"))), "ABcDE"); assert.equal(ve(vista(um, [])), "abcd");

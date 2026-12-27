@@ -39,6 +39,7 @@ export { LocaleRoot, type LocaleRootProps } from './pecas/LocaleRoot';
 export { Acoes, NavItem, type NavItemProps } from './pecas/NavItem';
 export { OtpInput, type OtpInputProps } from './pecas/OtpInput';
 export { ProgressBar, type ProgressBarProps } from './pecas/ProgressBar';
+export { ScrollSelect, type ScrollSelectProps } from './pecas/ScrollSelect';
 export { SegmentedControl, type SegmentedControlProps, type SegmentedOption } from './pecas/SegmentedControl';
 export { Select, type SelectOption, type SelectProps } from './pecas/Select';
 export { Separator, type SeparatorProps } from './pecas/Separator';

@@ -2,6 +2,7 @@
 // A área sente o arquivo antes de ele chegar: acorda quando ele se aproxima, cresce quando ele está em cima e o engole quando ele cai.
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@ui/button-clean";
+import { Dialog } from "@ui/dialog-clean";
 import { IconButton } from "@ui/icon-button-clean";
 import { ICONS } from "./icons.jsx";
 import { formatNumber, getLocale, isRtl, t, useLocale } from "./i18n.jsx";
@@ -76,22 +77,23 @@ export const familia = (nome, type = "") => {
 const LADO = 144, VISTAS = new WeakMap();
 let fila = Promise.resolve();
 const peloEndereco = (file) => new Promise((ok, nao) => { const l = new FileReader(); l.onerror = nao; l.onload = () => { const i = new Image(); i.onload = () => ok(i); i.onerror = nao; i.src = l.result; }; l.readAsDataURL(file); });
-async function encolhe(file) {
-  // SVG só abre pelo segundo caminho
-  const img = await createImageBitmap(file).catch(() => peloEndereco(file)), { width: w, height: h } = img, k = LADO / Math.min(w, h);
+// SVG só abre pelo segundo caminho
+const abreImagem = (file) => createImageBitmap(file).catch(() => peloEndereco(file));
+async function encolhe(file, v) {
+  const img = await abreImagem(file), { width: w, height: h } = img, k = LADO / Math.min(w, h);
   const c = document.createElement("canvas"), x = c.getContext("2d");
-  c.width = Math.min(w * k, LADO * 1.5); c.height = Math.min(h * k, LADO * 1.5);
+  c.width = Math.min(w * k, LADO * 1.5); c.height = Math.min(h * k, LADO * 1.5); v.w = w; v.h = h;
   x.imageSmoothingQuality = "high"; x.drawImage(img, (c.width - w * k) / 2, (c.height - h * k) / 2, w * k, h * k); img.close?.();
   return c;
 }
 /** A miniatura de um arquivo de imagem: `pronta` quando já existe. O que o navegador não abre (HEIC fora do Safari) fica sem. */
 function miniatura(file) {
   let v = VISTAS.get(file);
-  if (!v) { VISTAS.set(file, (v = { pronta: null })); v.espera = fila = fila.then(() => encolhe(file)).then((c) => { v.pronta = c; }, () => {}); }
+  if (!v) { VISTAS.set(file, (v = { pronta: null })); v.espera = fila = fila.then(() => encolhe(file, v)).then((c) => { v.pronta = c; }, () => {}); }
   return v;
 }
 /** A imagem do arquivo ou, enquanto ela não vem e em tudo o que não é imagem, o ícone da família. */
-function Marca({ nome, file, src, size = 26 }) {
+function Marca({ nome, file, src, size = 26, aoVer }) {
   const kind = familia(nome, file?.type), foto = !src && kind === "image" && typeof Blob !== "undefined" && file instanceof Blob ? file : null;
   const tela = useRef(null), img = useRef(null), [vista, setVista] = useState(null), [ruim, setRuim] = useState(null);
   useLayoutEffect(() => {
@@ -100,7 +102,7 @@ function Marca({ nome, file, src, size = 26 }) {
     const m = miniatura(foto), mostra = (entra) => {
       const c = tela.current;
       if (!vale || !c || !m.pronta) return;
-      c.width = m.pronta.width; c.height = m.pronta.height; c.getContext("2d").drawImage(m.pronta, 0, 0); setVista(foto);
+      c.width = m.pronta.width; c.height = m.pronta.height; c.getContext("2d").drawImage(m.pronta, 0, 0); setVista(foto); aoVer?.(foto);
       if (entra && !quieto()) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease" });
     };
     if (m.pronta) mostra(false); else m.espera.then(() => mostra(true));
@@ -225,6 +227,45 @@ export function Dropzone({
   );
 }
 
+/* ---------- Ver o arquivo ---------- */
+const LETRAS = 200000, MAIOR = 2400;
+const LEGIVEL = /\.(txt|md|csv|tsv|log)$/i;
+/** Como o arquivo se abre: "imagem" e "texto" na janela, "aba" no visor do navegador, ou nada. Chave e certificado não se mostram. */
+export function comoAbre(nome, file, src) {
+  const k = familia(nome, file?.type), local = typeof Blob !== "undefined" && file instanceof Blob;
+  if (src ? k === "image" || (k === "file" && !local) : k === "image" && local) return "imagem";
+  if (!local || k === "key") return null;
+  if (k === "code" || LEGIVEL.test(nome) || (k === "text" && file.type === "text/plain")) return "texto";
+  return ["pdf", "video", "audio"].includes(k) ? "aba" : null;
+}
+// O tipo é posto aqui, e nunca lido do arquivo: um .pdf que se diz página da web não roda como uma.
+const TIPOS = { pdf: "application/pdf", mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm", mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav", ogg: "audio/ogg", flac: "audio/flac", aac: "audio/aac" };
+function naAba(nome, file) {
+  const k = familia(nome, file.type), dito = /^(video|audio)\/[\w.+-]+$/.test(file.type) ? file.type : null;
+  const url = URL.createObjectURL(new Blob([file], { type: k === "pdf" ? TIPOS.pdf : TIPOS[nome.split(".").pop().toLowerCase()] ?? dito ?? "application/octet-stream" }));
+  open(url, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+/** A imagem inteira, desenhada como a miniatura. O espaço dela já nasce do tamanho certo, para a janela não pular. */
+function Imagem({ file, nome }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const c = ref.current, m = miniatura(file), svg = /svg/.test(file.type) || /\.svg$/i.test(nome), k = Math.min(svg ? 9 : 1, (svg ? 1200 : MAIOR) / Math.max(m.w, m.h));
+    let vale = true;
+    c.width = Math.max(1, m.w * k); c.height = Math.max(1, m.h * k);
+    abreImagem(file).then((img) => {
+      if (vale) { const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, c.width, c.height); if (!quieto()) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease" }); }
+      img.close?.();
+    }, () => {});
+    return () => { vale = false; };
+  }, [file]);
+  return <canvas ref={ref} role="img" aria-label={nome} />;
+}
+function Texto({ file, nome }) {
+  const [texto, setTexto] = useState("");
+  useEffect(() => { let vale = true; file.slice(0, LETRAS).text().then((s) => { if (vale) setTexto(file.size > LETRAS ? s + "…" : s); }, () => {}); return () => { vale = false; }; }, [file]);
+  return <pre tabIndex={0} role="region" aria-label={nome}>{texto}</pre>;
+}
+
 /* ---------- FileItem ---------- */
 // Quanto falta, pela velocidade desde o começo do envio. Só aparece depois de um instante de medida.
 function useFalta(loaded, size, enviando) {
@@ -283,11 +324,14 @@ function Barra({ parte, nome }) {
 const estadoDe = ({ status, error, loaded, size }) => status ?? (error ? "error" : loaded == null || (size != null && loaded >= size) ? "done" : "uploading");
 
 /** Um arquivo: a imagem ou o ícone do tipo, o nome, quanto já foi e o botão de tirar. Enviado, o botão vira um certo; sob o ponteiro, volta a ser um x. */
-export function FileItem({ name, file, size, loaded, status, error, src, secondsLeft, onRemove, onRetry, className, style }) {
+export function FileItem({ name, file, size, loaded, status, error, src, secondsLeft, onOpen, onRemove, onRetry, className, style }) {
   useLocale();
   const estado = estadoDe({ status, error, loaded, size }), enviando = estado === "uploading", [base, tipo] = separa(name);
   const medida = useFalta(loaded, size, enviando), falta = secondsLeft ?? medida;
   const parte = estado === "waiting" ? 0 : estado === "done" ? 1 : size > 0 && loaded != null ? entre(loaded / size, 0, 1) : enviando ? null : 0;
+  // imagem que o navegador não abre não ganha o clique: ela só conta depois de a miniatura aparecer
+  const [vista, setVista] = useState(null), [ve, setVe] = useState(null), modo = comoAbre(name, file, src);
+  const abre = onOpen ? () => onOpen() : modo === "aba" ? () => naAba(name, file) : modo === "texto" || (modo === "imagem" && (src || vista === file)) ? () => setVe(true) : null;
   // o que troca com a peça à vista entra aos poucos
   const [antes, setAntes] = useState(estado), [mudou, setMudou] = useState(false);
   if (antes !== estado) { setAntes(estado); setMudou(true); }
@@ -299,9 +343,10 @@ export function FileItem({ name, file, size, loaded, status, error, src, seconds
     error: [<span key="erro" className="ob-arquivo__erro">{error || t("aui.file.failed")}</span>],
   }[estado].filter(Boolean);
   const troca = <span className="ob-arquivo__troca"><Icone nome="x" /><Icone nome="check" grosso={2.4} /></span>;
-  return (
+  return (<>
     <div className={junta("ob-arquivo", className)} style={style} role="group" aria-label={name} data-estado={estado}>
-      <span className="ob-arquivo__marca" aria-hidden="true"><Marca nome={name} file={file} src={src} /></span>
+      {abre && <button type="button" className="ob-arquivo__abre" aria-label={t("aui.file.open", { name })} aria-haspopup={onOpen || modo === "aba" ? undefined : "dialog"} onClick={abre} />}
+      <span className="ob-arquivo__marca" aria-hidden="true"><Marca nome={name} file={file} src={src} aoVer={setVista} /></span>
       <div className="ob-arquivo__texto">
         <p className="ob-arquivo__nome"><span>{base}</span><span>{tipo}</span>{parte != null && estado !== "error" && <span className="ob-arquivo__parte" aria-hidden="true">{formatNumber(parte, { style: "percent", maximumFractionDigits: 0 })}</span>}</p>
         <p className="ob-arquivo__meta" key={estado} data-entra={mudou || undefined}>{meta.flatMap((m, i) => (i ? [" · ", m] : [m]))}</p>
@@ -313,7 +358,8 @@ export function FileItem({ name, file, size, loaded, status, error, src, seconds
           : <span className="ob-arquivo__botao ob-arquivo__selo" aria-hidden="true">{troca}</span>}
       </div>
     </div>
-  );
+    {ve != null && <Dialog className="ob-visor" size="lg" open={ve} onOpenChange={setVe} title={name} description={total || undefined}>{modo === "texto" ? <Texto file={file} nome={name} /> : src ? <img src={src} alt={name} /> : modo === "imagem" && <Imagem file={file} nome={name} />}</Dialog>}
+  </>);
 }
 
 /* ---------- FileUpload ---------- */
@@ -351,7 +397,7 @@ export function vista(antes, files) {
 
 /** O envio inteiro: título, área, lista e o botão de concluir. Quem usa guarda a lista e faz o envio. */
 export function FileUpload({
-  files = VAZIO, onAdd, onReject, onRemove, onRetry, title, description, label, hint, accept, maxSize, multiple = true, disabled, error, onDone, done = false, doneLabel, doneMessage, className, style, "aria-label": nome,
+  files = VAZIO, onAdd, onReject, onOpen, onRemove, onRetry, title, description, label, hint, accept, maxSize, multiple = true, disabled, error, onDone, done = false, doneLabel, doneMessage, className, style, "aria-label": nome,
 }) {
   useLocale();
   const id = useId(), pronta = useRef(false), estados = useRef(null), [dito, setDito] = useState("");
@@ -376,7 +422,7 @@ export function FileUpload({
       <ul className="ob-envio__lista">
         {linhas.map(({ file: { id, ...resto }, sai }) => (
           <Linha key={id} sai={sai} pronta={pronta} aoSair={() => setLinhas((l) => l.filter((x) => !(x.sai && x.file.id === id)))}>
-            <FileItem {...resto} onRemove={onRemove && (() => onRemove(id))} onRetry={onRetry && (() => onRetry(id))} />
+            <FileItem {...resto} onOpen={onOpen && (() => onOpen(id))} onRemove={onRemove && (() => onRemove(id))} onRetry={onRetry && (() => onRetry(id))} />
           </Linha>
         ))}
       </ul>

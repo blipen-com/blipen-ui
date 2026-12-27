@@ -71,6 +71,8 @@ const SELECT = le('src/select.jsx');
 const FILTROS = le('src/filtros.jsx');
 const MOVIMENTO = le('src/movimento.js');
 const CALENDARIO = le('src/calendario.jsx');
+const RODA = le('src/roda.jsx');
+const GIRO = le('src/giro.js');
 const v = (seletor, prop, em) => valorDe(CSS, seletor, prop, em);
 const n = (seletor, prop, em) => px(v(seletor, prop, em));
 const variavel = new Map([...T.duration.tokens, ...T.ease.tokens].map((t) => [t.name, t.value]));
@@ -537,6 +539,65 @@ pecas.IconButton = {
     bandeja: { dentro: px(valorDe(SEG, '.ui-segc', '--ui-segc-pad')), desliza: movimento(valorDe(SEG, '.ui-segc__pill', 'transition'), 'left', suave), apertada: Number(valorDe(SEG, '.ui-segc[data-pressed]:not([data-variant="underline"]) .ui-segc__pill', 'scale')) },
     // No toque, a regra do espaço dos lados vale também aqui: o vão entre os nomes é o do item, mais os dois lados.
     sublinhado: { vao: px(valorDe(SEG, sublinha, '--ui-segc-gap')), linha: px(valorDe(SEG, `${sublinha} .ui-segc__pill`, 'height')), fio: 0.5 },
+  };
+}
+{
+  // Tudo é uma parte do tamanho da peça (`--roda`), menos as sombras e a letra miúda.
+  const parte = (seletor, prop) => Math.abs(acha(v(seletor, prop), /^calc\(var\(--roda\) \* (-?[\d.]+)\)$/, `a medida "${prop}" de ${seletor}`)[0]);
+  const longe = (seletor) => acha(v(seletor, 'transform'), /translateY\(calc\(var\(--roda\) \* -([\d.]+)\)\)$/, `a distância de ${seletor}`)[0];
+  const folga = (qual) => Number(v(`.ob-roda__${qual}`, '--folga'));
+  for (const [qual, sombra] of [['sulco', '--shadow-dial'], ['aro', '--shadow-raised-sm'], ['poco', '--shadow-inset']]) usa(`.ob-roda__${qual}`, 'box-shadow', `var(${sombra})`, 'ScrollSelect');
+  usa('.ob-roda__risco::before', 'background', 'var(--color-overlay)', 'ScrollSelect');
+  usa('.ob-roda__risco > b', 'background', 'var(--color-primary)', 'ScrollSelect');
+  // A sombra da borda serrilhada é um filtro, e nele o borrão vale o dobro do da caixa.
+  const daBorda = (seletor) => {
+    const partes = [...v(seletor, 'filter').matchAll(/drop-shadow\((-?\d+)px (-?\d+)px (\d+)px var\(--(color-relief-\w+)\)\)/g)];
+    if (partes.length !== 2) falha(`A sombra de "${seletor}" mudou de forma.`);
+    return partes.map(([, x, y, borrao, cor]) => ({ x: Number(x), y: Number(y), borrao: 2 * Number(borrao), cor }));
+  };
+  const [dentes, vale, ponta] = acha(RODA, /const n = (\d+), ponto = [\s\S]*?"M" \+ ponto\((\d+), 0\)[\s\S]*?"Q" \+ ponto\((\d+), k \+ 0\.5\)/, 'a borda serrilhada');
+  // A curva passa no meio do caminho entre os vales e o ponto de controle. A sombra é a de um disco na média dos dentes.
+  const media = (vale + (vale + ponta) / 2) / 200;
+  const noDisco = (lista, roda) => Object.fromEntries(TEMAS.map((tema) => [tema, lista.map((s) => `${s.x}px ${s.y}px ${s.borrao}px ${arredonda((media - vale / 100) * roda * (0.5 - folga('borda')))}px ${noTema(s.cor, tema)}`).join(', ')]));
+  const [riscos] = acha(RODA, /const RISCOS = (\d+);/, 'os riscos da roda');
+  const [esfria] = acha(RODA, /const ESFRIA = (\d+);/, 'o rastro da roda');
+  const [arco, comeco] = acha(GIRO, /const ARCO = (\d+), COMECO = (-\d+);/, 'o arco do giro');
+  const [segue, viaja] = acha(GIRO, /const SEGUE = (\d+), VIAJA = (\d+);/, 'os tempos do giro');
+  const luz = (seletor, padrao, oQue) => (([desloca, borrao]) => ({ desloca, borrao }))(acha(v(seletor, 'box-shadow'), padrao, oQue));
+  const [pequena, media_, grande] = [['muitas'], ['seis'], ['quatro']].map(([q]) => `.ob-roda__poco strong[data-letras="${q}"]`);
+  const fonte = (seletor) => 1 / acha(v(seletor, 'font-size'), /^calc\(var\(--roda\) \/ (\d+)\)$/, 'o número da roda')[0];
+  const espaco = (seletor) => parseFloat(v(seletor, 'letter-spacing'));
+  const daLetra = (seletor) => { const f = n(seletor, 'font-size'); return letra(f, f * Number(v(seletor, 'line-height')), seletor.includes('small') ? v(seletor, 'font-weight') : undefined); };
+  const tamanhos = { md: n('.ob-roda', '--roda'), sm: n('.ob-roda[data-size="sm"]', '--roda') };
+  pecas.ScrollSelect = {
+    tamanhos, riscos, arco, comeco, segue, viaja, esfria,
+    risco: { largura: parte('.ob-roda__risco', '--w'), altura: parte('.ob-roda__risco', '--h'), longe: longe('.ob-roda__risco') },
+    luz: {
+      sulco: luz('.ob-roda__risco', /^inset calc\(var\(--lx\) \* ([\d.]+)px\) calc\(var\(--ly\) \* [\d.]+px\) ([\d.]+)px var\(--color-relief-shade\)/, 'o sulco do risco'),
+      clara: luz('.ob-roda__risco::before', /^calc\(var\(--lx\) \* -([\d.]+)px\) calc\(var\(--ly\) \* -[\d.]+px\) ([\d.]+)px var\(--color-relief-light\)/, 'a luz do risco'),
+      escura: luz('.ob-roda__risco::before', /calc\(var\(--lx\) \* ([\d.]+)px\) calc\(var\(--ly\) \* [\d.]+px\) ([\d.]+)px var\(--color-relief-shade\)$/, 'a sombra do risco'),
+    },
+    enche: mov('.ob-roda__risco::before', 'opacity'),
+    sulco: folga('sulco'), borda: folga('borda'), aro: folga('aro'), poco: folga('poco'),
+    serrilha: { dentes, vale, ponta },
+    solta: Object.fromEntries(Object.entries(tamanhos).map(([q, roda]) => [q, noDisco(daBorda('.ob-roda__borda'), roda)])),
+    pega: Object.fromEntries(Object.entries(tamanhos).map(([q, roda]) => [q, noDisco(daBorda('.ob-roda__disco[data-pega] .ob-roda__borda'), roda)])),
+    afunda: mov('.ob-roda__borda', 'filter'),
+    marca: { largura: parte('.ob-roda__marca', 'width'), altura: parte('.ob-roda__marca', 'height'), longe: longe('.ob-roda__marca') },
+    vao: n('.ob-roda__poco', 'gap'),
+    numero: {
+      fontWeight: v('.ob-roda__poco strong', 'font-weight'), linha: Number(v('.ob-roda__poco strong', 'line-height')),
+      // Até quantas letras cada tamanho serve. O tamanho e o espaço entre elas são partes da peça e da letra.
+      tamanhos: (([muitas, seis, quatro]) => [
+        { ate: quatro, fonte: fonte('.ob-roda__poco strong'), espaco: espaco('.ob-roda__poco strong') }, { ate: seis, fonte: fonte(grande), espaco: espaco('.ob-roda__poco strong') },
+        { ate: muitas, fonte: fonte(media_), espaco: espaco('.ob-roda__poco strong') }, { ate: null, fonte: fonte(pequena), espaco: espaco(pequena) },
+      ])(acha(RODA, /letras > (\d+) \? "muitas" : letras > (\d+) \? "seis" : letras > (\d+) \? "quatro"/, 'os tamanhos do número')),
+    },
+    legenda: { ...daLetra('.ob-roda__poco small'), largura: parte('.ob-roda__poco small', 'max-width') },
+    limite: { ...daLetra('.ob-roda__ponta'), cima: parte('.ob-roda__ponta', 'top'), lado: arredonda(0.5 - parseFloat(v('.ob-roda__ponta', 'left')) / 100) },
+    // De onde o toque vale: nos riscos ele leva a marca até ali; perto do meio, o ângulo salta e não conta.
+    toque: { riscos: acha(RODA, /salta: ([\d.]+)/, 'o toque nos riscos')[0], meio: acha(GIRO, /if \(p\.d < ([\d.]+)\)/, 'o meio da roda')[0], sobra: arredonda(1 / acha(GIRO, /-1 \/ (\d+), 4 \/ 3\)/, 'a sobra do giro')[0]) },
+    desligado: Number(v('.ob-roda__campo:disabled + .ob-roda__disco', 'opacity')),
   };
 }
 {

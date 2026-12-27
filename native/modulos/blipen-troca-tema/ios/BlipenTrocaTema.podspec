@@ -4,7 +4,7 @@ Pod::Spec.new do |s|
   s.summary        = 'O círculo da troca de tema'
   s.author         = 'Blipen'
   s.homepage       = 'https://blipen.com'
-  s.license        = { :type => 'Proprietary' }
+  s.license        = { :type => 'MIT with Commons Clause', :text => 'See LICENSE at the repository root.' }
   s.platforms      = { :ios => '17.0' }
   s.source         = { :git => '' }
   s.static_framework = true

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Blipen UI" height=300 -->
+<!-- @dsCard group="Blipen UI" height=350 -->
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -23,8 +23,8 @@ function mount(el) {
   ReactDOM.createRoot(document.getElementById("root")).render(el);
 }
 function Demo() {
-  const [on, setOn] = React.useState(["bell"]);
-  return /* @__PURE__ */ h("div", { className: "row", style: { gap: 28, alignItems: "flex-start" } }, [["bell", "Notifica\xE7\xF5es"], ["pin", "Localiza\xE7\xE3o"], ["camera", "C\xE2mera"]].map(([icon, nome]) => /* @__PURE__ */ h("div", { key: icon, className: "col", style: { justifyItems: "center", gap: 18 } }, /* @__PURE__ */ h(PermissionDial, { icon, on: on.includes(icon), count: icon === "bell" ? 3 : void 0 }), /* @__PURE__ */ h(Button, { variant: "secondary", size: "sm", "aria-pressed": on.includes(icon), onClick: () => setOn(on.includes(icon) ? on.filter((x) => x !== icon) : [...on, icon]) }, nome))), /* @__PURE__ */ h(PermissionDial, { done: true }));
+  const [e, setE] = React.useState({ bell: "sim", pin: "nao" });
+  return /* @__PURE__ */ h("div", { className: "row", style: { gap: 28, alignItems: "flex-start" } }, [["bell", "Notifica\xE7\xF5es"], ["pin", "Localiza\xE7\xE3o"], ["camera", "C\xE2mera"]].map(([icon, nome]) => /* @__PURE__ */ h("div", { key: icon, className: "col", style: { justifyItems: "center", gap: 18 } }, /* @__PURE__ */ h(PermissionDial, { icon, on: e[icon] === "sim", denied: e[icon] === "nao", count: icon === "bell" ? 3 : void 0 }), /* @__PURE__ */ h("div", { className: "row", role: "group", "aria-label": nome, style: { gap: 8 } }, [["sim", "Permitir"], ["nao", "Negar"]].map(([v, texto]) => /* @__PURE__ */ h(Button, { key: v, variant: "secondary", size: "sm", "aria-pressed": e[icon] === v, onClick: () => setE({ ...e, [icon]: e[icon] === v ? "" : v }) }, texto))))), /* @__PURE__ */ h(PermissionDial, { done: true }));
 }
 mount(/* @__PURE__ */ h(Demo, null));
 </script>

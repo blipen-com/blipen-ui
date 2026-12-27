@@ -868,6 +868,119 @@ export const pecas = {
       fio: 0.5,
     },
   },
+  ScrollSelect: {
+    tamanhos: {
+      md: 280,
+      sm: 208,
+    },
+    riscos: 51,
+    arco: 270,
+    comeco: -135,
+    segue: 45,
+    viaja: 120,
+    esfria: 75,
+    risco: {
+      largura: 0.027,
+      altura: 0.064,
+      longe: 0.462,
+    },
+    luz: {
+      sulco: {
+        desloca: 1,
+        borrao: 2,
+      },
+      clara: {
+        desloca: 1,
+        borrao: 2,
+      },
+      escura: {
+        desloca: 1.5,
+        borrao: 3,
+      },
+    },
+    enche: {
+      duracao: 220,
+      curva: [0.25, 0.1, 0.25, 1],
+    },
+    sulco: 0.115,
+    borda: 0.16,
+    aro: 0.216,
+    poco: 0.298,
+    serrilha: {
+      dentes: 48,
+      vale: 91,
+      ponta: 107,
+    },
+    solta: {
+      md: {
+        dark: '-2px -2px 6px 3.808px rgba(255, 255, 255, 0.055), 4px 5px 12px 3.808px rgba(0, 0, 0, 0.5)',
+        light: '-2px -2px 6px 3.808px rgba(255, 255, 255, 0.92), 4px 5px 12px 3.808px rgba(150, 142, 130, 0.42)',
+      },
+      sm: {
+        dark: '-2px -2px 6px 2.829px rgba(255, 255, 255, 0.055), 4px 5px 12px 2.829px rgba(0, 0, 0, 0.5)',
+        light: '-2px -2px 6px 2.829px rgba(255, 255, 255, 0.92), 4px 5px 12px 2.829px rgba(150, 142, 130, 0.42)',
+      },
+    },
+    pega: {
+      md: {
+        dark: '-1px -1px 4px 3.808px rgba(255, 255, 255, 0.055), 2px 2px 6px 3.808px rgba(0, 0, 0, 0.5)',
+        light: '-1px -1px 4px 3.808px rgba(255, 255, 255, 0.92), 2px 2px 6px 3.808px rgba(150, 142, 130, 0.42)',
+      },
+      sm: {
+        dark: '-1px -1px 4px 2.829px rgba(255, 255, 255, 0.055), 2px 2px 6px 2.829px rgba(0, 0, 0, 0.5)',
+        light: '-1px -1px 4px 2.829px rgba(255, 255, 255, 0.92), 2px 2px 6px 2.829px rgba(150, 142, 130, 0.42)',
+      },
+    },
+    afunda: {
+      duracao: 220,
+      curva: [0.22, 1, 0.36, 1],
+    },
+    marca: {
+      largura: 0.02,
+      altura: 0.046,
+      longe: 0.245,
+    },
+    vao: 2,
+    numero: {
+      fontWeight: '700',
+      linha: 1,
+      tamanhos: [{
+        ate: 3,
+        fonte: 0.14285714285714285,
+        espaco: -0.04,
+      }, {
+        ate: 5,
+        fonte: 0.1,
+        espaco: -0.04,
+      }, {
+        ate: 7,
+        fonte: 0.07692307692307693,
+        espaco: -0.04,
+      }, {
+        ate: null,
+        fonte: 0.05555555555555555,
+        espaco: -0.02,
+      }],
+    },
+    legenda: {
+      fontSize: 12,
+      lineHeight: 16.8,
+      fontWeight: '500',
+      largura: 0.32,
+    },
+    limite: {
+      fontSize: 12,
+      lineHeight: 16.8,
+      cima: 0.91,
+      lado: 0.19,
+    },
+    toque: {
+      riscos: 0.78,
+      meio: 0.12,
+      sobra: 0.333,
+    },
+    desligado: 0.55,
+  },
   TabItem: {
     lados: 16,
     baixo: 10,

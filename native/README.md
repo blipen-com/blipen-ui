@@ -3,7 +3,7 @@
 As peças da Blipen UI para os apps de celular. Têm o mesmo nome, as mesmas propriedades e o mesmo desenho da versão React.
 As cores, as medidas, as sombras, os ícones e os textos vêm dos mesmos arquivos dela, por script.
 
-Hoje há 27 das 61 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
+Hoje há 28 das 61 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
 
 - [Pôr em um app](#pôr-em-um-app)
 - [Usar](#usar): tema, idiomas, funções do app
@@ -180,6 +180,7 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `NavItem` | Cada linha é uma peça solta, como na versão React no celular, e o sulco não desliza de uma para outra. Ponha as linhas dentro de `Acoes`. `count` aceita um texto. Com letra maior que a comum, o que não cabe quebra |
 | `LocaleRoot` | Ao trocar o idioma, refaz os textos sem desmontar a tela. O que já foi digitado fica |
 | `OtpInput` | Uma caixa de texto só por trás das casas. O código que chega por SMS é sugerido pelo teclado |
+| `ScrollSelect` | Gira só com o dedo ou pelo leitor de tela, um passo por vez: não há roda do mouse nem setas. O dedo que começa dentro do círculo não rola a tela. A sombra da borda serrilhada é a de um círculo. Não há `name`, `id` nem `ref` |
 | `SegmentedControl` | Os três `size` têm a mesma altura, como na versão React em tela de toque. Não há `aria-labelledby`: use `aria-label` |
 | `Select` | Abre por cima de tudo, inclusive da `TabBar`. O botão voltar do Android fecha. Não há `name`, `required`, `id` nem `ref` |
 | `Separator` | É sempre decorativo: não há `decorative` |
@@ -317,7 +318,7 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 | Calendar | **Pronta** | ProgressBar | **Pronta** |
 | Card | Falta | ProgressTracker | Falta |
 | CardContent | Falta | ScrollArea | Falta |
-| CardFooter | Falta | ScrollSelect | Falta |
+| CardFooter | Falta | ScrollSelect | **Pronta** |
 | CardHeader | Falta | SegmentedControl | **Pronta** |
 | Checkbox | **Pronta** | Select | **Pronta** |
 | CodeBlock | Falta | Separator | **Pronta** |

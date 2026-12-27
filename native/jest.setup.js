@@ -9,7 +9,7 @@ jest.mock('react-native-reanimated', () => {
   return {
     __esModule: true,
     default: { Text, View, createAnimatedComponent: (componente) => componente },
-    Easing: { bezier: () => (x) => x },
+    Easing: { bezier: () => Object.assign((x) => x, { factory: () => (x) => x }) },
     ReduceMotion: { Never: 'never' },
     interpolate: (v, entrada, saida) => {
       const i = Math.max(1, entrada.findIndex((x) => v <= x));

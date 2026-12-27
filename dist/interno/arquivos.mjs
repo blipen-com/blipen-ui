@@ -5,6 +5,7 @@ import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { createElement } from "react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../itens/button.mjs";
+import { Dialog } from "../itens/dialog.mjs";
 import { IconButton } from "../itens/icon-button.mjs";
 import { ICONS } from "../interno/icones.mjs";
 import { formatNumber, getLocale, isRtl, t, useLocale } from "../interno/idiomas.mjs";
@@ -130,11 +131,14 @@ const peloEndereco = (file) => new Promise((ok, nao) => {
   };
   l.readAsDataURL(file);
 });
-async function encolhe(file) {
-  const img = await createImageBitmap(file).catch(() => peloEndereco(file)), { width: w, height: h } = img, k = LADO / Math.min(w, h);
+const abreImagem = (file) => createImageBitmap(file).catch(() => peloEndereco(file));
+async function encolhe(file, v) {
+  const img = await abreImagem(file), { width: w, height: h } = img, k = LADO / Math.min(w, h);
   const c = document.createElement("canvas"), x = c.getContext("2d");
   c.width = Math.min(w * k, LADO * 1.5);
   c.height = Math.min(h * k, LADO * 1.5);
+  v.w = w;
+  v.h = h;
   x.imageSmoothingQuality = "high";
   x.drawImage(img, (c.width - w * k) / 2, (c.height - h * k) / 2, w * k, h * k);
   img.close?.();
@@ -144,14 +148,14 @@ function miniatura(file) {
   let v = VISTAS.get(file);
   if (!v) {
     VISTAS.set(file, v = { pronta: null });
-    v.espera = fila = fila.then(() => encolhe(file)).then((c) => {
+    v.espera = fila = fila.then(() => encolhe(file, v)).then((c) => {
       v.pronta = c;
     }, () => {
     });
   }
   return v;
 }
-function Marca({ nome, file, src, size = 26 }) {
+function Marca({ nome, file, src, size = 26, aoVer }) {
   const kind = familia(nome, file?.type), foto = !src && kind === "image" && typeof Blob !== "undefined" && file instanceof Blob ? file : null;
   const tela = useRef(null), img = useRef(null), [vista2, setVista] = useState(null), [ruim, setRuim] = useState(null);
   useLayoutEffect(() => {
@@ -164,6 +168,7 @@ function Marca({ nome, file, src, size = 26 }) {
       c.height = m.pronta.height;
       c.getContext("2d").drawImage(m.pronta, 0, 0);
       setVista(foto);
+      aoVer?.(foto);
       if (entra && !quieto()) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease" });
     };
     if (m.pronta) mostra(false);
@@ -354,6 +359,59 @@ export function Dropzone({
     }
   );
 }
+const LETRAS = 2e5, MAIOR = 2400;
+const LEGIVEL = /\.(txt|md|csv|tsv|log)$/i;
+export function comoAbre(nome, file, src) {
+  const k = familia(nome, file?.type), local = typeof Blob !== "undefined" && file instanceof Blob;
+  if (src ? k === "image" || k === "file" && !local : k === "image" && local) return "imagem";
+  if (!local || k === "key") return null;
+  if (k === "code" || LEGIVEL.test(nome) || k === "text" && file.type === "text/plain") return "texto";
+  return ["pdf", "video", "audio"].includes(k) ? "aba" : null;
+}
+const TIPOS = { pdf: "application/pdf", mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm", mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav", ogg: "audio/ogg", flac: "audio/flac", aac: "audio/aac" };
+function naAba(nome, file) {
+  const k = familia(nome, file.type), dito = /^(video|audio)\/[\w.+-]+$/.test(file.type) ? file.type : null;
+  const url = URL.createObjectURL(new Blob([file], { type: k === "pdf" ? TIPOS.pdf : TIPOS[nome.split(".").pop().toLowerCase()] ?? dito ?? "application/octet-stream" }));
+  open(url, "_blank", "noopener");
+  setTimeout(() => URL.revokeObjectURL(url), 6e4);
+}
+function Imagem({ file, nome }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const c = ref.current, m = miniatura(file), svg = /svg/.test(file.type) || /\.svg$/i.test(nome), k = Math.min(svg ? 9 : 1, (svg ? 1200 : MAIOR) / Math.max(m.w, m.h));
+    let vale = true;
+    c.width = Math.max(1, m.w * k);
+    c.height = Math.max(1, m.h * k);
+    abreImagem(file).then((img) => {
+      if (vale) {
+        const x = c.getContext("2d");
+        x.imageSmoothingQuality = "high";
+        x.drawImage(img, 0, 0, c.width, c.height);
+        if (!quieto()) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease" });
+      }
+      img.close?.();
+    }, () => {
+    });
+    return () => {
+      vale = false;
+    };
+  }, [file]);
+  return /* @__PURE__ */ jsx("canvas", { ref, role: "img", "aria-label": nome });
+}
+function Texto({ file, nome }) {
+  const [texto, setTexto] = useState("");
+  useEffect(() => {
+    let vale = true;
+    file.slice(0, LETRAS).text().then((s) => {
+      if (vale) setTexto(file.size > LETRAS ? s + "…" : s);
+    }, () => {
+    });
+    return () => {
+      vale = false;
+    };
+  }, [file]);
+  return /* @__PURE__ */ jsx("pre", { tabIndex: 0, role: "region", "aria-label": nome, children: texto });
+}
 function useFalta(loaded, size, enviando) {
   const comeco = useRef(null), [falta, setFalta] = useState(null);
   useEffect(() => {
@@ -414,11 +472,13 @@ function Barra({ parte, nome }) {
   return /* @__PURE__ */ jsx("div", { className: "ob-barra", "data-espera": espera || void 0, children: /* @__PURE__ */ jsx("div", { ref, className: "ob-barra__trilho", role: "progressbar", "aria-label": nome, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": cem }) });
 }
 const estadoDe = ({ status, error, loaded, size }) => status ?? (error ? "error" : loaded == null || size != null && loaded >= size ? "done" : "uploading");
-export function FileItem({ name, file, size, loaded, status, error, src, secondsLeft, onRemove, onRetry, className, style }) {
+export function FileItem({ name, file, size, loaded, status, error, src, secondsLeft, onOpen, onRemove, onRetry, className, style }) {
   useLocale();
   const estado = estadoDe({ status, error, loaded, size }), enviando = estado === "uploading", [base, tipo] = separa(name);
   const medida = useFalta(loaded, size, enviando), falta = secondsLeft ?? medida;
   const parte = estado === "waiting" ? 0 : estado === "done" ? 1 : size > 0 && loaded != null ? entre(loaded / size, 0, 1) : enviando ? null : 0;
+  const [vista2, setVista] = useState(null), [ve, setVe] = useState(null), modo = comoAbre(name, file, src);
+  const abre = onOpen ? () => onOpen() : modo === "aba" ? () => naAba(name, file) : modo === "texto" || modo === "imagem" && (src || vista2 === file) ? () => setVe(true) : null;
   const [antes, setAntes] = useState(estado), [mudou, setMudou] = useState(false);
   if (antes !== estado) {
     setAntes(estado);
@@ -438,21 +498,25 @@ export function FileItem({ name, file, size, loaded, status, error, src, seconds
     /* @__PURE__ */ jsx(Icone, { nome: "x" }),
     /* @__PURE__ */ jsx(Icone, { nome: "check", grosso: 2.4 })
   ] });
-  return /* @__PURE__ */ jsxs("div", { className: junta("ob-arquivo", className), style, role: "group", "aria-label": name, "data-estado": estado, children: [
-    /* @__PURE__ */ jsx("span", { className: "ob-arquivo__marca", "aria-hidden": "true", children: /* @__PURE__ */ jsx(Marca, { nome: name, file, src }) }),
-    /* @__PURE__ */ jsxs("div", { className: "ob-arquivo__texto", children: [
-      /* @__PURE__ */ jsxs("p", { className: "ob-arquivo__nome", children: [
-        /* @__PURE__ */ jsx("span", { children: base }),
-        /* @__PURE__ */ jsx("span", { children: tipo }),
-        parte != null && estado !== "error" && /* @__PURE__ */ jsx("span", { className: "ob-arquivo__parte", "aria-hidden": "true", children: formatNumber(parte, { style: "percent", maximumFractionDigits: 0 }) })
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsxs("div", { className: junta("ob-arquivo", className), style, role: "group", "aria-label": name, "data-estado": estado, children: [
+      abre && /* @__PURE__ */ jsx("button", { type: "button", className: "ob-arquivo__abre", "aria-label": t("aui.file.open", { name }), "aria-haspopup": onOpen || modo === "aba" ? void 0 : "dialog", onClick: abre }),
+      /* @__PURE__ */ jsx("span", { className: "ob-arquivo__marca", "aria-hidden": "true", children: /* @__PURE__ */ jsx(Marca, { nome: name, file, src, aoVer: setVista }) }),
+      /* @__PURE__ */ jsxs("div", { className: "ob-arquivo__texto", children: [
+        /* @__PURE__ */ jsxs("p", { className: "ob-arquivo__nome", children: [
+          /* @__PURE__ */ jsx("span", { children: base }),
+          /* @__PURE__ */ jsx("span", { children: tipo }),
+          parte != null && estado !== "error" && /* @__PURE__ */ jsx("span", { className: "ob-arquivo__parte", "aria-hidden": "true", children: formatNumber(parte, { style: "percent", maximumFractionDigits: 0 }) })
+        ] }),
+        /* @__PURE__ */ jsx("p", { className: "ob-arquivo__meta", "data-entra": mudou || void 0, children: meta.flatMap((m, i) => i ? [" · ", m] : [m]) }, estado),
+        /* @__PURE__ */ jsx("div", { className: "ob-arquivo__barra", "aria-hidden": enviando ? void 0 : true, children: /* @__PURE__ */ jsx(Barra, { parte, nome: name }) })
       ] }),
-      /* @__PURE__ */ jsx("p", { className: "ob-arquivo__meta", "data-entra": mudou || void 0, children: meta.flatMap((m, i) => i ? [" · ", m] : [m]) }, estado),
-      /* @__PURE__ */ jsx("div", { className: "ob-arquivo__barra", "aria-hidden": enviando ? void 0 : true, children: /* @__PURE__ */ jsx(Barra, { parte, nome: name }) })
+      /* @__PURE__ */ jsxs("div", { className: "ob-arquivo__acoes", children: [
+        estado === "error" && onRetry && /* @__PURE__ */ jsx(IconButton, { icon: /* @__PURE__ */ jsx(Icone, { nome: "refresh" }), label: t("aui.file.retry", { name }), onClick: () => onRetry() }),
+        onRemove ? /* @__PURE__ */ jsx(IconButton, { className: "ob-arquivo__botao", icon: troca, label: t(enviando || estado === "waiting" ? "aui.file.cancel" : "aui.file.remove", { name }), onClick: () => onRemove() }) : /* @__PURE__ */ jsx("span", { className: "ob-arquivo__botao ob-arquivo__selo", "aria-hidden": "true", children: troca })
+      ] })
     ] }),
-    /* @__PURE__ */ jsxs("div", { className: "ob-arquivo__acoes", children: [
-      estado === "error" && onRetry && /* @__PURE__ */ jsx(IconButton, { icon: /* @__PURE__ */ jsx(Icone, { nome: "refresh" }), label: t("aui.file.retry", { name }), onClick: () => onRetry() }),
-      onRemove ? /* @__PURE__ */ jsx(IconButton, { className: "ob-arquivo__botao", icon: troca, label: t(enviando || estado === "waiting" ? "aui.file.cancel" : "aui.file.remove", { name }), onClick: () => onRemove() }) : /* @__PURE__ */ jsx("span", { className: "ob-arquivo__botao ob-arquivo__selo", "aria-hidden": "true", children: troca })
-    ] })
+    ve != null && /* @__PURE__ */ jsx(Dialog, { className: "ob-visor", size: "lg", open: ve, onOpenChange: setVe, title: name, description: total || void 0, children: modo === "texto" ? /* @__PURE__ */ jsx(Texto, { file, nome: name }) : src ? /* @__PURE__ */ jsx("img", { src, alt: name }) : modo === "imagem" && /* @__PURE__ */ jsx(Imagem, { file, nome: name }) })
   ] });
 }
 const ENTRA = "cubic-bezier(0.22, 1, 0.36, 1)", VAZIO = [];
@@ -498,6 +562,7 @@ export function FileUpload({
   files = VAZIO,
   onAdd,
   onReject,
+  onOpen,
   onRemove,
   onRetry,
   title,
@@ -540,7 +605,7 @@ export function FileUpload({
     titulo != null && /* @__PURE__ */ jsx("h2", { id, className: "ob-envio__titulo", children: titulo }),
     apoio != null && /* @__PURE__ */ jsx("p", { className: "ob-envio__apoio", "aria-live": "polite", children: apoio }),
     /* @__PURE__ */ jsx(Dropzone, { onFiles: onAdd, onReject, accept, maxSize, multiple, disabled, label, hint, error }),
-    /* @__PURE__ */ jsx("ul", { className: "ob-envio__lista", children: linhas.map(({ file: { id: id2, ...resto }, sai }) => /* @__PURE__ */ jsx(Linha, { sai, pronta, aoSair: () => setLinhas((l) => l.filter((x) => !(x.sai && x.file.id === id2))), children: /* @__PURE__ */ jsx(FileItem, { ...resto, onRemove: onRemove && (() => onRemove(id2)), onRetry: onRetry && (() => onRetry(id2)) }) }, id2)) }),
+    /* @__PURE__ */ jsx("ul", { className: "ob-envio__lista", children: linhas.map(({ file: { id: id2, ...resto }, sai }) => /* @__PURE__ */ jsx(Linha, { sai, pronta, aoSair: () => setLinhas((l) => l.filter((x) => !(x.sai && x.file.id === id2))), children: /* @__PURE__ */ jsx(FileItem, { ...resto, onOpen: onOpen && (() => onOpen(id2)), onRemove: onRemove && (() => onRemove(id2)), onRetry: onRetry && (() => onRetry(id2)) }) }, id2)) }),
     /* @__PURE__ */ jsx("span", { className: "ob-oculto", role: "status", children: dito }),
     onDone && /* @__PURE__ */ jsx(Button, { className: "ob-envio__fim", variant: "primary", size: "lg", disabled: ocupado || disabled, "data-feito": done || void 0, "aria-disabled": done || void 0, icon: done ? /* @__PURE__ */ jsx(Icone, { nome: "check", grosso: 2.4 }) : void 0, onClick: () => {
       if (!done) onDone();

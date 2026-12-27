@@ -383,25 +383,28 @@ export function NavItem({ icon, label, count, current = false, href = "#", child
 }
 
 // Falso até o valor mudar pela primeira vez: o que já veio na página não entra de novo.
-function useMudou(valor) {
-  const [antes, setAntes] = useState(valor), [mudou, setMudou] = useState(false);
-  if (antes !== valor) { setAntes(valor); setMudou(true); }
-  return mudou;
+function useVezes(valor) {
+  const [antes, setAntes] = useState(valor), [vezes, setVezes] = useState(0);
+  if (antes !== valor) { setAntes(valor); setVezes(vezes + 1); }
+  return vezes;
 }
+const useMudou = (valor) => useVezes(valor) > 0;
 
 /**
  * O mostrador de uma permissão: o ícone dorme em cinza e acorda em laranja quando ela é dada. O sino toca, o alfinete cai,
- * a câmera fecha o obturador; outro ícone só cresce. Com `done`, o traço fecha o círculo e o ícone vira um certo.
+ * a câmera fecha o obturador; outro ícone só cresce. Com `denied`, é o avesso: o ícone se cala e um risco o corta.
+ * Com `done`, o traço fecha o círculo e o ícone vira um certo.
  * É só desenho: quem diz o estado em palavras é a `PermissionRow` ou o texto ao lado.
  */
-export function PermissionDial({ icon = "bell", on = false, count, done = false, className, ...rest }) {
-  const mudou = useMudou(on);
+export function PermissionDial({ icon = "bell", on = false, denied = false, count, done = false, className, ...rest }) {
+  const mudou = useMudou(on), negada = denied && !on && !done, vezes = useVezes(negada);
   return (
-    <span {...rest} className={["ob-dial ob-sinal", className].filter(Boolean).join(" ")} data-state={done ? "done" : "idle"} data-icone={icon} data-on={on || undefined} data-acorda={(on && mudou) || undefined} aria-hidden="true">
+    <span {...rest} className={["ob-dial ob-sinal", className].filter(Boolean).join(" ")} data-state={done ? "done" : "idle"} data-icone={icon} data-on={on || undefined} data-acorda={(on && mudou) || undefined} data-cala={(negada && vezes > 0) || undefined} aria-hidden="true">
       <Anel destino={done ? "cheio" : "nada"} size={184} raio={80} grosso={4.6} classe="ob-anel--dial" />
       <span className="ob-dial__knob">
         <span className="ob-sinal__luz" />
-        <span className="ob-dial__icone"><Icon name={icon} size={44} /></span>
+        {/* a chave refaz o ícone a cada resposta: negada de novo, mesmo na hora, ele se cala de novo */}
+        <span className="ob-dial__icone"><Icon key={vezes} name={icon} size={44} />{negada && <svg key={"risco" + vezes} className="ob-sinal__risco" viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M4.2 3.2 20.8 19.8" pathLength="1" /><path d="M3.5 3.5 20.5 20.5" pathLength="1" /></svg>}</span>
         <span className="ob-dial__certo"><Icon name="check" size={44} /></span>
         {icon === "pin" && <span className="ob-sinal__onda" />}
         {count != null && <span className="ob-sinal__conta">{count}</span>}
@@ -440,7 +443,7 @@ export function StepDots({ step = 1, total, className, ...rest }) {
 export function PermissionFlow({ steps, granted, defaultGranted = [], defaultStep = 1, onChange, onRequest, onSkip, onDone, doneTitle, doneText, className, style, "aria-label": nome }) {
   useLocale();
   const total = steps.length;
-  const [dentro, setDentro] = useState(defaultGranted), [etapa, setEtapa] = useState(defaultStep), [pedindo, setPedindo] = useState([]);
+  const [dentro, setDentro] = useState(defaultGranted), [etapa, setEtapa] = useState(defaultStep), [pedindo, setPedindo] = useState([]), [negadas, setNegadas] = useState([]);
   const dadas = granted ?? dentro, ultimas = useRef(dadas), pedidos = useRef(new Set());
   useLayoutEffect(() => { ultimas.current = dadas; }, [dadas]);
   const vez = Math.max(1, Math.min(total + 1, etapa)), fim = vez > total, mudou = useMudou(vez);
@@ -453,11 +456,11 @@ export function PermissionFlow({ steps, granted, defaultGranted = [], defaultSte
   const muda = async (id, sim) => {
     if (!sim || !onRequest) return grava(id, sim);
     if (pedidos.current.has(id)) return;
-    pedidos.current.add(id); setPedindo([...pedidos.current]);
+    pedidos.current.add(id); setPedindo([...pedidos.current]); setNegadas((n) => n.filter((x) => x !== id));
     let deixou = false;
     try { deixou = (await onRequest(id)) === true; } catch {} // pedido que falha é o mesmo que não permitido
     pedidos.current.delete(id); setPedindo([...pedidos.current]);
-    if (deixou) grava(id, true);
+    if (deixou) grava(id, true); else setNegadas((n) => [...n, id]);
   };
 
   const titulo = fim ? doneTitle ?? t("aui.perm.allSet") : steps[vez - 1].title, onde = fim ? t("aui.perm.done") : t("aui.step", { step: vez, total });
@@ -471,7 +474,7 @@ export function PermissionFlow({ steps, granted, defaultGranted = [], defaultSte
       <div className="ob-fluxo__trilho">
         {steps.map((s, i) => (
           <div key={s.id} className="ob-fluxo__etapa" data-fora={i !== vez - 1 || undefined}>
-            <PermissionDial icon={s.icon} on={dadas.includes(s.id)} count={s.count} />
+            <PermissionDial icon={s.icon} on={dadas.includes(s.id)} denied={negadas.includes(s.id)} count={s.count} />
             <div className="ob-fluxo__texto"><h2 className="text-heading">{s.title}</h2>{s.text != null && <p>{s.text}</p>}</div>
             <PermissionRow icon={s.icon} label={s.label} allowed={dadas.includes(s.id)} busy={pedindo.includes(s.id)} onChange={(sim) => muda(s.id, sim)} />
           </div>

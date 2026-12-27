@@ -73,8 +73,9 @@ mount(<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minm
   <FileUpload files={PRONTOS} accept="image/*,.pdf,.docx,.xlsx,.mp4,.mp3,.zip" maxSize={20e6} onRemove={() => {}} onDone={() => {}} done />
 </div>);`];
 const PERMISSOES = T`[{ id: "avisos", icon: "bell", count: 3, title: "Fique por dentro", text: "Permita as notificações para não perder nada importante.", label: "Notificações" }, { id: "lugar", icon: "pin", title: "Veja o que há por perto", text: "Permita a localização para achar lugares perto de você.", label: "Localização" }, { id: "camera", icon: "camera", title: "Registre o momento", text: "Permita a câmera para ler códigos e enviar fotos.", label: "Câmera" }]`;
-P.PermissionDial = [300, T`function Demo() { const [on, setOn] = React.useState(["bell"]); return <div className="row" style={{ gap: 28, alignItems: "flex-start" }}>
-  {[["bell", "Notificações"], ["pin", "Localização"], ["camera", "Câmera"]].map(([icon, nome]) => <div key={icon} className="col" style={{ justifyItems: "center", gap: 18 }}><PermissionDial icon={icon} on={on.includes(icon)} count={icon === "bell" ? 3 : undefined} /><Button variant="secondary" size="sm" aria-pressed={on.includes(icon)} onClick={() => setOn(on.includes(icon) ? on.filter((x) => x !== icon) : [...on, icon])}>{nome}</Button></div>)}
+P.PermissionDial = [350, T`function Demo() { const [e, setE] = React.useState({ bell: "sim", pin: "nao" }); return <div className="row" style={{ gap: 28, alignItems: "flex-start" }}>
+  {[["bell", "Notificações"], ["pin", "Localização"], ["camera", "Câmera"]].map(([icon, nome]) => <div key={icon} className="col" style={{ justifyItems: "center", gap: 18 }}><PermissionDial icon={icon} on={e[icon] === "sim"} denied={e[icon] === "nao"} count={icon === "bell" ? 3 : undefined} />
+    <div className="row" role="group" aria-label={nome} style={{ gap: 8 }}>{[["sim", "Permitir"], ["nao", "Negar"]].map(([v, texto]) => <Button key={v} variant="secondary" size="sm" aria-pressed={e[icon] === v} onClick={() => setE({ ...e, [icon]: e[icon] === v ? "" : v })}>{texto}</Button>)}</div></div>)}
   <PermissionDial done /></div>; }
 mount(<Demo />);`];
 P.PermissionRow = [350, T`function Demo() { const [sim, setSim] = React.useState(true); return <div className="col" style={{ width: 340, gap: 14 }}>
@@ -84,7 +85,7 @@ P.StepDots = [120, T`function Demo() { const [n, setN] = React.useState(1); retu
 mount(<Demo />);`];
 P.PermissionFlow = [680, T`const ETAPAS = ${PERMISSOES};
 mount(<div className="row" style={{ alignItems: "flex-start", gap: 40 }}>
-  <PermissionFlow steps={ETAPAS} onSkip={() => {}} onDone={() => {}} style={{ width: 360 }} />
+  <PermissionFlow steps={ETAPAS} onRequest={(id) => new Promise((ok) => setTimeout(() => ok(id !== "lugar"), 900))} onSkip={() => {}} onDone={() => {}} style={{ width: 360 }} />
   <PermissionFlow steps={ETAPAS} defaultGranted={["avisos", "camera"]} defaultStep={4} doneText="Você já pode começar." onDone={() => {}} style={{ width: 360 }} />
 </div>);`];
 P.Keypad = [600, T`function Demo() {

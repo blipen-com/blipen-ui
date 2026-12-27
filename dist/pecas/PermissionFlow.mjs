@@ -15,7 +15,7 @@ import { useMudou } from "../interno/useMudou.mjs";
 function PermissionFlow({ steps, granted, defaultGranted = [], defaultStep = 1, onChange, onRequest, onSkip, onDone, doneTitle, doneText, className, style, "aria-label": nome }) {
   useLocale();
   const total = steps.length;
-  const [dentro, setDentro] = useState(defaultGranted), [etapa, setEtapa] = useState(defaultStep), [pedindo, setPedindo] = useState([]);
+  const [dentro, setDentro] = useState(defaultGranted), [etapa, setEtapa] = useState(defaultStep), [pedindo, setPedindo] = useState([]), [negadas, setNegadas] = useState([]);
   const dadas = granted ?? dentro, ultimas = useRef(dadas), pedidos = useRef(/* @__PURE__ */ new Set());
   useLayoutEffect(() => {
     ultimas.current = dadas;
@@ -34,6 +34,7 @@ function PermissionFlow({ steps, granted, defaultGranted = [], defaultStep = 1, 
     if (pedidos.current.has(id)) return;
     pedidos.current.add(id);
     setPedindo([...pedidos.current]);
+    setNegadas((n) => n.filter((x) => x !== id));
     let deixou = false;
     try {
       deixou = await onRequest(id) === true;
@@ -42,6 +43,7 @@ function PermissionFlow({ steps, granted, defaultGranted = [], defaultStep = 1, 
     pedidos.current.delete(id);
     setPedindo([...pedidos.current]);
     if (deixou) grava(id, true);
+    else setNegadas((n) => [...n, id]);
   };
   const titulo = fim ? doneTitle ?? t("aui.perm.allSet") : steps[vez - 1].title, onde = fim ? t("aui.perm.done") : t("aui.step", { step: vez, total });
   return /* @__PURE__ */ jsxs("section", { className: ["ob-fluxo", className].filter(Boolean).join(" "), "aria-label": nome ?? t("aui.perm.label"), style: { ...style, "--passo": vez - 1 }, children: [
@@ -55,7 +57,7 @@ function PermissionFlow({ steps, granted, defaultGranted = [], defaultStep = 1, 
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "ob-fluxo__trilho", children: [
       steps.map((s, i) => /* @__PURE__ */ jsxs("div", { className: "ob-fluxo__etapa", "data-fora": i !== vez - 1 || void 0, children: [
-        /* @__PURE__ */ jsx(PermissionDial, { icon: s.icon, on: dadas.includes(s.id), count: s.count }),
+        /* @__PURE__ */ jsx(PermissionDial, { icon: s.icon, on: dadas.includes(s.id), denied: negadas.includes(s.id), count: s.count }),
         /* @__PURE__ */ jsxs("div", { className: "ob-fluxo__texto", children: [
           /* @__PURE__ */ jsx("h2", { className: "text-heading", children: s.title }),
           s.text != null && /* @__PURE__ */ jsx("p", { children: s.text })

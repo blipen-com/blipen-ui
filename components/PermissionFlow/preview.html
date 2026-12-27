@@ -23,7 +23,7 @@ function mount(el) {
   ReactDOM.createRoot(document.getElementById("root")).render(el);
 }
 const ETAPAS = [{ id: "avisos", icon: "bell", count: 3, title: "Fique por dentro", text: "Permita as notifica\xE7\xF5es para n\xE3o perder nada importante.", label: "Notifica\xE7\xF5es" }, { id: "lugar", icon: "pin", title: "Veja o que h\xE1 por perto", text: "Permita a localiza\xE7\xE3o para achar lugares perto de voc\xEA.", label: "Localiza\xE7\xE3o" }, { id: "camera", icon: "camera", title: "Registre o momento", text: "Permita a c\xE2mera para ler c\xF3digos e enviar fotos.", label: "C\xE2mera" }];
-mount(/* @__PURE__ */ h("div", { className: "row", style: { alignItems: "flex-start", gap: 40 } }, /* @__PURE__ */ h(PermissionFlow, { steps: ETAPAS, onSkip: () => {
+mount(/* @__PURE__ */ h("div", { className: "row", style: { alignItems: "flex-start", gap: 40 } }, /* @__PURE__ */ h(PermissionFlow, { steps: ETAPAS, onRequest: (id) => new Promise((ok) => setTimeout(() => ok(id !== "lugar"), 900)), onSkip: () => {
 }, onDone: () => {
 }, style: { width: 360 } }), /* @__PURE__ */ h(PermissionFlow, { steps: ETAPAS, defaultGranted: ["avisos", "camera"], defaultStep: 4, doneText: "Voc\xEA j\xE1 pode come\xE7ar.", onDone: () => {
 }, style: { width: 360 } })));

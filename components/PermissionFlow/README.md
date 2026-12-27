@@ -4,7 +4,7 @@ Pede as permissões do aparelho uma a uma, dizendo para que serve cada uma, e te
 
 Você fornece as etapas: `steps={[{ id: "avisos", icon: "bell", title: "Fique por dentro", text: "Permita as notificações para não perder nada importante.", label: "Notificações", count: 3 }]}`.
 
-- **O pedido de verdade é do app:** `onRequest(id)` chama o aparelho e devolve `true` ou `false`. Enquanto espera, a linha diz "Aguardando…"; com `false`, ou se o pedido falhar, a chave continua desligada. Sem `onRequest`, ela liga na hora.
+- **O pedido de verdade é do app:** `onRequest(id)` chama o aparelho e devolve `true` ou `false`. Enquanto espera, a linha diz "Aguardando…"; com `false`, ou se o pedido falhar, a chave continua desligada, o ícone se cala e fica riscado. Pedir de novo tira o risco. Sem `onRequest`, ela liga na hora.
 - Seguir sem permitir é sempre possível. O fluxo não insiste.
 - `onSkip` mostra "Pular", que sai do fluxo inteiro. `onDone` é o botão do resumo. Os dois recebem os ids permitidos.
 - As etapas deslizam de lado em `duration-slow`. No resumo, o traço fecha o círculo e as permissões chegam uma a uma.

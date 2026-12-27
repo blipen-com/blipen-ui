@@ -4,7 +4,7 @@ A área onde se soltam arquivos. Tocar nela abre a escolha do aparelho.
 
 Você fornece o que ela aceita e o que fazer com os arquivos. Ela não envia nada.
 
-- **Reage antes de soltar.** Com o arquivo a até 140px, o tracejado acorda e o botão redondo pende para ele. Em cima, a área afunda e cresce, o botão sobe e o texto vira "Solte para enviar".
+- **Reage antes de soltar.** Com o arquivo a até 140px, o sulco afunda mais um pouco e o botão redondo, com o ícone em laranja, pende para ele. Em cima, a área cresce, o botão sobe e o texto vira "Solte para enviar".
 - **Ao soltar,** o arquivo sai de onde caiu, inclinado como vinha, e voa até o botão, que afunda para engolir. Enquanto a pessoa arrasta, a imagem do arquivo é do sistema dela: nenhuma página consegue inclinar essa parte.
 - `accept` é o mesmo do campo de arquivo (`.png,.pdf`, `image/*`) e vale também para o que é solto. `maxSize` é em bytes, de mil em mil: `20e6` são 20 MB.
 - A linha de apoio sai daí: "PNG, JPG ou PDF · até 20 MB". `hint` troca o texto.

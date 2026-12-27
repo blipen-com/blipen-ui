@@ -41,7 +41,7 @@ test("soltar voa até o botão, entra na lista e chega ao fim", async ({ page })
 test("tirar um arquivo leva o foco para o seguinte, e o último o devolve à área", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await abre(page, "FileUpload");
-  const envio = page.locator(".ob-envio").first(), botao = (n: string) => envio.getByRole("button", { name: new RegExp(n) });
+  const envio = page.locator(".ob-envio").first(), botao = (n: string) => envio.getByRole("button", { name: new RegExp("(Cancelar|Remover): " + n) });
   const altura = (await envio.boundingBox())!.height, passo = 78 + 14;
   await botao("painel-de-ideias.png").focus(); await page.keyboard.press("Enter");
   await expect(botao("contrato.pdf")).toBeFocused(); await expect(envio.locator("li")).toHaveCount(1);
@@ -80,4 +80,33 @@ test("imagem solta aparece ela mesma, e o resto ganha o ícone do tipo", async (
   expect(await cores("foto.png")).toEqual(["255,0,0", "0,0,255"]); expect(await cores("marca.svg")).toEqual(["0,255,0", "0,255,0"]);
   for (const [n, familia] of [["quebrada.png", "image"], ["custos.xlsx", "sheet"], ["aula.mp4", "video"], ["contrato.pdf", "pdf"]]) { await expect(marca(n).locator("svg")).toHaveAttribute("data-familia", familia); await expect(marca(n).locator("svg")).toBeVisible(); await expect(marca(n)).toHaveText(""); }
   expect(queixas).toEqual([]); // nem a política de segurança reclamou
+});
+test("imagem em pé e comprida cabe nos 44 px, na linha e no voo", async ({ page }) => {
+  await abre(page, "FileUpload"); const envio = page.locator(".ob-envio").first();
+  const faz = (w: number, h: number) => page.evaluate(([w, h]) => { const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d")!.fillRect(0, 0, w, h); return c.toDataURL().split(",")[1]; }, [w, h]);
+  await envio.locator('input[type="file"]').setInputFiles(await Promise.all([["em-pe.png", 300, 500], ["tira.png", 200, 4000], ["faixa.png", 4000, 200]].map(async ([n, w, h]) => ({ name: n as string, mimeType: "image/png", buffer: Buffer.from(await faz(w as number, h as number), "base64") }))));
+  for (const n of ["em-pe.png", "tira.png", "faixa.png"]) {
+    const linha = envio.getByRole("group", { name: n }), c = linha.locator("canvas"); await expect(c).toBeVisible();
+    const r = (await linha.boundingBox())!, q = (await c.boundingBox())!; expect([q.width, q.height]).toEqual([44, 44]); expect(q.y - r.y).toBeCloseTo((r.height - 44) / 2, 0);
+  }
+  const voo = await page.evaluate(() => { const s = document.querySelector(".ob-solta")!, v = document.createElement("span"); v.className = "ob-solta__voo"; const c = document.createElement("canvas"); c.width = 144; c.height = 216; v.append(c); s.append(v); const r = [c.offsetWidth, c.offsetHeight]; v.remove(); return r; });
+  expect(voo).toEqual([58, 72]);
+});
+test("clicar no arquivo mostra a imagem ou o texto na janela, e o PDF em uma aba", async ({ page }) => {
+  const queixas = ouve(page); await abre(page, "FileUpload"); const envio = page.locator(".ob-envio").first(), linha = (n: string) => envio.getByRole("group", { name: n });
+  await page.evaluate(() => { const w = window as unknown as { abas: string[] }; w.abas = []; const cria = URL.createObjectURL; URL.createObjectURL = (b) => { w.abas.push((b as Blob).type); return cria.call(URL, b); }; window.open = () => null; });
+  const png = await page.evaluate(() => { const c = document.createElement("canvas"); c.width = 1600; c.height = 2400; const x = c.getContext("2d")!; x.fillStyle = "#0a0"; x.fillRect(0, 0, 1600, 2400); return c.toDataURL().split(",")[1]; });
+  await envio.locator('input[type="file"]').setInputFiles([{ name: "foto.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") }, { name: "falso.pdf", mimeType: "text/html", buffer: Buffer.from("a") }, { name: "pacote.zip", mimeType: "", buffer: Buffer.from("a") }, { name: "quebrada.png", mimeType: "image/png", buffer: Buffer.from("a") }]);
+  const ver = linha("foto.png").getByRole("button", { name: "Ver: foto.png", exact: true }); await expect(ver).toBeVisible();
+  // clicar em cima do nome também abre
+  const r = (await linha("foto.png").locator(".ob-arquivo__nome").boundingBox())!; await page.mouse.click(r.x + 10, r.y + 8);
+  const janela = page.getByRole("dialog", { name: "foto.png" }), foto = janela.getByRole("img", { name: "foto.png" }); await expect(foto).toBeVisible();
+  await expect.poll(() => foto.evaluate((c) => [...(c as HTMLCanvasElement).getContext("2d")!.getImageData(5, 5, 1, 1).data].join())).toBe("0,170,0,255");
+  const f = (await foto.boundingBox())!, tela = page.viewportSize()!; expect(f.width / f.height).toBeCloseTo(1600 / 2400, 2); expect(f.y).toBeGreaterThan(0); expect(f.y + f.height).toBeLessThan(tela.height);
+  await page.keyboard.press("Escape"); await expect(janela).toHaveCount(0); await expect(ver).toBeFocused();
+  await linha("falso.pdf").getByRole("button", { name: "Ver: falso.pdf", exact: true }).click(); expect(await page.evaluate(() => (window as unknown as { abas: string[] }).abas)).toEqual(["application/pdf"]);
+  for (const n of ["pacote.zip", "quebrada.png"]) await expect(linha(n).getByRole("button", { name: /^Ver:/ })).toHaveCount(0);
+  // o x continua sendo só o x
+  await linha("foto.png").getByRole("button", { name: /Remover|Cancelar/ }).click(); await expect(linha("foto.png")).toHaveCount(0); await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(queixas).toEqual([]);
 });

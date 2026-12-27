@@ -5,7 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import {
   Acoes, AtrasDoVeu, Avatar, Badge, BlipenMark, BlipenUI, Button, Calendar, Checkbox, Dial, EmptyState, FormField, Icon, IconButton, ItemMark, NavItem, OtpInput, ProgressBar,
-  SegmentedControl, Select, Separator, Spinner, StepDialog, Switch, TabBar, TabItem, TagInput, Tela, TextArea, TextField, ThemeSwitch, type FuncoesDoApp, type Tema,
+  ScrollSelect, SegmentedControl, Select, Separator, Spinner, StepDialog, Switch, TabBar, TabItem, TagInput, Tela, TextArea, TextField, ThemeSwitch, type FuncoesDoApp, type Tema,
 } from '../../index';
 
 const TELA = { frame: { x: 0, y: 0, width: 320, height: 640 }, insets: { top: 0, bottom: 0, left: 0, right: 0 } };
@@ -38,6 +38,8 @@ const TODAS: [string, ReactElement][] = [
   ['NavItem', <Acoes key="x"><NavItem icon="check" label="Tudo" count={1284} current /><NavItem icon="x">Outra</NavItem></Acoes>],
   ['OtpInput', <OtpInput key="x" separator onResend={() => {}} />],
   ['ProgressBar', <ProgressBar key="x" value={40} label="Envio" />],
+  ['ScrollSelect', <ScrollSelect key="x" label="Volume" defaultValue={0.5} max={1} step={0.05} />],
+  ['ScrollSelect desligado', <ScrollSelect key="x" size="sm" aria-label="Minutos" min={1} max={60} disabled />],
   ['SegmentedControl', <SegmentedControl key="x" options={OPCOES} aria-label="Modo" />],
   ['SegmentedControl tray', <SegmentedControl key="x" options={OPCOES} variant="tray" fullWidth aria-label="Modo" />],
   ['SegmentedControl underline', <SegmentedControl key="x" options={OPCOES} variant="underline" kind="tabs" aria-label="Modo" />],
@@ -92,6 +94,65 @@ it('SegmentedControl: começa na primeira livre e troca ao toque; a desligada n�
   await toca(screen.getByLabelText('Três'));
   expect(onChange.mock.calls).toEqual([['b']]);
   expect(screen.getByLabelText('Dois').props.accessibilityState.checked).toBe(true);
+});
+
+describe('ScrollSelect', () => {
+  const { gestos } = jest.requireMock<{ gestos: { pan: { enabled: boolean; onBegin: (e: object) => void; onUpdate: (e: object) => void; onFinalize: () => void } } }>('react-native-gesture-handler');
+  /** Um ponto da peça `md` pelo ângulo, a partir do alto, e pela distância do meio. */
+  const em = (graus: number, longe: number) => ({ x: 140 + 140 * longe * Math.sin((graus * Math.PI) / 180), y: 140 - 140 * longe * Math.cos((graus * Math.PI) / 180), numberOfPointers: 1 });
+  const diz = () => screen.getByLabelText('Volume').props.accessibilityValue.text;
+  const faz = (passo: () => void) => act(async () => passo());
+
+  it('gira a partir de onde está, sem saltar, e não perde o lugar da mão na ponta', async () => {
+    const onChange = jest.fn();
+    await monta(<ScrollSelect label="Volume" defaultValue={50} onChange={onChange} />);
+    await faz(() => gestos.pan.onBegin(em(90, 0.5)));
+    expect(onChange).not.toHaveBeenCalled();
+    await faz(() => gestos.pan.onUpdate(em(90, 0.5)));
+    await faz(() => gestos.pan.onUpdate(em(117, 0.5)));
+    expect(diz()).toBe('60');
+    // Pelo alto do círculo, onde o ângulo passa de 180 para -180.
+    for (const g of [170, -170, -100]) await faz(() => gestos.pan.onUpdate(em(g, 0.5)));
+    expect(diz()).toBe('100');
+    // A mão passou 36 graus do fim. Voltando 30, a marca ainda espera por ela.
+    await faz(() => gestos.pan.onUpdate(em(-130, 0.5)));
+    expect(diz()).toBe('100');
+    await faz(() => gestos.pan.onUpdate(em(-170, 0.5)));
+    expect(diz()).toBe('87');
+    for (const g of [170, 90]) await faz(() => gestos.pan.onUpdate(em(g, 0.5)));
+    expect(diz()).toBe('50');
+    await faz(() => gestos.pan.onFinalize());
+    await faz(() => gestos.pan.onUpdate(em(0, 0.5)));
+    expect(diz()).toBe('50');
+  });
+
+  it('o toque nos riscos vai até ali; perto do meio e com dois dedos, nada muda', async () => {
+    await monta(<ScrollSelect label="Volume" />);
+    await faz(() => gestos.pan.onBegin(em(0, 0.93)));
+    expect(diz()).toBe('50');
+    await faz(() => gestos.pan.onUpdate(em(90, 0.05)));
+    await faz(() => gestos.pan.onUpdate(em(90, 0.5)));
+    await faz(() => gestos.pan.onUpdate({ ...em(130, 0.5), numberOfPointers: 2 }));
+    await faz(() => gestos.pan.onUpdate(em(130, 0.5)));
+    expect(diz()).toBe('50');
+  });
+
+  it('prende ao passo, com as casas dele; controlada, só avisa', async () => {
+    const onChange = jest.fn();
+    await monta(<ScrollSelect label="Volume" value={0.32} max={1} step={0.05} onChange={onChange} />);
+    expect(diz()).toBe('0,30');
+    await fireEvent(screen.getByLabelText('Volume'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+    expect(onChange.mock.calls).toEqual([[0.35]]);
+    expect(diz()).toBe('0,30');
+  });
+
+  it('desligada, não muda', async () => {
+    const onChange = jest.fn();
+    await monta(<ScrollSelect label="Volume" disabled onChange={onChange} />);
+    expect(gestos.pan.enabled).toBe(false);
+    await fireEvent(screen.getByLabelText('Volume'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });
 
 it('OtpInput: limpa o que chega, completa uma vez e trava ao conferir', async () => {
