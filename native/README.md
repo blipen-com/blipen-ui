@@ -179,7 +179,7 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `Conversation` | O campo é um `TextInput`: aceita as propriedades dele, e a tecla de enviar do teclado envia sem fechá-lo. As mensagens entram sem o borrão. A lista é montada inteira: serve a uma conversa, e não a um histórico de milhares de mensagens. Para ela ocupar a tela, dê `style={{ flex: 1 }}` |
 | `DayList` | Com letra grande, a coluna da hora cresce até um limite, e o valor vai para baixo do nome |
 | `DayStrip` | A hora cresce com a letra até caber na coluna. As unidades ("50 min") vêm da biblioteca, porque o iPhone as escreve errado |
-| `DockBar` | Fecha ao tocar fora dela e com o voltar do Android |
+| `DockBar` | Fecha ao tocar fora dela e com o voltar do Android. Com `Paginas`, ponha-a fora delas, para ficar parada |
 | `EmptyState` | O leitor de tela não o anuncia quando ele aparece no meio do uso. Se for importante, anuncie no app |
 | `Button` | `aria-expanded` diz ao leitor de tela se está aberto o que o botão abre |
 | `FeatureGrid` | Os azulejos viram uma lista onde três não cabem, e com letra grande isso chega antes. No iPhone uma palavra longa não recebe hífen |
@@ -197,7 +197,7 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `Select` | Abre por cima de tudo, inclusive da `TabBar`. O botão voltar do Android fecha. Não há `name`, `required`, `id` nem `ref` |
 | `Separator` | É sempre decorativo: não há `decorative` |
 | `StepDialog` | Na versão React é só CSS. Aqui é um componente: veja abaixo |
-| `TabItem` | Fica dentro de `TabBar`, que na versão React é só CSS. A página ainda não desliza de lado ao trocar de aba: quem troca a tela é a navegação do app |
+| `TabItem` | Fica dentro de `TabBar`, que na versão React é só CSS. Para a página deslizar de lado ao trocar de aba, use `Paginas` ou, com o `expo-router`, `useAbasDeLado`: veja abaixo |
 | `TagInput` | `sameTag(a, b)` diz quando duas são a mesma. `onDraftChange(texto)` avisa o que está escrito e ainda não virou etiqueta: quem salva sem tirar o foco do campo precisa disso. A etiqueta tirada sai na hora, sem encolher, e a caixa cresce com elas, sem rolar por dentro |
 | `TextArea` | Cresce até `maxRows` e depois rola. O botão de mais espaço é o mesmo. A pessoa não puxa o canto |
 | `TextField` | No Android, sem foco, mostra o começo de um texto que não cabe. Os três `size` têm 50 de altura, como na versão React em tela de toque. `type="password"` volta a ocultar quando o campo perde o foco ou o app sai da tela |
@@ -274,6 +274,38 @@ Tocar no véu, arrastar e o voltar do Android chamam `onFechar`, e é o app que 
 
 Ela flutua sobre a tela: no fim da rolagem, deixe `ALTURA_DA_BARRA` mais a margem de baixo do aparelho. `Abas` é opcional
 e serve para recolher a barra ao rolar, com `useAbas()?.recua(true)`. A `Tela` já faz isso.
+
+**`Paginas`**: ao trocar de aba, a página vai de lado
+
+```tsx
+<Abas current={aba}>
+  <Paginas current={aba}>
+    <Inicio />
+    <Avisos />
+    <Ajustes />
+  </Paginas>
+  <TabBar>…</TabBar>
+</Abas>
+```
+
+- Uma página por aba, na mesma ordem. A nova entra pelo lado da aba tocada e a anterior sai pelo outro, no tempo e na curva
+  do sulco. Tocar em outra aba no meio do caminho continua de onde a página está.
+- A `TabBar` pode ficar fora, como acima, ou dentro de cada página, em `barra` da `Tela`: nos dois casos ela não sai do lugar.
+- Só a página aberta fica montada, como na versão React. O que precisa durar entre uma visita e outra fica no app.
+- Com "Reduzir movimento", a troca é na hora.
+
+Com as abas do `expo-router`, quem guarda e troca as telas é ele. O mesmo movimento entra por `screenOptions`:
+
+```tsx
+import { Tabs } from 'expo-router/js-tabs';
+
+<Abas current={atual}>
+  <Tabs screenOptions={{ headerShown: false, ...useAbasDeLado() }} tabBar={() => <TabBar>…</TabBar>}>…</Tabs>
+</Abas>
+```
+
+Ali a barra vai em `tabBar`, e não dentro de cada tela: dentro, ela andaria junto. E um toque em outra aba no meio do caminho
+tira na hora a tela que ainda saía.
 
 ## Ver as peças
 

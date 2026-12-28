@@ -1,21 +1,38 @@
 import { useState } from 'react';
 
-import { Abas, Acoes, FormField, IconButton, ItemMark, NavItem, SegmentedControl, TabBar, TabItem, TagInput, Tela, TextArea, TextField, Texto } from '../src/blipen-ui';
+import { Abas, Acoes, FormField, IconButton, ItemMark, NavItem, Paginas, SegmentedControl, TabBar, TabItem, TagInput, Tela, TextArea, TextField, Texto } from '../src/blipen-ui';
 
 const PASTAS = ['Contratos', 'Fotos da viagem', 'Recibos', 'Receitas', 'Projetos', 'Rascunhos', 'Música', 'Livros', 'Casa', 'Carro', 'Escola', 'Trabalho'];
 
-/** Uma primeira tela: título grande, barra de abas e uma lista que passa por baixo do topo. */
+const PESSOAS = ['Ana Lima', 'Bento Reis', 'Clara Nunes', 'Davi Moura', 'Elisa Prado', 'Fábio Luz', 'Gabi Torres', 'Hugo Sá', 'Iara Melo', 'João Pires', 'Lia Campos', 'Rui Prado'];
+
+/** Duas primeiras telas: título grande e uma lista que passa por baixo do topo. Cada uma desenha a barra, que fica parada na troca. */
 export function Lista({ abreFicha, abreFolha, volta }: { abreFicha: () => void; abreFolha: () => void; volta: () => void }) {
+  const [aba, setAba] = useState(0);
+  const barra = (
+    <TabBar>
+      <TabItem icon="note" label="Arquivos" current={aba === 0} onClick={() => setAba(0)} />
+      <TabItem icon="people" label="Pessoas" current={aba === 1} onClick={() => setAba(1)} />
+      <TabItem icon="settings" label="Peças" onClick={volta} />
+    </TabBar>
+  );
   return (
     <Abas current={0}>
-      <Tela
-        titulo="Arquivos" vao={16} respiro={16} larguraDasAcoes={44} acoes={<IconButton icon="plus" label="Novo" variant="secondary" onClick={abreFolha} />}
-        barra={<TabBar><TabItem icon="note" label="Arquivos" current /><TabItem icon="settings" label="Peças" onClick={volta} /></TabBar>}
-      >
-        <Acoes>
-          {PASTAS.map((nome, i) => <NavItem key={nome} icon="note" label={nome} count={(i + 1) * 137} current={i === 0} onClick={abreFicha} />)}
-        </Acoes>
-      </Tela>
+      <Paginas current={aba}>
+        <Tela
+          titulo="Arquivos" vao={16} respiro={16} larguraDasAcoes={44} acoes={<IconButton icon="plus" label="Novo" variant="secondary" onClick={abreFolha} />}
+          barra={barra}
+        >
+          <Acoes>
+            {PASTAS.map((nome, i) => <NavItem key={nome} icon="note" label={nome} count={(i + 1) * 137} current={i === 0} onClick={abreFicha} />)}
+          </Acoes>
+        </Tela>
+        <Tela titulo="Pessoas" vao={16} respiro={16} barra={barra}>
+          <Acoes>
+            {PESSOAS.map((nome) => <NavItem key={nome} icon="person" label={nome} onClick={abreFicha} />)}
+          </Acoes>
+        </Tela>
+      </Paginas>
     </Abas>
   );
 }

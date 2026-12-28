@@ -26,7 +26,10 @@ jest.mock('react-native-reanimated', () => {
       guarda.current ??= valor(inicial);
       return guarda.current;
     },
-    withTiming: (fim) => fim,
+    withTiming: (fim, { duration = 0 } = {}, aoFim) => {
+      if (aoFim) setTimeout(() => aoFim(true), duration);
+      return fim;
+    },
     withSpring: (fim) => fim,
     withRepeat: (fim) => fim,
     withSequence: (...fins) => fins.at(-1),
@@ -35,7 +38,7 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
-jest.mock('react-native-worklets', () => ({ scheduleOnRN: (faz, ...valores) => faz(...valores), scheduleOnUI: () => {} }));
+jest.mock('react-native-worklets', () => ({ scheduleOnRN: (faz, ...valores) => faz(...valores), scheduleOnUI: (faz, ...valores) => faz(...valores) }));
 
 // O dedo também é do lado nativo. O último gesto montado fica em `gestos.pan`, e o teste chama os passos dele.
 jest.mock('react-native-gesture-handler', () => {

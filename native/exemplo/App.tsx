@@ -5,7 +5,7 @@ import Animated, { useSharedValue, type SharedValue } from 'react-native-reanima
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { muda as mudaLetra } from './modules/letra';
-import { Abas, Acoes as Linhas, ALTURA_DA_BARRA, AtrasDoVeu, BlipenUI, Button, Folha, NavItem, OtpInput, SegmentedControl, Select, StepDialog, TabBar, TabItem, TextField, Texto, ThemeSwitch, useAbas, useCorAnimada, useTema, type FuncoesDoApp, type Preferencia } from './src/blipen-ui';
+import { Abas, Acoes as Linhas, ALTURA_DA_BARRA, AtrasDoVeu, BlipenUI, Button, Folha, NavItem, OtpInput, Paginas, SegmentedControl, Select, StepDialog, TabBar, TabItem, TextField, Texto, ThemeSwitch, useAbas, useCorAnimada, useTema, type FuncoesDoApp, type Preferencia } from './src/blipen-ui';
 import { Acoes } from './telas/Acoes';
 import { Apps } from './telas/Apps';
 import { Assistente } from './telas/Assistente';
@@ -57,6 +57,7 @@ export default function App() {
 function Conteudo({ idioma, setIdioma }: { idioma: string; setIdioma: (idioma: string) => void }) {
   const { tema, preferencia, muda } = useTema();
   const [tela, setTela] = useState<Tela>('acoes');
+  const aba = Math.max(0, TELAS.indexOf(tela === 'dados' ? 'apps' : tela));
   const [letra, setLetra] = useState(1);
   const [etapa, setEtapa] = useState<'fechada' | 'aberta' | 'saindo'>('fechada');
   const [folha, setFolha] = useState(false);
@@ -80,20 +81,24 @@ function Conteudo({ idioma, setIdioma }: { idioma: string; setIdioma: (idioma: s
       <StatusBar style={tema === 'dark' ? 'light' : 'dark'} />
       <AtrasDoVeu veu={veu} coberta={etapa !== 'fechada' || folha}>
       {tela === 'lista' ? <Lista abreFicha={() => setTela('ficha')} abreFolha={() => setFolha(true)} volta={() => setTela('acoes')} /> : tela === 'ficha' ? <Ficha volta={() => setTela('lista')} /> : (
-      <Abas current={TELAS.indexOf(tela === 'dados' ? 'apps' : tela)}>
-        <Rolagem ref={rolagem}>
-          <View style={estilos.topo}>
-            <Texto medidas={{ fontSize: 24, lineHeight: 30, fontWeight: '700' }} accessibilityRole="header" style={estilos.titulo}>Blipen UI</Texto>
-            <ThemeSwitch label="Tema escuro" />
-          </View>
-          <SegmentedControl aria-label="Tema" variant="tray" fullWidth value={preferencia} onChange={(p) => muda(p)} options={[{ value: 'system', label: 'Aparelho' }, { value: 'light', label: 'Claro' }, { value: 'dark', label: 'Escuro' }]} />
-          <SegmentedControl aria-label="Tamanho da letra" variant="tray" fullWidth value={letra} onChange={trocaLetra} options={LETRAS} />
-          <Select label="Idioma" options={IDIOMAS} value={idioma} onChange={(v) => setIdioma(v)} />
-          <Button variant="secondary" onClick={() => setEtapa('aberta')}>Abrir o StepDialog</Button>
-          <Button variant="secondary" aria-expanded={folha} onClick={() => setFolha(true)}>Abrir a Folha</Button>
-          <Button variant="secondary" onClick={() => setTela('lista')}>Ver uma tela inteira</Button>
-          {tela === 'acoes' ? <Acoes /> : tela === 'campos' ? <Campos /> : tela === 'escolhas' ? <Escolhas /> : tela === 'assistente' ? <Assistente /> : <Apps parte={tela} onParte={setTela} />}
-        </Rolagem>
+      <Abas current={aba}>
+        <Paginas current={aba}>
+          {[<Acoes key="acoes" />, <Campos key="campos" />, <Escolhas key="escolhas" />, <Assistente key="assistente" />, <Apps key="apps" parte={tela === 'dados' ? 'dados' : 'apps'} onParte={setTela} />].map((pagina, i) => (
+            <Rolagem key={pagina.key} ref={i === aba ? rolagem : undefined}>
+              <View style={estilos.topo}>
+                <Texto medidas={{ fontSize: 24, lineHeight: 30, fontWeight: '700' }} accessibilityRole="header" style={estilos.titulo}>Blipen UI</Texto>
+                <ThemeSwitch label="Tema escuro" />
+              </View>
+              <SegmentedControl aria-label="Tema" variant="tray" fullWidth value={preferencia} onChange={(p) => muda(p)} options={[{ value: 'system', label: 'Aparelho' }, { value: 'light', label: 'Claro' }, { value: 'dark', label: 'Escuro' }]} />
+              <SegmentedControl aria-label="Tamanho da letra" variant="tray" fullWidth value={letra} onChange={trocaLetra} options={LETRAS} />
+              <Select label="Idioma" options={IDIOMAS} value={idioma} onChange={(v) => setIdioma(v)} />
+              <Button variant="secondary" onClick={() => setEtapa('aberta')}>Abrir o StepDialog</Button>
+              <Button variant="secondary" aria-expanded={folha} onClick={() => setFolha(true)}>Abrir a Folha</Button>
+              <Button variant="secondary" onClick={() => setTela('lista')}>Ver uma tela inteira</Button>
+              {pagina}
+            </Rolagem>
+          ))}
+        </Paginas>
         <TabBar>
           <TabItem icon="bolt" label="Ações" current={tela === 'acoes'} onClick={() => setTela('acoes')} />
           <TabItem icon="note" label="Campos" current={tela === 'campos'} badge={3} onClick={() => setTela('campos')} />
@@ -117,7 +122,7 @@ function Conteudo({ idioma, setIdioma }: { idioma: string; setIdioma: (idioma: s
   );
 }
 
-function Rolagem({ ref, children }: { ref: React.Ref<ScrollViewInstance>; children: React.ReactNode }) {
+function Rolagem({ ref, children }: { ref?: React.Ref<ScrollViewInstance>; children: React.ReactNode }) {
   const margens = useSafeAreaInsets();
   const abas = useAbas();
   const antes = useRef(0);

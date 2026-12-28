@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { Easing, ReduceMotion, useReducedMotion, withTiming } from 'react-native-reanimated';
+import { Easing, ReduceMotion, useReducedMotion, withTiming, type SharedValue } from 'react-native-reanimated';
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 export type Movimento = { readonly duracao: number; readonly curva: readonly [number, number, number, number] | readonly number[] };
 
@@ -32,5 +33,27 @@ export function anima(fim: number, movimento: Movimento, quieto: boolean) {
     duration: quieto ? 0 : movimento.duracao,
     easing: Easing.bezier(x1, y1, x2, y2),
     reduceMotion: ReduceMotion.Never,
+  });
+}
+
+/**
+ * O mesmo, mas só depois que apareceu o que acabou de ser montado. Montar uma tela inteira segura o aparelho por alguns
+ * quadros, e o movimento que começasse antes já apareceria no meio. `aoFim` não é chamado se outro movimento entrar no lugar.
+ */
+export function animaDepois(valor: SharedValue<number>, fim: number, movimento: Movimento, quieto: boolean, aoFim?: () => void) {
+  const [x1 = 0, y1 = 0, x2 = 1, y2 = 1] = movimento.curva;
+  const duration = quieto ? 0 : movimento.duracao;
+  scheduleOnUI(() => {
+    'worklet';
+    // Um quadro para montar e outro para desenhar.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        valor.set(
+          withTiming(fim, { duration, easing: Easing.bezier(x1, y1, x2, y2), reduceMotion: ReduceMotion.Never }, (chegou) => {
+            if (chegou && aoFim) scheduleOnRN(aoFim);
+          }),
+        );
+      });
+    });
   });
 }

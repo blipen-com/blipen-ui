@@ -14,6 +14,7 @@ export { addMessages, formatNumber, getLocale, getLocales, isRtl, keyName, match
 export { AtrasDoVeu, useAoAlcance, type AtrasDoVeuProps } from './interno/AtrasDoVeu';
 export { Folha, type FolhaProps } from './interno/Folha';
 export { FundoDoCampo, Gaveta, gavetaDoCampo } from './interno/Gaveta';
+export { Paginas, useAbasDeLado, type PaginasProps } from './interno/Paginas';
 export { Relevo, type Sombra } from './interno/Relevo';
 export { RelevoParado } from './interno/RelevoParado';
 export { CamadaDeCima, useCamadaDeCima } from './interno/Sobreposta';

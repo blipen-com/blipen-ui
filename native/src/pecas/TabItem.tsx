@@ -5,9 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useFuncoes } from '../base/funcoes';
 import type { NomeDoIcone } from '../base/icones';
-import { anima } from '../base/movimento';
+import { anima, animaDepois } from '../base/movimento';
 import { pecas } from '../base/pecas';
 import { useTema } from '../base/tema';
+import { useParada } from '../interno/Paginas';
 import { Relevo } from '../interno/Relevo';
 import { LetraFixa, Texto } from '../interno/Texto';
 import { Badge } from './Badge';
@@ -42,7 +43,8 @@ function useEstado(inicial: number): Estado {
 
 /**
  * O estado da barra de baixo, em volta das telas. Cada tela desenha a sua `TabBar`; como a posição do sulco e o recuo são
- * os mesmos, trocar de tela não faz a barra pular. `current` é o lugar da aba aberta, a partir de 0.
+ * os mesmos, trocar de tela não faz a barra pular. `current` é o lugar da aba aberta, a partir de 0. Para as telas deslizarem de lado,
+ * ponha-as em `Paginas`.
  */
 export function Abas({ current, children }: PropsWithChildren<{ current: number }>) {
   return <AbasContexto value={useEstado(current)}>{children}</AbasContexto>;
@@ -132,7 +134,7 @@ export function TabBar({ children }: TabBarProps) {
   const { marca, recuada, recua } = useAbas() ?? daqui;
   const { quieto } = useTema();
   useEffect(() => {
-    marca.set(anima(atual, P.desliza, quieto));
+    animaDepois(marca, atual, P.desliza, quieto);
   }, [atual, marca, quieto]);
 
   const { width } = useWindowDimensions();
@@ -148,6 +150,7 @@ export function TabBar({ children }: TabBarProps) {
   const deCada = (width - 2 * P.lados - 2 * P.dentro - (abas.length - 1) * P.vao) / Math.max(1, abas.length);
   const sulco = useAnimatedStyle(() => ({ opacity: 1 - recuada.get(), transform: [{ translateX: marca.get() * (deCada + P.vao) }] }));
 
+  const parada = useParada();
   const { barra, segurou, vista, ...toques } = useAbaSegurada(abas.length, (aba) => abas[aba]?.props.onClick?.());
   // Aberta outra aba, a barra volta inteira.
   useEffect(() => recua(false), [atual, recua]);
@@ -156,7 +159,7 @@ export function TabBar({ children }: TabBarProps) {
 
   return (
     <>
-      <Animated.View style={[estilos.lugar, { bottom: P.baixo + margens.bottom }, caixa]} {...toques}>
+      <Animated.View style={[estilos.lugar, { bottom: P.baixo + margens.bottom }, caixa, parada]} {...toques}>
         <Relevo sombra="popover" fundo="overlay" raio={P.raio} style={StyleSheet.absoluteFill} />
         <View ref={barra} collapsable={false} style={estilos.abas} accessibilityRole="tablist">
           <Animated.View pointerEvents="none" style={[estilos.sulco, { width: deCada }, sulco]}>
