@@ -4,8 +4,7 @@ import type { SharedValue } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import {
-  Acoes, ActionButton, AtrasDoVeu, Avatar, Badge, BlipenMark, BlipenUI, Button, Calendar, Checkbox, Conversation, DayStrip, Dial, EmptyState, FeatureGrid, FormField, Icon, IconButton, ItemMark, NavItem, OtpInput, ProgressBar,
-  ScrollSelect, SegmentedControl, Select, Separator, Spinner, StepDialog, Switch, TabBar, TabItem, TagInput, Tela, TextArea, TextField, ThemeSwitch, VoiceBar, VoiceDial, type FuncoesDoApp, type Tema,
+  Acoes, ActionButton, AtrasDoVeu, Avatar, Badge, BlipenMark, BlipenUI, Button, Calendar, CallPanel, Checkbox, CodeScanner, ColorPicker, Conversation, DayList, DayStrip, Dial, DockBar, EmptyState, FeatureGrid, FlowChart, FormField, Icon, IconButton, ItemMark, NavItem, OtpInput, PostCard, ProgressBar, ReorderList, RowActions, ScrollSelect, SegmentedControl, Select, Separator, ShareChart, Spinner, StepDialog, Switch, TabBar, TabItem, TagInput, Tela, TextArea, TextField, ThemeSwitch, TimedRequest, TimeRange, VoiceBar, VoiceDial, WalletCard, type FuncoesDoApp, type Tema,
 } from '../../index';
 
 const TELA = { frame: { x: 0, y: 0, width: 320, height: 640 }, insets: { top: 0, bottom: 0, left: 0, right: 0 } };
@@ -20,6 +19,8 @@ const toca = async (no: Parameters<typeof fireEvent.press>[0]) => {
 };
 
 const OPCOES = [{ value: 'a', label: 'Um' }, { value: 'b', label: 'Dois', description: 'O segundo' }, { value: 'c', label: 'Três', disabled: true }] as const;
+const MESES = [{ label: 'Nov', name: 'novembro', in: 100, out: 120 }, { label: 'Dez', name: 'dezembro', in: 200, out: 120 }];
+const PARTES = [{ id: 'a', label: 'Casa', value: 60 }, { id: 'b', label: 'Rua', value: 40, icon: 'pin' }] as const;
 const TODAS: [string, ReactElement][] = [
   ['ActionButton', <ActionButton key="x" onAction={() => {}}>Salvar</ActionButton>],
   ['ActionButton feito', <ActionButton key="x" defaultDone onAction={() => {}} onUndo={() => {}}>Salvar</ActionButton>],
@@ -62,6 +63,31 @@ const TODAS: [string, ReactElement][] = [
   ['TextArea', <TextArea key="x" label="Nota" optional counter maxLength={1200} expandable error="Muito curta" />],
   ['TextField', <TextField key="x" label="Nome" type="password" optional error="Falta o nome" />],
   ['ThemeSwitch', <ThemeSwitch key="x" label="Tema escuro" />],
+  ['CallPanel', <CallPanel key="x" state="ringing" name="Marina" detail="Entrada" />],
+  ['CallPanel em chamada', <CallPanel key="x" state="talking" name="Marina" muted onMutedChange={() => {}} speaker onSpeakerChange={() => {}} />],
+  ['CodeScanner', <CodeScanner key="x" onType={() => {}} />],
+  ['CodeScanner sem câmera', <CodeScanner key="x" state="blocked" onType={() => {}} onSettings={() => {}} />],
+  ['ColorPicker', <ColorPicker key="x" icon="tag" />],
+  ['DayList', <DayList key="x" days={[{ label: 'Hoje', items: [{ time: '09:05', title: 'Entrada', value: 'Liberada', tone: 'good' }] }]} />],
+  ['DayList vazia', <DayList key="x" days={[]} />],
+  ['DockBar', <DockBar key="x" defaultOpen items={[{ id: 'a', icon: 'all', label: 'Início' }, { id: 'b', icon: 'bell', label: 'Avisos', badge: 2 }]} actions={[{ id: 'c', label: 'Nova', description: 'Rápida', icon: 'plus' }]} />],
+  ['FlowChart', <FlowChart key="x" label="Mês" periods={MESES} />],
+  ['FlowChart espelho', <FlowChart key="x" variant="mirror" label="Mês" periods={MESES} />],
+  ['FlowChart ponte', <FlowChart key="x" variant="bridge" label="Mês" periods={MESES} />],
+  ['FlowChart vazio', <FlowChart key="x" label="Mês" periods={[]} />],
+  ['PostCard', <PostCard key="x" author="Portaria" title="Aviso" pinned likes={2} onLike={() => {}} link="https://exemplo.com" defaultOpen comments={[{ id: 1, author: 'Ana', text: 'Oi' }, { id: 2, author: 'Rui', text: 'Olá', replyTo: 1, mine: true }]} onComment={() => {}} onDeleteComment={() => {}} files={[{ name: 'a.pdf', href: 'https://exemplo.com/a.pdf' }]} photos={[{ src: 'https://exemplo.com/a.png', alt: 'Pátio' }]} />],
+  ['ReorderList', <ReorderList key="x" label="Ordem" items={[{ id: 1, label: 'Ana' }, { id: 2, label: 'Rui', detail: 'Celular' }]} />],
+  ['RowActions', <RowActions key="x" items={[{ id: 1, title: 'Ana' }]} actions={[{ id: 'x', label: 'Apagar', icon: 'trash', danger: true }]} />],
+  ['RowActions de segurar', <RowActions key="x" variant="hold" items={[{ id: 1, title: 'Ana' }]} actions={[{ id: 'x', label: 'Apagar', icon: 'trash', danger: true }]} />],
+  ['ShareChart', <ShareChart key="x" label="Gastos" parts={PARTES} />],
+  ['ShareChart blocos', <ShareChart key="x" variant="blocks" label="Gastos" parts={PARTES} />],
+  ['ShareChart bolhas', <ShareChart key="x" variant="bubbles" label="Gastos" parts={PARTES} />],
+  ['ShareChart vazio', <ShareChart key="x" label="Gastos" parts={[]} />],
+  ['TimedRequest', <TimedRequest key="x" title="Liberar?" seconds={30} actions={[{ id: 'a', label: 'Sim', main: true }]} />],
+  ['TimedRequest no fim', <TimedRequest key="x" title="Liberar?" seconds={30} left={0} actions={[]} />],
+  ['TimeRange', <TimeRange key="x" label="Silêncio" />],
+  ['TimeRange mostrador', <TimeRange key="x" variant="clock" label="Silêncio" disabled />],
+  ['WalletCard', <WalletCard key="x" currency="BRL" cards={[{ id: 'a', name: 'Casa', last4: '1234', bill: { amount: 10, limit: 20 } }]} />],
   ['VoiceBar', <VoiceBar key="x" state="listening" level={0.5} text="Boa tarde" />],
   ['VoiceBar desligada', <VoiceBar key="x" disabled />],
   ['VoiceDial', <VoiceDial key="x" />],

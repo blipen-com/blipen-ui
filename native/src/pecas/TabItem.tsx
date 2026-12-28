@@ -1,5 +1,5 @@
 import { Children, createContext, isValidElement, use, useCallback, useEffect, useMemo, useRef, useState, type PropsWithChildren, type ReactElement, type ReactNode } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View, type GestureResponderEvent, type ViewInstance } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View, type GestureResponderEvent, type StyleProp, type ViewInstance, type ViewStyle } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -53,7 +53,8 @@ export const useAbas = (): Estado | null => use(AbasContexto);
 /** Quanto a tela deixa livre no fim da rolagem para a barra não cobrir a última linha, sem contar a margem do aparelho. */
 export const ALTURA_DA_BARRA = P.aba.altura + 2 * P.dentro + P.baixo;
 
-const DentroDaBarra = createContext<{ recuada: SharedValue<number>; segurou: () => boolean } | null>(null);
+/** O que uma aba sabe da barra em volta dela. Serve também à `DockBar`. */
+export const DentroDaBarra = createContext<{ recuada: SharedValue<number>; segurou: () => boolean } | null>(null);
 
 export type TabItemProps = {
   icon: NomeDoIcone;
@@ -68,33 +69,10 @@ export type TabBarProps = { /** Quatro ou cinco `TabItem`. */ children: ReactNod
 
 const conta = (badge: TabItemProps['badge']) => (badge === undefined || badge === null || badge === '' ? undefined : Number(badge));
 
-/** A barra de abas do celular, solta sobre o conteúdo, no fim da tela. Recolhida, fica só com os ícones. */
-export function TabBar({ children }: TabBarProps) {
-  const abas = Children.toArray(children).filter((c): c is ReactElement<TabItemProps> => isValidElement(c));
-  const atual = Math.max(0, abas.findIndex((a) => a.props.current));
-  const daqui = useEstado(atual);
-  const { marca, recuada, recua } = useAbas() ?? daqui;
-  const { quieto } = useTema();
+/** Com a letra grande, os nomes não crescem: segurar uma aba mostra o ícone e o nome dela em tamanho grande. Soltar a abre. */
+export function useAbaSegurada(quantas: number, abre: (aba: number) => void) {
   const { aoUsar } = useFuncoes();
-  useEffect(() => {
-    marca.set(anima(atual, P.desliza, quieto));
-  }, [atual, marca, quieto]);
-
-  const { width, fontScale } = useWindowDimensions();
-  const margens = useSafeAreaInsets();
-  const grande = fontScale > 1;
-  const R = P.recuada;
-  const ladosRecuada = Math.min(R.maior, Math.max(R.menor, width / 2 - R.meio));
-  const caixa = useAnimatedStyle(() => ({
-    left: interpolate(recuada.get(), [0, 1], [P.lados, ladosRecuada]),
-    right: interpolate(recuada.get(), [0, 1], [P.lados, ladosRecuada]),
-    paddingVertical: interpolate(recuada.get(), [0, 1], [P.dentro, R.cima]),
-    paddingHorizontal: interpolate(recuada.get(), [0, 1], [P.dentro, R.lados]),
-  }));
-  const deCada = (width - 2 * P.lados - 2 * P.dentro - (abas.length - 1) * P.vao) / Math.max(1, abas.length);
-  const sulco = useAnimatedStyle(() => ({ opacity: 1 - recuada.get(), transform: [{ translateX: marca.get() * (deCada + P.vao) }] }));
-
-  // Com a letra grande, os nomes não crescem: segurar uma aba mostra o ícone e o nome dela em tamanho grande.
+  const grande = useWindowDimensions().fontScale > 1;
   const [vista, setVista] = useState<number | null>(null);
   const segura = useRef<{ x: number; y: number; espera: ReturnType<typeof setTimeout>; aba: number | null; viu: boolean } | null>(null);
   const viuAgora = useRef(false);
@@ -103,7 +81,7 @@ export function TabBar({ children }: TabBarProps) {
   const abaEm = (x: number, y: number): number | null => {
     const { x: x0, y: y0, w, h } = lugar.current;
     if (w <= 0 || x < x0 || x >= x0 + w || y < y0 || y > y0 + h) return null;
-    return Math.min(abas.length - 1, Math.floor(((x - x0) / w) * abas.length));
+    return Math.min(quantas - 1, Math.floor(((x - x0) / w) * quantas));
   };
   const larga = () => {
     clearTimeout(segura.current?.espera);
@@ -140,9 +118,37 @@ export function TabBar({ children }: TabBarProps) {
   const solta = () => {
     const s = segura.current;
     larga();
-    if (s?.viu && s.aba !== null) abas[s.aba]?.props.onClick?.();
+    if (s?.viu && s.aba !== null) abre(s.aba);
   };
   const segurou = useCallback(() => viuAgora.current, []);
+  return { barra, segurou, vista, onTouchStart: pega, onTouchMove: anda, onTouchEnd: solta, onTouchCancel: larga };
+}
+
+/** A barra de abas do celular, solta sobre o conteúdo, no fim da tela. Recolhida, fica só com os ícones. */
+export function TabBar({ children }: TabBarProps) {
+  const abas = Children.toArray(children).filter((c): c is ReactElement<TabItemProps> => isValidElement(c));
+  const atual = Math.max(0, abas.findIndex((a) => a.props.current));
+  const daqui = useEstado(atual);
+  const { marca, recuada, recua } = useAbas() ?? daqui;
+  const { quieto } = useTema();
+  useEffect(() => {
+    marca.set(anima(atual, P.desliza, quieto));
+  }, [atual, marca, quieto]);
+
+  const { width } = useWindowDimensions();
+  const margens = useSafeAreaInsets();
+  const R = P.recuada;
+  const ladosRecuada = Math.min(R.maior, Math.max(R.menor, width / 2 - R.meio));
+  const caixa = useAnimatedStyle(() => ({
+    left: interpolate(recuada.get(), [0, 1], [P.lados, ladosRecuada]),
+    right: interpolate(recuada.get(), [0, 1], [P.lados, ladosRecuada]),
+    paddingVertical: interpolate(recuada.get(), [0, 1], [P.dentro, R.cima]),
+    paddingHorizontal: interpolate(recuada.get(), [0, 1], [P.dentro, R.lados]),
+  }));
+  const deCada = (width - 2 * P.lados - 2 * P.dentro - (abas.length - 1) * P.vao) / Math.max(1, abas.length);
+  const sulco = useAnimatedStyle(() => ({ opacity: 1 - recuada.get(), transform: [{ translateX: marca.get() * (deCada + P.vao) }] }));
+
+  const { barra, segurou, vista, ...toques } = useAbaSegurada(abas.length, (aba) => abas[aba]?.props.onClick?.());
   // Aberta outra aba, a barra volta inteira.
   useEffect(() => recua(false), [atual, recua]);
   const dentro = useMemo(() => ({ recuada, segurou }), [recuada, segurou]);
@@ -150,7 +156,7 @@ export function TabBar({ children }: TabBarProps) {
 
   return (
     <>
-      <Animated.View style={[estilos.lugar, { bottom: P.baixo + margens.bottom }, caixa]} onTouchStart={pega} onTouchMove={anda} onTouchEnd={solta} onTouchCancel={larga}>
+      <Animated.View style={[estilos.lugar, { bottom: P.baixo + margens.bottom }, caixa]} {...toques}>
         <Relevo sombra="popover" fundo="overlay" raio={P.raio} style={StyleSheet.absoluteFill} />
         <View ref={barra} collapsable={false} style={estilos.abas} accessibilityRole="tablist">
           <Animated.View pointerEvents="none" style={[estilos.sulco, { width: deCada }, sulco]}>
@@ -159,7 +165,7 @@ export function TabBar({ children }: TabBarProps) {
           <DentroDaBarra value={dentro}>{abas}</DentroDaBarra>
         </View>
       </Animated.View>
-      {mostrada ? <Quadro {...mostrada} /> : null}
+      {mostrada ? <NomeGrande {...mostrada} /> : null}
     </>
   );
 }
@@ -207,7 +213,7 @@ export function TabItem({ icon, label, current = false, badge, onClick }: TabIte
 }
 
 /** O ícone e o nome da aba segurada, no meio da tela. É só para os olhos: o leitor de tela já lê o nome da aba. */
-function Quadro({ icon, label }: TabItemProps) {
+export function NomeGrande({ icon, label, style }: TabItemProps & { style?: StyleProp<ViewStyle> }) {
   const { quieto } = useTema();
   const { width } = useWindowDimensions();
   const entra = useSharedValue(0);
@@ -216,7 +222,7 @@ function Quadro({ icon, label }: TabItemProps) {
   }, [entra, quieto]);
   const aparece = useAnimatedStyle(() => ({ opacity: entra.get() }));
   return (
-    <View style={estilos.meioDaTela} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={style ?? estilos.meioDaTela} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Animated.View style={aparece}>
         <Relevo sombra="popover" fundo="overlay" raio={S.raio} style={[estilos.quadro, { maxWidth: width - S.margem }]}>
           <Icon name={icon} size={S.icone} />

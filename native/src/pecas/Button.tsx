@@ -35,6 +35,8 @@ export type ButtonProps = {
   'aria-label'?: string;
   /** O botão abre e fecha algo embaixo dele: o leitor de tela diz se está aberto. */
   'aria-expanded'?: boolean;
+  /** O botão liga e desliga algo: ligado, ele fica afundado e laranja. */
+  'aria-pressed'?: boolean;
   onClick?: () => void;
   /** Para o botão que fica dentro de outra peça da biblioteca: outra altura, outra letra ou até quanto ela cresce. */
   medidas?: Partial<Record<'altura' | 'fontSize' | 'teto', number>>;
@@ -42,7 +44,7 @@ export type ButtonProps = {
 };
 
 /** O botão: uma pílula que afunda ao toque. O nome que não cabe quebra em outra linha, e o botão cresce para baixo. */
-export function Button({ children, variant = 'primary', size = 'md', icon, iconRight, disabled = false, loading = false, 'aria-label': nome, 'aria-expanded': aberto, onClick, medidas, style }: ButtonProps) {
+export function Button({ children, variant = 'primary', size = 'md', icon, iconRight, disabled = false, loading = false, 'aria-label': nome, 'aria-expanded': aberto, 'aria-pressed': ligado, onClick, medidas, style }: ButtonProps) {
   const M = { ...P[size], ...medidas };
   const { texto, icone } = CORES[variant];
   const { fontScale } = useWindowDimensions();
@@ -57,16 +59,17 @@ export function Button({ children, variant = 'primary', size = 'md', icon, iconR
       raio={raio}
       disabled={disabled}
       accessibilityLabel={nome ?? children}
-      accessibilityState={{ disabled: disabled || loading, busy: loading, expanded: aberto }}
+      accessibilityRole={ligado === undefined ? 'button' : 'togglebutton'}
+      accessibilityState={{ disabled: disabled || loading, busy: loading, expanded: aberto, ...(ligado !== undefined && { checked: ligado }) }}
       onPress={loading ? undefined : onClick}
       style={[estilos.base, style, disabled && { opacity: P.desligado }]}
     >
       {(apertada) => (
         <Encolhe apertada={apertada} parado={loading}>
-          <Relevo sombra={disabled ? undefined : variant === 'primary' ? 'card' : 'raisedSm'} outra={loading ? undefined : 'insetSm'} quanto={apertada} raio={raio} style={StyleSheet.absoluteFill} />
+          <Relevo sombra={disabled ? undefined : ligado ? 'insetSm' : variant === 'primary' ? 'card' : 'raisedSm'} outra={loading ? undefined : 'insetSm'} quanto={apertada} raio={raio} style={StyleSheet.absoluteFill} />
           <View style={[estilos.dentro, { minHeight: M.altura, paddingVertical: P.respiro, gap: M.vao, paddingStart: recuo(icon), paddingEnd: recuo(iconRight) }]}>
             {loading && icon ? <Spinner color={variant === 'destructive' ? 'danger' : undefined} /> : desenha(icon)}
-            <TextoEquilibrado medidas={{ ...M, fontWeight: variant === 'primary' ? P.pesoDoPrincipal : P.peso, letterSpacing: 0 }} cor={loading ? 'muted' : texto} maxFontSizeMultiplier={medidas?.teto} style={estilos.nome}>
+            <TextoEquilibrado medidas={{ ...M, fontWeight: variant === 'primary' ? P.pesoDoPrincipal : P.peso, letterSpacing: 0 }} cor={loading ? 'muted' : ligado ? 'accent' : texto} maxFontSizeMultiplier={medidas?.teto} style={estilos.nome}>
               {children}
             </TextoEquilibrado>
             {desenha(iconRight)}

@@ -3,7 +3,7 @@
 As peças da Blipen UI para os apps de celular. Têm o mesmo nome, as mesmas propriedades e o mesmo desenho da versão React.
 As cores, as medidas, as sombras, os ícones e os textos vêm dos mesmos arquivos dela, por script.
 
-Hoje há 34 das 72 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
+Hoje há 47 das 85 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
 
 - [Pôr em um app](#pôr-em-um-app)
 - [Usar](#usar): tema, idiomas, funções do app
@@ -144,7 +144,7 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 
 | Função | Para quê | Sem ela |
 |---|---|---|
-| `copiar(texto)` | O botão de copiar do `TextField`. O app decide como copiar e por quanto tempo | O botão não aparece |
+| `copiar(texto)` | O botão de copiar do `TextField` e o de copiar o link do `PostCard`. O app decide como copiar e por quanto tempo | O botão não aparece |
 | `aoUsar()` | Avisa a cada toque, letra ou arrasto. Serve a quem conta o tempo parado | Nada |
 
 ### Os módulos nativos
@@ -172,9 +172,14 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `ActionButton` | `children`, `busyLabel` e `doneLabel` são texto. O Desfazer se abre pela largura dele. Com letra grande e o Desfazer ao lado, a letra cresce até onde a palavra mais longa ainda cabe inteira |
 | `Avatar` | `color` pinta o desenho do agente |
 | `Calendar` | A data e a agenda entram só com opacidade e deslocamento, sem o borrão. Não há as setas do teclado para andar pelos dias: cada dia é um botão. Com letra maior que 130%, um compromisso quebra linha em vez de ser cortado; o número grande não cresce, e os dias crescem até caber no disco |
+| `CallPanel` | A chamada, o som e o microfone são do app: a peça mostra a fase e avisa o toque |
 | `Checkbox`, `Switch` | `checked`, `defaultChecked`, `onChange(checked)`. Não há `name` nem `value`, porque não há formulário |
+| `CodeScanner` | A câmera entra como `children`: ponha a do app, que ocupa o visor. Não há `stream`. Quem lê o código e pede a permissão é o app |
+| `ColorPicker` | O anel de tons é pintado em fatias, porque aqui não há degradê em volta de um centro. Muda com o dedo ou pelo leitor de tela, um passo por vez |
 | `Conversation` | O campo é um `TextInput`: aceita as propriedades dele, e a tecla de enviar do teclado envia sem fechá-lo. As mensagens entram sem o borrão. A lista é montada inteira: serve a uma conversa, e não a um histórico de milhares de mensagens. Para ela ocupar a tela, dê `style={{ flex: 1 }}` |
+| `DayList` | Com letra grande, a coluna da hora cresce até um limite, e o valor vai para baixo do nome |
 | `DayStrip` | A hora cresce com a letra até caber na coluna. As unidades ("50 min") vêm da biblioteca, porque o iPhone as escreve errado |
+| `DockBar` | Fecha ao tocar fora dela e com o voltar do Android |
 | `EmptyState` | O leitor de tela não o anuncia quando ele aparece no meio do uso. Se for importante, anuncie no app |
 | `Button` | `aria-expanded` diz ao leitor de tela se está aberto o que o botão abre |
 | `FeatureGrid` | Os azulejos viram uma lista onde três não cabem, e com letra grande isso chega antes. No iPhone uma palavra longa não recebe hífen |
@@ -184,6 +189,9 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `NavItem` | Cada linha é uma peça solta, como na versão React no celular, e o sulco não desliza de uma para outra. Ponha as linhas dentro de `Acoes`. `count` aceita um texto. Com letra maior que a comum, o que não cabe quebra |
 | `LocaleRoot` | Ao trocar o idioma, refaz os textos sem desmontar a tela. O que já foi digitado fica |
 | `OtpInput` | Uma caixa de texto só por trás das casas. O código que chega por SMS é sugerido pelo teclado |
+| `PostCard` | O botão do link só aparece com `funcoes.copiar`. Um arquivo com `href` abre pelo sistema; sem ele, chama `onOpenFile`. A foto aberta fica por cima do app inteiro. A tela em volta precisa rolar o campo para cima do teclado: a `Tela` com `escreve` já faz isso |
+| `ReorderList` | Arrasta-se pela alça. No leitor de tela, ela sobe e desce a linha, um lugar por vez |
+| `RowActions` | Deslizar é com o dedo. No leitor de tela, as ações ficam no menu de ações da linha |
 | `ScrollSelect` | Gira só com o dedo ou pelo leitor de tela, um passo por vez: não há roda do mouse nem setas. O dedo que começa dentro do círculo não rola a tela. A sombra da borda serrilhada é a de um círculo. Não há `name`, `id` nem `ref` |
 | `SegmentedControl` | Os três `size` têm a mesma altura, como na versão React em tela de toque. Não há `aria-labelledby`: use `aria-label` |
 | `Select` | Abre por cima de tudo, inclusive da `TabBar`. O botão voltar do Android fecha. Não há `name`, `required`, `id` nem `ref` |
@@ -194,7 +202,9 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `TextArea` | Cresce até `maxRows` e depois rola. O botão de mais espaço é o mesmo. A pessoa não puxa o canto |
 | `TextField` | No Android, sem foco, mostra o começo de um texto que não cabe. Os três `size` têm 50 de altura, como na versão React em tela de toque. `type="password"` volta a ocultar quando o campo perde o foco ou o app sai da tela |
 | `ThemeSwitch` | Troca o tema sozinha e só depois chama `onChange`. Não há `egg` |
+| `TimeRange` | Anda com o dedo ou pelo leitor de tela, um passo por vez: não há setas do teclado |
 | `VoiceDial`, `VoiceBar` | As palavras entram uma a uma só com opacidade, sem o borrão. Quem ouve, fala e pede o microfone é o app; `level` como função é lida a cada quadro, sem refazer a tela |
+| `WalletCard` | O cartão não se inclina com o mouse. `brand` é o desenho que o app der: a biblioteca não traz logotipo de bandeira |
 
 **`StepDialog`**
 
@@ -288,7 +298,7 @@ Um link abre o ponto que se quer conferir:
 xcrun simctl openurl booted "blipenui://ver?tela=campos&tema=dark&idioma=de&letra=2&rola=600"
 ```
 
-`tela` é `acoes`, `campos`, `escolhas` ou `assistente`, ou uma tela inteira, `lista` ou `ficha`; `letra` é `1`, `1.3` ou `2`; `etapa=1` abre o
+`tela` é `acoes`, `campos`, `escolhas`, `assistente`, `apps` ou `dados`, ou uma tela inteira, `lista` ou `ficha`; `letra` é `1`, `1.3` ou `2`; `etapa=1` abre o
 `StepDialog`, e `folha=1`, a `Folha`. Trocar a letra com o app aberto é um truque do exemplo: no iPhone, um campo já usado pode ficar
 com a letra antiga. Se isso acontecer, abra o app de novo.
 
@@ -312,39 +322,46 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 
 | Peça | Situação | Peça | Situação |
 |---|---|---|---|
-| ActionButton | **Pronta** | NavItem | **Pronta** |
-| AlertDialog | Falta | NotificationStack | Falta |
-| ArcSlider | Falta | NumberInput | Falta |
-| AskBar | Falta | OtpInput | **Pronta** |
-| Avatar | **Pronta** | PeriodPicker | Falta |
-| AvatarGroup | Falta | PermissionDial | Falta |
-| Badge | **Pronta** | PermissionFlow | Falta |
-| BlipenMark | **Pronta** | PermissionRow | Falta |
-| Breadcrumb | Falta | Popover | Falta |
+| ActionButton | **Pronta** | NotificationStack | Falta |
+| AlertDialog | Falta | NumberInput | Falta |
+| ArcSlider | Falta | OtpInput | **Pronta** |
+| AskBar | Falta | PeriodPicker | Falta |
+| Avatar | **Pronta** | PermissionDial | Falta |
+| AvatarGroup | Falta | PermissionFlow | Falta |
+| Badge | **Pronta** | PermissionRow | Falta |
+| BlipenMark | **Pronta** | Popover | Falta |
+| Breadcrumb | Falta | PostCard | **Pronta** |
 | Button | **Pronta** | PricingTable | Falta |
 | Calendar | **Pronta** | ProgressBar | **Pronta** |
-| Card | Falta | ProgressTracker | Falta |
-| CardContent | Falta | RankBars | Falta |
-| CardFooter | Falta | ScrollArea | Falta |
-| CardHeader | Falta | ScrollSelect | **Pronta** |
-| Checkbox | **Pronta** | SegmentedControl | **Pronta** |
-| CodeBlock | Falta | Select | **Pronta** |
-| Conversation | **Pronta** | Separator | **Pronta** |
-| DayStrip | **Pronta** | Skeleton | Falta |
-| Dial | **Pronta** | Spinner | **Pronta** |
-| Dialog | Falta | StageFunnel | Falta |
-| DropdownMenu | Falta | StatCard | Falta |
-| Dropzone | Falta | StepDialog | **Pronta** |
-| EmptyState | **Pronta** | StepDots | Falta |
-| FeatureGrid | **Pronta** | Switch | **Pronta** |
-| FileItem | Falta | TabItem | **Pronta** |
-| FileUpload | Falta | TagInput | **Pronta** |
-| FormField | **Pronta** | TextArea | **Pronta** |
-| GoalGauge | Falta | TextField | **Pronta** |
-| Icon | **Pronta** | ThemeSwitch | **Pronta** |
-| IconButton | **Pronta** | ToggleGroup | Falta |
-| ItemMark | **Pronta** | Tooltip | Falta |
-| Kbd | Falta | TreeView | Falta |
-| Keypad | Falta | TrendChart | Falta |
-| Loading | Falta | VoiceBar | **Pronta** |
-| LocaleRoot | **Pronta** | VoiceDial | **Pronta** |
+| CallPanel | **Pronta** | ProgressTracker | Falta |
+| Card | Falta | RankBars | Falta |
+| CardContent | Falta | ReorderList | **Pronta** |
+| CardFooter | Falta | RowActions | **Pronta** |
+| CardHeader | Falta | ScrollArea | Falta |
+| Checkbox | **Pronta** | ScrollSelect | **Pronta** |
+| CodeBlock | Falta | SegmentedControl | **Pronta** |
+| CodeScanner | **Pronta** | Select | **Pronta** |
+| ColorPicker | **Pronta** | Separator | **Pronta** |
+| Conversation | **Pronta** | ShareChart | **Pronta** |
+| DayList | **Pronta** | Skeleton | Falta |
+| DayStrip | **Pronta** | Spinner | **Pronta** |
+| Dial | **Pronta** | StageFunnel | Falta |
+| Dialog | Falta | StatCard | Falta |
+| DockBar | **Pronta** | StepDialog | **Pronta** |
+| DropdownMenu | Falta | StepDots | Falta |
+| Dropzone | Falta | Switch | **Pronta** |
+| EmptyState | **Pronta** | TabItem | **Pronta** |
+| FeatureGrid | **Pronta** | TagInput | **Pronta** |
+| FileItem | Falta | TextArea | **Pronta** |
+| FileUpload | Falta | TextField | **Pronta** |
+| FlowChart | **Pronta** | ThemeSwitch | **Pronta** |
+| FormField | **Pronta** | TimedRequest | **Pronta** |
+| GoalGauge | Falta | TimeRange | **Pronta** |
+| Icon | **Pronta** | ToggleGroup | Falta |
+| IconButton | **Pronta** | Tooltip | Falta |
+| ItemMark | **Pronta** | TreeView | Falta |
+| Kbd | Falta | TrendChart | Falta |
+| Keypad | Falta | VoiceBar | **Pronta** |
+| Loading | Falta | VoiceDial | **Pronta** |
+| LocaleRoot | **Pronta** | WalletCard | **Pronta** |
+| NavItem | **Pronta** |  |  |

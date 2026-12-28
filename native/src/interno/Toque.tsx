@@ -13,12 +13,14 @@ type Props = Omit<PressableProps, 'style' | 'children' | 'onPressIn' | 'onPressO
   raio: number;
   afasta?: number;
   style?: StyleProp<ViewStyle>;
+  /** O dedo apertou ou soltou. */
+  onAperta?: (sim: boolean) => void;
   /** Recebe quanto a peça está apertada, de 0 a 1. */
   children: (apertada: SharedValue<number>) => ReactNode;
 };
 
 /** O que todo botão do Relevo tem em comum: afunda ao toque e mostra o contorno de foco com teclado físico. */
-export function Toque({ aperta, raio, afasta = pecas.foco.afasta, style, children, onFocus, onBlur, onPress, ...resto }: Props) {
+export function Toque({ aperta, raio, afasta = pecas.foco.afasta, style, children, onFocus, onBlur, onPress, onAperta, ...resto }: Props) {
   const { cor, quieto } = useTema();
   const { aoUsar } = useFuncoes();
   const apertada = useSharedValue(0);
@@ -32,8 +34,14 @@ export function Toque({ aperta, raio, afasta = pecas.foco.afasta, style, childre
         aoUsar?.();
         onPress?.(e);
       }}
-      onPressIn={() => apertada.set(anima(1, aperta, quieto))}
-      onPressOut={() => apertada.set(anima(0, aperta, quieto))}
+      onPressIn={() => {
+        apertada.set(anima(1, aperta, quieto));
+        onAperta?.(true);
+      }}
+      onPressOut={() => {
+        apertada.set(anima(0, aperta, quieto));
+        onAperta?.(false);
+      }}
       onFocus={(e) => {
         setFoco(true);
         onFocus?.(e);

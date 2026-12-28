@@ -27,6 +27,7 @@ jest.mock('react-native-reanimated', () => {
       return guarda.current;
     },
     withTiming: (fim) => fim,
+    withSpring: (fim) => fim,
     withRepeat: (fim) => fim,
     withSequence: (...fins) => fins.at(-1),
     withDelay: (_espera, fim) => fim,
@@ -40,5 +41,5 @@ jest.mock('react-native-worklets', () => ({ scheduleOnRN: (faz, ...valores) => f
 jest.mock('react-native-gesture-handler', () => {
   const { View } = jest.requireActual('react-native');
   const gestos = { pan: null };
-  return { gestos, GestureHandlerRootView: View, GestureDetector: ({ children }) => children, usePanGesture: (config) => (gestos.pan = config) };
+  return { gestos, GestureHandlerRootView: View, GestureStateManager: { fail: () => {} }, GestureDetector: ({ children }) => children, usePanGesture: (config) => (gestos.pan = config) };
 });

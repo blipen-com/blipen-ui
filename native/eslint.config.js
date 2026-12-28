@@ -20,4 +20,6 @@ module.exports = defineConfig([
     },
   },
   { files: ['src/base/tokens.ts', 'src/base/pecas.ts'], rules: { 'no-restricted-syntax': 'off' } },
+  // Num teste, a cor é o dado de entrada da conta.
+  { files: ['src/**/__tests__/**'], rules: { 'no-restricted-syntax': 'off' } },
 ]);

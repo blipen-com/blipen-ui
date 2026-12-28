@@ -7,6 +7,7 @@ import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react
 import { muda as mudaLetra } from './modules/letra';
 import { Abas, Acoes as Linhas, ALTURA_DA_BARRA, AtrasDoVeu, BlipenUI, Button, Folha, NavItem, OtpInput, SegmentedControl, Select, StepDialog, TabBar, TabItem, TextField, Texto, ThemeSwitch, useAbas, useCorAnimada, useTema, type FuncoesDoApp, type Preferencia } from './src/blipen-ui';
 import { Acoes } from './telas/Acoes';
+import { Apps } from './telas/Apps';
 import { Assistente } from './telas/Assistente';
 import { Campos } from './telas/Campos';
 import { Escolhas } from './telas/Escolhas';
@@ -17,9 +18,9 @@ const IDIOMAS = [
   { value: 'fr', label: 'Français' }, { value: 'de', label: 'Deutsch' }, { value: 'it', label: 'Italiano' },
 ] as const;
 const LETRAS = [{ value: 1, label: '100%' }, { value: 1.3, label: '130%' }, { value: 2, label: '200%' }] as const;
-const TELAS = ['acoes', 'campos', 'escolhas', 'assistente'];
-/** `lista` e `ficha` são telas inteiras, com o topo da biblioteca. */
-type Tela = 'acoes' | 'campos' | 'escolhas' | 'assistente' | 'lista' | 'ficha';
+const TELAS = ['acoes', 'campos', 'escolhas', 'assistente', 'apps'];
+/** `apps` e `dados` são duas partes da mesma aba. `lista` e `ficha` são telas inteiras, com o topo da biblioteca. */
+type Tela = 'acoes' | 'campos' | 'escolhas' | 'assistente' | 'apps' | 'dados' | 'lista' | 'ficha';
 
 // Aqui um app de verdade zeraria o tempo parado e copiaria com prazo.
 const funcoes: FuncoesDoApp = { aoUsar: () => {}, copiar: () => {} };
@@ -79,7 +80,7 @@ function Conteudo({ idioma, setIdioma }: { idioma: string; setIdioma: (idioma: s
       <StatusBar style={tema === 'dark' ? 'light' : 'dark'} />
       <AtrasDoVeu veu={veu} coberta={etapa !== 'fechada' || folha}>
       {tela === 'lista' ? <Lista abreFicha={() => setTela('ficha')} abreFolha={() => setFolha(true)} volta={() => setTela('acoes')} /> : tela === 'ficha' ? <Ficha volta={() => setTela('lista')} /> : (
-      <Abas current={TELAS.indexOf(tela)}>
+      <Abas current={TELAS.indexOf(tela === 'dados' ? 'apps' : tela)}>
         <Rolagem ref={rolagem}>
           <View style={estilos.topo}>
             <Texto medidas={{ fontSize: 24, lineHeight: 30, fontWeight: '700' }} accessibilityRole="header" style={estilos.titulo}>Blipen UI</Texto>
@@ -91,13 +92,14 @@ function Conteudo({ idioma, setIdioma }: { idioma: string; setIdioma: (idioma: s
           <Button variant="secondary" onClick={() => setEtapa('aberta')}>Abrir o StepDialog</Button>
           <Button variant="secondary" aria-expanded={folha} onClick={() => setFolha(true)}>Abrir a Folha</Button>
           <Button variant="secondary" onClick={() => setTela('lista')}>Ver uma tela inteira</Button>
-          {tela === 'acoes' ? <Acoes /> : tela === 'campos' ? <Campos /> : tela === 'escolhas' ? <Escolhas /> : <Assistente />}
+          {tela === 'acoes' ? <Acoes /> : tela === 'campos' ? <Campos /> : tela === 'escolhas' ? <Escolhas /> : tela === 'assistente' ? <Assistente /> : <Apps parte={tela} onParte={setTela} />}
         </Rolagem>
         <TabBar>
           <TabItem icon="bolt" label="Ações" current={tela === 'acoes'} onClick={() => setTela('acoes')} />
           <TabItem icon="note" label="Campos" current={tela === 'campos'} badge={3} onClick={() => setTela('campos')} />
           <TabItem icon="settings" label="Escolhas" current={tela === 'escolhas'} onClick={() => setTela('escolhas')} />
           <TabItem icon="mic" label="Assistente" current={tela === 'assistente'} onClick={() => setTela('assistente')} />
+          <TabItem icon="device" label="Apps" current={tela === 'apps' || tela === 'dados'} onClick={() => setTela('apps')} />
         </TabBar>
       </Abas>
       )}
@@ -123,6 +125,7 @@ function Rolagem({ ref, children }: { ref: React.Ref<ScrollViewInstance>; childr
     <ScrollView
       ref={ref}
       keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
       onScroll={({ nativeEvent: { contentOffset: { y } } }) => {
         if (Math.abs(y - antes.current) < 8) return;
         abas?.recua(y > 40 && y > antes.current);

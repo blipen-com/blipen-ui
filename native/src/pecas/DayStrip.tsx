@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { pecas } from '../base/pecas';
@@ -7,6 +7,7 @@ import { tokens } from '../base/tokens';
 import { useTextos } from '../idiomas/i18n';
 import { duracao, emMinutos, emOrdem, escreveHora } from '../interno/contasDoDia';
 import { Desenho, type Desenhavel } from '../interno/Desenho';
+import { frase } from '../interno/frase';
 import { Surge } from '../interno/Surge';
 import { cresceAte, Texto, tetoDaLetra } from '../interno/Texto';
 import { useAnuncia } from '../interno/useAnuncia';
@@ -110,9 +111,6 @@ export function DayStrip({ items = [], now, label, doneText, loading = false, fo
     </View>
   );
 }
-
-/** A frase inteira de uma chave, com partes em destaque no lugar de {nome}: cada idioma põe as partes na sua ordem. */
-const frase = (texto: string, partes: Record<string, ReactNode>) => texto.split(/\{(\w+)\}/).map((p, i) => <Fragment key={i}>{i % 2 ? partes[p] : p}</Fragment>);
 
 function Coluna({ primeira, nome, children }: { primeira: boolean; nome?: string; children: ReactNode }) {
   const { cor } = useTema();

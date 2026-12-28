@@ -7,6 +7,7 @@
 //
 // Nenhuma medida é escrita aqui à mão. Quando a biblioteca muda de forma e o script não acha mais o que procura, ele
 // para e diz o quê: é melhor do que seguir com um valor velho.
+import { desenhosDeArquivo, medidasDosApps } from './apps.mjs';
 import { entrega, falha, le, literal, termina } from './comum.mjs';
 import { curva, lados, lerCss, movimento, ms, px, valorDe } from './css.mjs';
 
@@ -975,9 +976,7 @@ function mistura(valor, tema) {
     deitado: { altura: px(noEstreito('min-height')), ...par(noEstreito('padding')) },
   };
 }
-entrega('src/base/pecas.ts', `${AVISO('css/blipen-ui.css e src/')}export const pecas = ${literal(pecas)} as const;\n`);
-
-// ---------- ícones ----------
+// ---------- as peças de app ----------
 const FORMAS = /<(rect|circle|path)\s([^>]*?)\/>/g;
 const formas = (svg) =>
   [...svg.matchAll(FORMAS)].map(([, tipo, attrs]) => {
@@ -995,6 +994,12 @@ const formas = (svg) =>
     const q = (dx, dy) => `a${r} ${r} 0 0 1 ${dx} ${dy}`;
     return { d: `M${x + r} ${y}h${lx}${q(r, r)}v${ly}${q(-r, r)}h${-lx}${q(-r, -r)}v${-ly}${q(r, -r)}z`, ...cheio };
   });
+const arquivos = desenhosDeArquivo(formas);
+Object.assign(pecas, medidasDosApps({ v, n, usa, mov, acha, tokens, linhaBase, formas }));
+pecas.Arquivo = { tamanho: 26, terminacoes: arquivos.terminacoes };
+entrega('src/base/pecas.ts', `${AVISO('css/blipen-ui.css e src/')}export const pecas = ${literal(pecas)} as const;\n`);
+
+// ---------- ícones ----------
 const fonteDosIcones = le('src/icons.jsx');
 const icones = {};
 for (const [, nome, svg] of fonteDosIcones.matchAll(/^\s+"?([\w-]+)"?: \(\) => <>(.*)<\/>,$/gm)) icones[nome] = formas(svg);
@@ -1010,6 +1015,7 @@ const doCampo = (funcao) => {
   const cheio = /fill="currentColor"/.test(corpo);
   return formas(corpo).map((f) => (cheio ? { ...f, cheio: true } : f));
 };
+Object.assign(icones, arquivos.desenhos);
 icones['campo-mostrar'] = doCampo('EyeIcon');
 icones['campo-ocultar'] = doCampo('EyeOffIcon');
 icones['campo-limpar'] = doCampo('ClearIcon');
