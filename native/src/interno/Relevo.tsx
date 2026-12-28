@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, type AnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, type AnimatedStyle, type DerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import { useCorAnimada, useSombrasDaBase, useTema } from '../base/tema';
 import { tokens, type NomeDaCor, type NomeDaSombra, type Tema } from '../base/tokens';
@@ -8,16 +8,21 @@ import { tokens, type NomeDaCor, type NomeDaSombra, type Tema } from '../base/to
 /** Uma sombra dos tokens ou, nas peças que têm a sua, uma por tema. */
 export type Sombra = NomeDaSombra | Readonly<Record<Tema, string>>;
 
+/** O canto da peça: um número ou, na que tem um diferente, os quatro. */
+export type Raio = number | Pick<ViewStyle, 'borderRadius' | 'borderBottomStartRadius' | 'borderBottomEndRadius'>;
+export type Quanto = SharedValue<number> | DerivedValue<number>;
+const cantos = (raio: Raio) => (typeof raio === 'number' ? { borderRadius: raio } : raio);
+
 type Props = {
   /** Sem ela, a peça fica plana, da cor do fundo. */
   sombra?: Sombra;
   /** Sombra do estado oposto (apertado, com foco) e quanto dele aparece, de 0 a 1. */
   outra?: Sombra;
-  quanto?: SharedValue<number>;
+  quanto?: Quanto;
   fundo?: NomeDaCor;
   /** No lugar de `fundo`, para a peça que tem uma cor só dela. */
   pinta?: AnimatedStyle<ViewStyle>;
-  raio: number;
+  raio: Raio;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 };
@@ -33,7 +38,7 @@ function partes(sombra: string) {
   };
 }
 
-function Camada({ sombra, tema, raio, quanto, avesso }: { sombra: string; tema: Tema; raio: number; quanto?: SharedValue<number>; avesso: boolean }) {
+function Camada({ sombra, tema, raio, quanto, avesso }: { sombra: string; tema: Tema; raio: Raio; quanto?: Quanto; avesso: boolean }) {
   const { claro } = useTema();
   const style = useAnimatedStyle(() => {
     const doTema = tema === 'light' ? claro.get() : 1 - claro.get();
@@ -41,7 +46,7 @@ function Camada({ sombra, tema, raio, quanto, avesso }: { sombra: string; tema: 
     return { opacity: doTema * doEstado };
   });
   if (!sombra) return null;
-  return <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: raio, boxShadow: sombra }, style]} />;
+  return <Animated.View style={[StyleSheet.absoluteFill, cantos(raio), { boxShadow: sombra }, style]} />;
 }
 
 /**
@@ -62,7 +67,7 @@ export function Relevo({ sombra, outra, quanto, fundo = 'page', pinta, raio, sty
     <View style={style}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         {camadas('fora')}
-        <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: raio }, pinta ?? cor]} />
+        <Animated.View style={[StyleSheet.absoluteFill, cantos(raio), pinta ?? cor]} />
         {camadas('dentro')}
       </View>
       {children}

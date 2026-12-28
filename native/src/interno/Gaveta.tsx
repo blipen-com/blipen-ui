@@ -8,7 +8,7 @@ import { useTema } from '../base/tema';
 
 import { Icon } from '../pecas/Icon';
 import { Relevo } from './Relevo';
-import { Texto } from './Texto';
+import { Texto, type Medidas as LetraDoTexto } from './Texto';
 
 const G = pecas.Gaveta;
 
@@ -22,13 +22,18 @@ type Medidas = {
   baixo: number;
   inicio: number;
   fim: number;
-  icone: { cima: number; inicio: number };
+  icone: { cima: number; inicio: number; tamanho?: number };
+  /** A letra do aviso, quando não é a de um campo. Com ela, o sinal é o triângulo. */
+  letra?: LetraDoTexto;
 };
 
 /** A do campo de texto: 5 em toda a volta. */
 export const gavetaDoCampo = (raio: number): Medidas => ({
   raio: raio + G.folga, sobraCima: G.folga, sobraLados: G.folga, cima: G.cima, baixo: G.baixo, inicio: G.inicio, fim: G.fim, icone: G.icone,
 });
+
+/** A do que não é um campo, como uma conversa ou um botão: sem sulco em volta, só abre embaixo. */
+export const gavetaDaPeca: Medidas = pecas.Falha;
 
 type Props = {
   /** O aviso. `true` marca a peça como errada sem abrir a gaveta. */
@@ -99,7 +104,7 @@ export function Gaveta({ error: pedido, medidas, aoLado, children }: Props) {
   const pe = useAnimatedStyle(() => ({ height: altura.get() * abre.get() }));
   const fundo = useAnimatedStyle(() => ({ opacity: cor.get() }));
   const entra = useAnimatedStyle(() => ({ opacity: aviso.get(), transform: [{ translateY: G.avisoSobe * (1 - sobe.get()) }] }));
-  const { raio, icone } = medidas;
+  const { raio, icone, letra } = medidas;
   // Sem aviso, a sobra é a mesma em toda a volta.
   const [sobraCima, sobraLados, sobraBaixo] = texto === null && vermelha ? [G.folga, G.folga, G.folga] : [medidas.sobraCima, medidas.sobraLados, 0];
 
@@ -118,9 +123,9 @@ export function Gaveta({ error: pedido, medidas, aoLado, children }: Props) {
           {texto ? (
             <>
               <View style={{ position: 'absolute', top: icone.cima, start: icone.inicio }}>
-                <Icon name="aviso" size={G.icone.tamanho} color="danger" />
+                <Icon name={letra ? 'alert' : 'aviso'} size={icone.tamanho ?? G.icone.tamanho} color="danger" />
               </View>
-              <Texto medidas={G} cor="danger" accessibilityRole="alert" style={estilos.texto}>
+              <Texto medidas={letra ?? G} cor="danger" accessibilityRole="alert" style={estilos.texto}>
                 {texto}
               </Texto>
               {aoLado}

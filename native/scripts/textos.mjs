@@ -24,6 +24,12 @@ for (const idioma of idiomas) {
 }
 // O motor do React Native não tem `Intl.PluralRules`. Nos seis idiomas a única diferença é o zero.
 const zeroNoSingular = idiomas.filter((idioma) => new Intl.PluralRules(idioma).select(0) === 'one').map((idioma) => idioma.split('-')[0]);
+// O iPhone escreve "3.000s" quando se pede "50 min" ao `Intl`: as unidades curtas saem daqui, com o texto do padrão.
+const curta = (idioma, unit) => {
+  const de = (n) => new Intl.NumberFormat(idioma, { style: 'unit', unit, unitDisplay: 'short' }).format(n).replace(String(n), '{count}');
+  return { one: de(1), other: de(2) };
+};
+const unidades = Object.fromEntries(idiomas.map((idioma) => [idioma, { hour: curta(idioma, 'hour'), minute: curta(idioma, 'minute') }]));
 
 entrega(
   'src/idiomas/textos.ts',
@@ -32,6 +38,7 @@ entrega(
     `/** O idioma de quem fala uma língua que as peças não têm. */\nexport const reserva = ${literal(reserva)};\n\n` +
     `/** Línguas que se escrevem da direita para a esquerda. */\nexport const daDireita: readonly string[] = ${literal(rtl)};\n\n` +
     `/** Línguas em que zero usa a forma do singular. */\nexport const zeroNoSingular: readonly string[] = ${literal(zeroNoSingular)};\n\n` +
+    `/** Horas e minutos, na forma curta. */\nexport const unidades: Record<string, Record<'hour' | 'minute', { one: string; other: string }>> = ${literal(unidades)};\n\n` +
     `/** Os textos das peças. */\nexport const mensagens: Record<string, Record<string, Mensagem>> = ${literal(MESSAGES)};\n\n` +
     `/** Os nomes das teclas, pelo nome em inglês. */\nexport const teclas: Record<string, Record<string, string>> = ${literal(KEYS)};\n`,
 );

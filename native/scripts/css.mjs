@@ -107,6 +107,6 @@ export function movimento(valor, nome, resolve) {
   const parte = partes.find((p) => p.split(' ')[0] === nome) ?? falha(`Sem "${nome}" em "${valor}".`);
   const t = parte.replace(/var\(--([\w-]+)(?:,[^)]*)?\)/g, (_, v) => resolve(v));
   const duracao = /(?:^|\s)([\d.]+m?s)(?:\s|$)/.exec(t) ?? falha(`Sem duração em "${t}".`);
-  const c = /cubic-bezier\([^)]*\)|\bease\b(?!-)|\blinear\b/.exec(t) ?? falha(`Sem curva em "${t}".`);
+  const c = /cubic-bezier\([^)]*\)|\bease-out\b|\bease\b(?!-)|\blinear\b/.exec(t) ?? falha(`Sem curva em "${t}".`);
   return { duracao: ms(duracao[1]), curva: curva(c[0]) };
 }

@@ -10,6 +10,7 @@ import { useTextos } from '../idiomas/i18n';
 import { agora, data, grade, paraNumero, paraTexto, somaMes } from '../interno/contasDoCalendario';
 import { Relevo } from '../interno/Relevo';
 import { Texto, tetoDaLetra } from '../interno/Texto';
+import { useAnda } from '../interno/useAnda';
 import { useValor } from '../interno/useValor';
 import { IconButton } from './IconButton';
 import { SegmentedControl } from './SegmentedControl';
@@ -154,16 +155,16 @@ export function Calendar({
   }, [dia]);
 
   const disco = mes ? linha : 0;
-  const altura = useAnda((mes ? semanas : 1) * L, quieto);
-  const discoX = useAnda(coluna * (I18nManager.isRTL ? -1 : 1), quieto);
-  const discoY = useAnda(disco * L, quieto);
+  const altura = useAnda((mes ? semanas : 1) * L, P.anda, quieto);
+  const discoX = useAnda(coluna * (I18nManager.isRTL ? -1 : 1), P.anda, quieto);
+  const discoY = useAnda(disco * L, P.anda, quieto);
   const janela = useAnimatedStyle(() => ({ height: altura.get() + 2 * P.sulco.baixo }));
   const lugarDoDisco = useAnimatedStyle(() => ({ transform: [{ translateX: `${discoX.get() * 100}%` }, { translateY: discoY.get() }] }));
 
   const grande = fontScale > LETRA_GRANDE;
   const linhaDaAgenda = P.agenda.texto.lineHeight * (grande ? 1 : fontScale);
   const folga = grande ? (linhaDaAgenda - SOLTO) / 2 : 0;
-  const alturaDaAgenda = useAnda((aMostra.length + (resto ? 1 : 0)) * linhaDaAgenda + 2 * P.agenda.cima, quieto);
+  const alturaDaAgenda = useAnda((aMostra.length + (resto ? 1 : 0)) * linhaDaAgenda + 2 * P.agenda.cima, P.anda, quieto);
   const agenda = useAnimatedStyle(() => ({ height: grande ? 'auto' : alturaDaAgenda.get() }));
   const altoDaLinha = grande ? SOLTO * fontScale : linhaDaAgenda;
   const barra = <View style={[estilos.barra, { top: folga + (altoDaLinha - P.agenda.barra.altura) / 2, backgroundColor: cor.primary }]} />;
@@ -257,18 +258,6 @@ export function Calendar({
   );
 }
 
-/** Um número que desliza até o valor novo. Na primeira vez, já nasce nele. */
-function useAnda(ate: number, quieto: boolean, movimento: Movimento = P.anda): SharedValue<number> {
-  const valor = useSharedValue(ate);
-  const lugar = useRef(ate);
-  useEffect(() => {
-    if (lugar.current === ate) return;
-    lugar.current = ate;
-    valor.set(anima(ate, movimento, quieto));
-  }, [ate, movimento, quieto, valor]);
-  return valor;
-}
-
 /** O que chega no lugar de outro: aparece vindo de perto. Com `mexe` falso, já está lá. */
 function Entra({ mexe, movimento, de, style, children }: { mexe: boolean; movimento: Movimento; de: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
   const { quieto } = useTema();
@@ -298,7 +287,7 @@ function Dias({ rumo, mes, grade: g, escolhido, hoje, porDia, nomeDoDia, altura,
   const { t } = useTextos();
   const { inicio, semanas } = g;
   const nomes = useMemo(() => Array.from({ length: semanas * 7 }, (_, i) => nomeDoDia(inicio + i)), [inicio, nomeDoDia, semanas]);
-  const sobe = useAnda(mes ? 0 : -g.linha * L, quieto);
+  const sobe = useAnda(mes ? 0 : -g.linha * L, P.anda, quieto);
   const lugar = useAnimatedStyle(() => ({ transform: [{ translateY: sobe.get() }] }));
   const { aoUsar } = useFuncoes();
   // Sempre a mesma função: ao escolher outro dia, só são refeitos o que era e o que passou a ser o escolhido.
@@ -341,7 +330,7 @@ function Dias({ rumo, mes, grade: g, escolhido, hoje, porDia, nomeDoDia, altura,
 /** Uma linha de dias. Ela se apaga conforme sai da janela, para os números não baterem nas letras. */
 function Semana({ s, fora, sobe, altura, children }: { s: number; fora: boolean; sobe: SharedValue<number>; altura: SharedValue<number>; children: ReactNode }) {
   const { quieto } = useTema();
-  const aparece = useAnda(fora ? 0 : 1, quieto, fora ? P.some : P.aparece);
+  const aparece = useAnda(fora ? 0 : 1, fora ? P.some : P.aparece, quieto);
   const style = useAnimatedStyle(() => {
     // Quanto do número está dentro da janela.
     const y = s * L + sobe.get() + NUMERO.cima;

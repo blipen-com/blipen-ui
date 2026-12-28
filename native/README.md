@@ -3,7 +3,7 @@
 As peças da Blipen UI para os apps de celular. Têm o mesmo nome, as mesmas propriedades e o mesmo desenho da versão React.
 As cores, as medidas, as sombras, os ícones e os textos vêm dos mesmos arquivos dela, por script.
 
-Hoje há 28 das 61 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
+Hoje há 34 das 72 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
 
 - [Pôr em um app](#pôr-em-um-app)
 - [Usar](#usar): tema, idiomas, funções do app
@@ -169,11 +169,15 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 
 | Peça | Diferença |
 |---|---|
+| `ActionButton` | `children`, `busyLabel` e `doneLabel` são texto. O Desfazer se abre pela largura dele. Com letra grande e o Desfazer ao lado, a letra cresce até onde a palavra mais longa ainda cabe inteira |
 | `Avatar` | `color` pinta o desenho do agente |
 | `Calendar` | A data e a agenda entram só com opacidade e deslocamento, sem o borrão. Não há as setas do teclado para andar pelos dias: cada dia é um botão. Com letra maior que 130%, um compromisso quebra linha em vez de ser cortado; o número grande não cresce, e os dias crescem até caber no disco |
 | `Checkbox`, `Switch` | `checked`, `defaultChecked`, `onChange(checked)`. Não há `name` nem `value`, porque não há formulário |
+| `Conversation` | O campo é um `TextInput`: aceita as propriedades dele, e a tecla de enviar do teclado envia sem fechá-lo. As mensagens entram sem o borrão. A lista é montada inteira: serve a uma conversa, e não a um histórico de milhares de mensagens. Para ela ocupar a tela, dê `style={{ flex: 1 }}` |
+| `DayStrip` | A hora cresce com a letra até caber na coluna. As unidades ("50 min") vêm da biblioteca, porque o iPhone as escreve errado |
 | `EmptyState` | O leitor de tela não o anuncia quando ele aparece no meio do uso. Se for importante, anuncie no app |
 | `Button` | `aria-expanded` diz ao leitor de tela se está aberto o que o botão abre |
+| `FeatureGrid` | Os azulejos viram uma lista onde três não cabem, e com letra grande isso chega antes. No iPhone uma palavra longa não recebe hífen |
 | `FormField` | `children` é um controle só, que recebe o nome e `disabled`, ou uma função que os recebe: `{(controle) => <Grupo {...controle} />}`. O asterisco de `required` só aparece: o React Native não tem como dizer "obrigatório" ao leitor de tela |
 | `IconButton` | `color` muda a cor do ícone. `espelhado` vira só o ícone, para um lado usar o desenho do outro |
 | `ItemMark` | `parada`: em uma lista longa, sem cor animada. `color`: a cor do ícone ou da inicial |
@@ -190,6 +194,7 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `TextArea` | Cresce até `maxRows` e depois rola. O botão de mais espaço é o mesmo. A pessoa não puxa o canto |
 | `TextField` | No Android, sem foco, mostra o começo de um texto que não cabe. Os três `size` têm 50 de altura, como na versão React em tela de toque. `type="password"` volta a ocultar quando o campo perde o foco ou o app sai da tela |
 | `ThemeSwitch` | Troca o tema sozinha e só depois chama `onChange`. Não há `egg` |
+| `VoiceDial`, `VoiceBar` | As palavras entram uma a uma só com opacidade, sem o borrão. Quem ouve, fala e pede o microfone é o app; `level` como função é lida a cada quadro, sem refazer a tela |
 
 **`StepDialog`**
 
@@ -283,7 +288,7 @@ Um link abre o ponto que se quer conferir:
 xcrun simctl openurl booted "blipenui://ver?tela=campos&tema=dark&idioma=de&letra=2&rola=600"
 ```
 
-`tela` é `acoes`, `campos` ou `escolhas`, ou uma tela inteira, `lista` ou `ficha`; `letra` é `1`, `1.3` ou `2`; `etapa=1` abre o
+`tela` é `acoes`, `campos`, `escolhas` ou `assistente`, ou uma tela inteira, `lista` ou `ficha`; `letra` é `1`, `1.3` ou `2`; `etapa=1` abre o
 `StepDialog`, e `folha=1`, a `Folha`. Trocar a letra com o app aberto é um truque do exemplo: no iPhone, um campo já usado pode ficar
 com a letra antiga. Se isso acontecer, abra o app de novo.
 
@@ -307,9 +312,11 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 
 | Peça | Situação | Peça | Situação |
 |---|---|---|---|
+| ActionButton | **Pronta** | NavItem | **Pronta** |
 | AlertDialog | Falta | NotificationStack | Falta |
 | ArcSlider | Falta | NumberInput | Falta |
-| Avatar | **Pronta** | OtpInput | **Pronta** |
+| AskBar | Falta | OtpInput | **Pronta** |
+| Avatar | **Pronta** | PeriodPicker | Falta |
 | AvatarGroup | Falta | PermissionDial | Falta |
 | Badge | **Pronta** | PermissionFlow | Falta |
 | BlipenMark | **Pronta** | PermissionRow | Falta |
@@ -317,24 +324,27 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 | Button | **Pronta** | PricingTable | Falta |
 | Calendar | **Pronta** | ProgressBar | **Pronta** |
 | Card | Falta | ProgressTracker | Falta |
-| CardContent | Falta | ScrollArea | Falta |
-| CardFooter | Falta | ScrollSelect | **Pronta** |
-| CardHeader | Falta | SegmentedControl | **Pronta** |
-| Checkbox | **Pronta** | Select | **Pronta** |
-| CodeBlock | Falta | Separator | **Pronta** |
-| Dial | **Pronta** | Skeleton | Falta |
-| Dialog | Falta | Spinner | **Pronta** |
+| CardContent | Falta | RankBars | Falta |
+| CardFooter | Falta | ScrollArea | Falta |
+| CardHeader | Falta | ScrollSelect | **Pronta** |
+| Checkbox | **Pronta** | SegmentedControl | **Pronta** |
+| CodeBlock | Falta | Select | **Pronta** |
+| Conversation | **Pronta** | Separator | **Pronta** |
+| DayStrip | **Pronta** | Skeleton | Falta |
+| Dial | **Pronta** | Spinner | **Pronta** |
+| Dialog | Falta | StageFunnel | Falta |
 | DropdownMenu | Falta | StatCard | Falta |
 | Dropzone | Falta | StepDialog | **Pronta** |
 | EmptyState | **Pronta** | StepDots | Falta |
-| FileItem | Falta | Switch | **Pronta** |
-| FileUpload | Falta | TabItem | **Pronta** |
-| FormField | **Pronta** | TagInput | **Pronta** |
-| Icon | **Pronta** | TextArea | **Pronta** |
-| IconButton | **Pronta** | TextField | **Pronta** |
-| ItemMark | **Pronta** | ThemeSwitch | **Pronta** |
-| Kbd | Falta | ToggleGroup | Falta |
-| Keypad | Falta | Tooltip | Falta |
-| Loading | Falta | TreeView | Falta |
-| LocaleRoot | **Pronta** | TrendChart | Falta |
-| NavItem | **Pronta** |  |  |
+| FeatureGrid | **Pronta** | Switch | **Pronta** |
+| FileItem | Falta | TabItem | **Pronta** |
+| FileUpload | Falta | TagInput | **Pronta** |
+| FormField | **Pronta** | TextArea | **Pronta** |
+| GoalGauge | Falta | TextField | **Pronta** |
+| Icon | **Pronta** | ThemeSwitch | **Pronta** |
+| IconButton | **Pronta** | ToggleGroup | Falta |
+| ItemMark | **Pronta** | Tooltip | Falta |
+| Kbd | Falta | TreeView | Falta |
+| Keypad | Falta | TrendChart | Falta |
+| Loading | Falta | VoiceBar | **Pronta** |
+| LocaleRoot | **Pronta** | VoiceDial | **Pronta** |

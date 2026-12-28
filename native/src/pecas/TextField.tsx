@@ -20,7 +20,7 @@ import { Icon } from './Icon';
 
 const P = pecas.TextField;
 /** Largura média de uma letra da Inter, em relação ao tamanho dela, com folga: no limite exato o Android corta o fim. */
-const LARGURA_MEDIA = 0.57;
+export const LARGURA_MEDIA = 0.57;
 
 /** O que cada tipo pede ao teclado. Tudo pode ser mudado pelas propriedades do `TextInput`. */
 const TIPOS = {

@@ -1,6 +1,6 @@
 import { createContext, use, useState } from 'react';
-import { Platform, StyleSheet, Text, useWindowDimensions, type TextProps } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { Platform, StyleSheet, Text, useWindowDimensions, type TextProps, type TextStyle } from 'react-native';
+import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 
 import { pecas } from '../base/pecas';
 import { useCorAnimada, useTema } from '../base/tema';
@@ -8,7 +8,12 @@ import type { NomeDaCor } from '../base/tokens';
 
 export type Medidas = { readonly fontSize: number; readonly lineHeight: number; readonly fontWeight?: '400' | '500' | '600' | '700'; readonly letterSpacing?: number };
 
-type PropsDoTexto = TextProps & { medidas: Medidas; cor?: NomeDaCor };
+type PropsDoTexto = TextProps & {
+  medidas: Medidas;
+  cor?: NomeDaCor;
+  /** No lugar de `cor`, uma que passa para outra. */
+  tinta?: AnimatedStyle<TextStyle>;
+};
 
 /** A letra de um texto: Inter, com a medida da biblioteca e o espaço entre as letras acertado. */
 function useLetra(medidas: Medidas, teto: number | null | undefined) {
@@ -24,20 +29,20 @@ function useLetra(medidas: Medidas, teto: number | null | undefined) {
 export const LetraFixa = createContext(false);
 
 /** Texto em Inter, com a medida e a cor da biblioteca. Cresce com o tamanho de letra do aparelho. */
-export function Texto({ medidas, cor = 'ink', style, ...resto }: PropsDoTexto) {
+export function Texto({ medidas, cor = 'ink', tinta, style, ...resto }: PropsDoTexto) {
   const fixa = use(LetraFixa);
-  return <Animated.Text allowFontScaling={!fixa} style={[useLetra(medidas, resto.maxFontSizeMultiplier), useCorAnimada(cor, 'color'), style]} {...resto} />;
+  return <Animated.Text allowFontScaling={!fixa} style={[useLetra(medidas, resto.maxFontSizeMultiplier), useCorAnimada(cor, 'color'), tinta, style]} {...resto} />;
 }
 
 /** O mesmo texto em uma lista longa: a cor é a do tema, sem um valor animado para cada linha. */
-export function TextoParado({ medidas, cor = 'ink', style, ...resto }: PropsDoTexto) {
+export function TextoParado({ medidas, cor = 'ink', style, ...resto }: Omit<PropsDoTexto, 'tinta'>) {
   const { cor: cores } = useTema();
   const fixa = use(LetraFixa);
   return <Text allowFontScaling={!fixa} style={[useLetra(medidas, resto.maxFontSizeMultiplier), { color: cores[cor] }, style as TextProps['style']]} {...resto} />;
 }
 
 /** Quanto a letra mais larga da Inter ocupa, em média, em uma palavra só. A folga evita partir no limite exato. */
-const LARGURA_DA_PALAVRA = 0.62;
+export const LARGURA_DA_PALAVRA = 0.62;
 export const palavraMaisLonga = (texto: string): string => texto.split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), '');
 
 /**
@@ -94,23 +99,30 @@ export function larguraEquilibrada(linhas: readonly { text: string; width: numbe
     const letra = width / Math.max(1, limpa.length);
     return limpa.split(/\s+/).map((p) => ({ largura: p.length * letra, espaco: letra }));
   });
-  const cabe = (largura: number) => {
-    let usadas = 1;
-    let atual = 0;
-    for (const p of palavras) {
-      const com = atual === 0 ? p.largura : atual + p.espaco + p.largura;
-      if (com <= largura) atual = com;
-      else {
-        usadas += 1;
-        atual = p.largura;
-      }
-    }
-    return usadas <= linhas.length;
-  };
   const maior = Math.max(...linhas.map((l) => l.width));
-  let largura = Math.max(...palavras.map((p) => p.largura));
-  while (largura < maior && !cabe(largura)) largura += 1;
   // Uma folga para o erro da conta.
-  const comFolga = Math.ceil(largura * 1.04);
+  const comFolga = Math.ceil(menorLargura(palavras, linhas.length, maior) * 1.04);
   return comFolga < maior ? comFolga : undefined;
+}
+
+/** A menor largura, até `maior`, em que as palavras cabem em `linhas` linhas. */
+export function menorLargura(palavras: readonly { largura: number; espaco: number }[], linhas: number, maior: number): number {
+  let largura = Math.max(...palavras.map((p) => p.largura));
+  while (largura < maior && contaLinhas(palavras, largura) > linhas) largura += 1;
+  return largura;
+}
+
+/** Em quantas linhas as palavras cabem. */
+export function contaLinhas(palavras: readonly { largura: number; espaco: number }[], largura: number): number {
+  let usadas = 1;
+  let atual = 0;
+  for (const p of palavras) {
+    const com = atual === 0 ? p.largura : atual + p.espaco + p.largura;
+    if (com <= largura) atual = com;
+    else {
+      usadas += 1;
+      atual = p.largura;
+    }
+  }
+  return usadas;
 }

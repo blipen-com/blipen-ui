@@ -4,8 +4,8 @@ import type { SharedValue } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import {
-  Acoes, AtrasDoVeu, Avatar, Badge, BlipenMark, BlipenUI, Button, Calendar, Checkbox, Dial, EmptyState, FormField, Icon, IconButton, ItemMark, NavItem, OtpInput, ProgressBar,
-  ScrollSelect, SegmentedControl, Select, Separator, Spinner, StepDialog, Switch, TabBar, TabItem, TagInput, Tela, TextArea, TextField, ThemeSwitch, type FuncoesDoApp, type Tema,
+  Acoes, ActionButton, AtrasDoVeu, Avatar, Badge, BlipenMark, BlipenUI, Button, Calendar, Checkbox, Conversation, DayStrip, Dial, EmptyState, FeatureGrid, FormField, Icon, IconButton, ItemMark, NavItem, OtpInput, ProgressBar,
+  ScrollSelect, SegmentedControl, Select, Separator, Spinner, StepDialog, Switch, TabBar, TabItem, TagInput, Tela, TextArea, TextField, ThemeSwitch, VoiceBar, VoiceDial, type FuncoesDoApp, type Tema,
 } from '../../index';
 
 const TELA = { frame: { x: 0, y: 0, width: 320, height: 640 }, insets: { top: 0, bottom: 0, left: 0, right: 0 } };
@@ -21,6 +21,8 @@ const toca = async (no: Parameters<typeof fireEvent.press>[0]) => {
 
 const OPCOES = [{ value: 'a', label: 'Um' }, { value: 'b', label: 'Dois', description: 'O segundo' }, { value: 'c', label: 'Três', disabled: true }] as const;
 const TODAS: [string, ReactElement][] = [
+  ['ActionButton', <ActionButton key="x" onAction={() => {}}>Salvar</ActionButton>],
+  ['ActionButton feito', <ActionButton key="x" defaultDone onAction={() => {}} onUndo={() => {}}>Salvar</ActionButton>],
   ['Avatar', <Avatar key="x" name="Marina Costa" status="online" />],
   ['Avatar de agente', <Avatar key="x" kind="agent" seed="blip" working />],
   ['Badge', <Badge key="x" tone="success" dot live>Ativo</Badge>],
@@ -29,8 +31,14 @@ const TODAS: [string, ReactElement][] = [
   ['Calendar', <Calendar key="x" defaultValue="2026-12-25" events={[{ date: '2026-12-25', time: '18:00', title: 'Ceia', place: 'Casa' }]} onAdd={() => {}} />],
   ['Calendar de mês, vazio', <Calendar key="x" defaultValue="2026-12-25" defaultView="month" />],
   ['Checkbox', <Checkbox key="x" label="Aceito" error="Falta marcar" variant="card" />],
+  ['Conversation', <Conversation key="x" messages={[{ id: 1, from: 'them', text: 'Oi' }, { id: 2, from: 'me', text: 'Bom dia' }]} waiting onSend={() => {}} suggestions={['Sim']} onDictate={() => {}} />],
+  ['DayStrip', <DayStrip key="x" now="08:10" items={[{ time: '07:30', label: 'Café' }, { time: '09:30', was: '09:00', label: 'Reunião', icon: 'people' }]} />],
+  ['DayStrip sem mudança', <DayStrip key="x" now="08:10" items={[{ time: '09:45', label: 'Reunião' }]} />],
+  ['DayStrip vazio', <DayStrip key="x" />],
+  ['DayStrip carregando', <DayStrip key="x" loading />],
   ['Dial', <Dial key="x" value={62} caption="de 100" />],
   ['EmptyState', <EmptyState key="x" title="Nada aqui" text="Ainda." />],
+  ['FeatureGrid', <FeatureGrid key="x" label="Incluído" items={[{ label: 'Um', icon: 'check', main: true }, { label: 'Dois' }]} />],
   ['FormField', <FormField key="x" label="Modo" required error="Escolha um" counter="1/3"><SegmentedControl options={OPCOES} /></FormField>],
   ['Icon', <Icon key="x" name="check" />],
   ['IconButton', <IconButton key="x" icon="x" label="Fechar" />],
@@ -54,6 +62,11 @@ const TODAS: [string, ReactElement][] = [
   ['TextArea', <TextArea key="x" label="Nota" optional counter maxLength={1200} expandable error="Muito curta" />],
   ['TextField', <TextField key="x" label="Nome" type="password" optional error="Falta o nome" />],
   ['ThemeSwitch', <ThemeSwitch key="x" label="Tema escuro" />],
+  ['VoiceBar', <VoiceBar key="x" state="listening" level={0.5} text="Boa tarde" />],
+  ['VoiceBar desligada', <VoiceBar key="x" disabled />],
+  ['VoiceDial', <VoiceDial key="x" />],
+  ['VoiceDial pensando', <VoiceDial key="x" state="thinking" />],
+  ['VoiceDial falando', <VoiceDial key="x" state="speaking" level={() => 0.4} text="Pronto" />],
 ];
 
 describe.each(['light', 'dark'] as const)('no tema %s', (tema) => {

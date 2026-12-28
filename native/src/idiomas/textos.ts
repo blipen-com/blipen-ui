@@ -12,6 +12,70 @@ export const daDireita: readonly string[] = ['ar', 'he', 'fa', 'ur'];
 /** Línguas em que zero usa a forma do singular. */
 export const zeroNoSingular: readonly string[] = ['pt', 'fr'];
 
+/** Horas e minutos, na forma curta. */
+export const unidades: Record<string, Record<'hour' | 'minute', { one: string; other: string }>> = {
+  'pt-BR': {
+    hour: {
+      one: '{count} h',
+      other: '{count} h',
+    },
+    minute: {
+      one: '{count} min',
+      other: '{count} min',
+    },
+  },
+  en: {
+    hour: {
+      one: '{count} hr',
+      other: '{count} hr',
+    },
+    minute: {
+      one: '{count} min',
+      other: '{count} min',
+    },
+  },
+  es: {
+    hour: {
+      one: '{count} h',
+      other: '{count} h',
+    },
+    minute: {
+      one: '{count} min',
+      other: '{count} min',
+    },
+  },
+  fr: {
+    hour: {
+      one: '{count} h',
+      other: '{count} h',
+    },
+    minute: {
+      one: '{count} min',
+      other: '{count} min',
+    },
+  },
+  de: {
+    hour: {
+      one: '{count} Std.',
+      other: '{count} Std.',
+    },
+    minute: {
+      one: '{count} Min.',
+      other: '{count} Min.',
+    },
+  },
+  it: {
+    hour: {
+      one: '{count} h',
+      other: '{count} h',
+    },
+    minute: {
+      one: '{count} min',
+      other: '{count} min',
+    },
+  },
+};
+
 /** Os textos das peças. */
 export const mensagens: Record<string, Record<string, Mensagem>> = {
   'pt-BR': {

@@ -3,7 +3,7 @@
 import { getLocales as doAparelho, useLocales } from 'expo-localization';
 import { createContext, use, useEffect, useMemo, useState, useSyncExternalStore, type PropsWithChildren } from 'react';
 
-import { daDireita, mensagens, reserva, teclas, zeroNoSingular, type Mensagem } from './textos';
+import { daDireita, mensagens, reserva, teclas, unidades, zeroNoSingular, type Mensagem } from './textos';
 
 /** Os idiomas que vêm com as peças; `addMessages` acrescenta outros. */
 export type LocaleTag = 'pt-BR' | 'en' | 'es' | 'fr' | 'de' | 'it' | (string & {});
@@ -112,6 +112,12 @@ export const keyName = (source: string): string => TECLAS[getLocale()]?.[source]
 
 /** Um número no formato do idioma em uso. */
 export const formatNumber = (n: number, options?: Intl.NumberFormatOptions): string => formata(getLocale(), n, options);
+
+/** "2 h" ou "50 min", na forma curta do idioma. Um idioma que o app acrescentou usa as do inglês. */
+export function escreveUnidade(idioma: string, n: number, unidade: 'hour' | 'minute'): string {
+  const formas = (unidades[idioma] ?? unidades[Object.keys(unidades).find((k) => lingua(k) === lingua(idioma)) ?? reserva]!)[unidade];
+  return (formaDoPlural(idioma, n) === 'one' ? formas.one : formas.other).replace('{count}', formata(idioma, n));
+}
 
 const assina = (escuta: () => void) => {
   escutas.add(escuta);

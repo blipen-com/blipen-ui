@@ -813,6 +813,166 @@ function mistura(valor, tema) {
     mes: { ...mov('.ob-cal__dias[data-entra]', 'ob-cal-mes', 'animation'), de: deLado },
   };
 }
+{
+  // As peças de assistente: a voz, a conversa, a faixa de horários, o botão que vira resposta e o que está incluído.
+  const VOZ = le('src/voz.jsx');
+  const DIA = le('src/dia.jsx');
+  const raio = (seletor, prop = 'border-radius') => tokens.raio[semPrefixo(/^var\(--(radius-.+)\)$/.exec(v(seletor, prop))?.[1] ?? falha(`O canto de "${seletor}" mudou de forma.`), 'radius')];
+  const doTexto = (seletor, daBase = seletor) => letra(n(seletor, 'font-size'), n(seletor, 'line-height'), CSS.find((r) => r.seletor === daBase && 'font-weight' in r.props)?.props['font-weight']);
+  /** As contas de desenho são as mesmas, escritas em src/interno. Se um número delas mudar na biblioteca, o script para. */
+  const conta = (fonte, comeco, fim, numeros, arquivo) => {
+    const i = fonte.indexOf(comeco);
+    const f = fonte.indexOf(fim, i);
+    if (i < 0 || f < 0) falha(`Não achei a conta "${comeco}" na biblioteca.`);
+    const achados = (fonte.slice(i, f).replace(/\/\/.*$/gm, '').match(/(?<![\w.])\d+(?:\.\d+)?/g) ?? []).join(' ');
+    if (achados !== numeros) falha(`A conta "${comeco}" mudou: ${achados}\nAjuste native/src/interno/${arquivo} e os números dela em scripts/tokens.mjs.`);
+  };
+  const keyframe = (nome, padrao) => acha(FOLHA, new RegExp(`@keyframes ${nome} \\{ ${padrao}`), `o movimento ${nome}`);
+  const sombraDaTecla = Object.fromEntries([['dark', '.ob'], ['light', '[data-theme="light"] .ob, [data-theme="light"].ob']].map(([tema, seletor]) => [tema, v(seletor, '--sombra-tecla')]));
+
+  // A gaveta do erro para o que não é um campo comum: não há sulco em volta, e a mensagem abre embaixo.
+  const texto = '.ob .ob-falha__gaveta > p, .ob-falha__gaveta > p';
+  const [cima, baixo] = v('.ob-falha__gaveta p > span', 'padding-block').split(' ').map(px);
+  const [sinalDaFalha] = acha(le('src/miudos.jsx'), /<Desenho nome="alert" size=\{(\d+)\} \/>/, 'o sinal da gaveta');
+  usa('.ob-falha[data-erro]', 'background', 'var(--color-danger-soft)', 'Gaveta');
+  usa('.ob-falha[data-erro]', 'box-shadow', 'var(--shadow-inset-sm)', 'Gaveta');
+  usa(texto, 'color', 'var(--color-danger)', 'Gaveta');
+  const lado = n(texto, 'padding-inline');
+  pecas.Falha = {
+    raio: n('.ob-falha', 'border-radius'), sobraCima: 0, sobraLados: 0, cima, baixo, inicio: lado + sinalDaFalha + n(texto, 'gap'), fim: lado,
+    letra: doTexto(texto), icone: { tamanho: sinalDaFalha, cima: n('.ob-falha__gaveta svg', 'margin-top'), inicio: lado },
+  };
+
+  // VoiceDial e VoiceBar
+  const chega = '.ob-voz__palavra';
+  if (!/@keyframes ob-voz-chega \{ from \{ opacity: 0; filter: blur\(\d+px\); \} \}/.test(FOLHA)) falha('A entrada das palavras mudou de forma.');
+  const afunda = (trecho) => acha(VOZ, trecho, 'o aperto do botão da voz')[0];
+  const [quando, dura, ...comCurva] = acha(VOZ, /offset: ([\d.]+), transform: [\s\S]*?duration: (\d+), easing: "cubic-bezier\(([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)\)"/, 'o aperto do botão da voz');
+  const [riscos, meio, dentro, fora, salto, passo, barras, amostras, guarda] = acha(VOZ, /const RISCOS = (\d+), MEIO = (\d+), DENTRO = (\d+), FORA = (\d+), SALTO = (\d+), PASSO = (\d+), BARRAS = (\d+), AMOSTRAS = (\d+), GUARDA = ([\d.]+);/, 'as medidas da voz');
+  conta(VOZ, 'export function gota', '\n}', '0 0.05 0.15 0.05 28 27 5 1 1 6 1.7 0.8 4 1.2 0 0 2 1 1 2 1 0 0 1 1', 'contasDaVoz.ts');
+  conta(VOZ, 'export function volume', '\n}', '1 0 0.28 0.14 2.6', 'contasDaVoz.ts');
+  conta(VOZ, 'const aperto =', '\n', '0.34 2 1 0', 'contasDaVoz.ts');
+  conta(VOZ, 'function desenhaMostrador', '\n}', '0 0.5 0.5 0.9 7 0.37 4 0.8 1 1 1 1 0.35 0.65 0 1 0.32 3', 'contasDaVoz.ts');
+  conta(VOZ, 'function desenhaFita', '\n}', '1.001 1 0.5 0.5 2.6 0 1 0.5 1 0.055 1.6 1 0.6 0.42 0.12 2 0.1 0.9 1 3', 'contasDaVoz.ts');
+  conta(VOZ, 'const m = {', '\n    motor.current', '1.2 0 0 0 0 0 0 0 0 0 0.05 1000 0 1 20 9 1 0 0.5 0 1 0 1 7 0.004 0 0 0', 'contasDaVoz.ts');
+  conta(VOZ, 'for (const k of VIVOS) m[k] = novo', '\n', '1 0', 'contasDaVoz.ts');
+  conta(VOZ, 'm.voz = 0.5;', '\n', '0.5 0.25 0.35 0.21', 'contasDaVoz.ts');
+  const botao = '.ob-voz__botao';
+  usa(botao, 'box-shadow', 'var(--shadow-dial-knob)', 'VoiceDial');
+  usa(`${botao}:active:not(:disabled)`, 'box-shadow', 'var(--shadow-raised-sm)', 'VoiceDial');
+  usa(`${botao}::before`, 'box-shadow', 'var(--shadow-inset)', 'VoiceDial');
+  usa(`${botao} line`, 'stroke', 'var(--color-border-strong)', 'VoiceDial');
+  usa(`${botao} path`, 'fill', 'var(--color-primary)', 'VoiceDial');
+  usa(`${botao}[data-estado="idle"] path`, 'fill', 'var(--color-muted)', 'VoiceDial');
+  const fala = '.ob .ob-voz__fala > p, .ob-voz__fala > p';
+  pecas.VoiceDial = {
+    tamanho: acha(v(botao, 'width'), /^min\((\d+)px, 100%\)$/, 'o tamanho do VoiceDial')[0], vao: n('.ob-voz', 'gap'), poco: parseFloat(v(`${botao}::before`, 'inset')) / 100,
+    riscos, meio, dentro, fora, salto, traco: Number(v(`${botao} line`, 'stroke-width')),
+    apertado: escala(v(`${botao}:active:not(:disabled)`, 'transform'), 'VoiceDial'), desligado: Number(v(`${botao}:disabled`, 'opacity')), aperta: mov(botao, 'transform'),
+    toque: { quando, duracao: dura, curva: comCurva, escala: afunda(/afunda\(e\.currentTarget, ([\d.]+), "--shadow-raised-sm"\)/) },
+    fala: { ...doTexto(fala), vao: n('.ob-voz__fala', 'gap'), altura: n('.ob-voz__fala', 'min-height'), algarismos: acha(v(fala, 'max-width'), /^(\d+)ch$/, 'a largura da fala')[0] },
+    palavra: { passo, ...mov(chega, 'ob-voz-chega', 'animation') }, cor: mov(fala, 'color'),
+  };
+  const fita = '.ob-voz__fita';
+  const barra = '.ob-voz__barras > i';
+  usa(fita, 'box-shadow', 'var(--shadow-inset)', 'VoiceBar');
+  usa(`${fita} > button`, 'box-shadow', 'var(--shadow-raised-sm)', 'VoiceBar');
+  usa(`${fita} > button:active:not(:disabled)`, 'box-shadow', 'var(--shadow-inset-sm)', 'VoiceBar');
+  usa(barra, 'background', 'var(--color-border-strong)', 'VoiceBar');
+  usa(`${fita}:not([data-estado="idle"]) ${barra}`, 'background', 'var(--color-primary)', 'VoiceBar');
+  usa(`${fita}:not([data-estado="idle"]) > button`, 'color', 'var(--color-accent)', 'VoiceBar');
+  const [inicioDaFita, fimDaFita] = v(fita, 'padding-inline').split(' ').map(px);
+  pecas.VoiceBar = {
+    cima: n(fita, 'padding-block'), inicio: inicioDaFita, fim: fimDaFita, vao: n(fita, 'gap'), botao: n(`${fita} > button`, 'width'), icone: acha(VOZ, /"mic" : "square"\} size=\{(\d+)\}/, 'o ícone do VoiceBar')[0],
+    aperta: mov(`${fita} > button`, 'box-shadow'), toque: { escala: afunda(/afunda\(e\.currentTarget, ([\d.]+), "--shadow-inset-sm"\)/) },
+    barras, amostras: Math.ceil(guarda * amostras), altura: n('.ob-voz__barras', 'height'), barra: { largura: n(barra, 'width'), altura: n(barra, 'height'), raio: n(barra, 'border-radius') },
+    cor: mov(barra, 'background-color'), desligado: Number(v(`${fita}[data-parada]`, 'opacity')),
+  };
+
+  // Conversation. O campo é o mesmo do AskBar.
+  const balao = '.ob-conversa__balao';
+  const pontos = '.ob-conversa__espera > i';
+  const campoDoPedido = '.ob-pede__campo';
+  const entrada = '.ob .ob-pede__campo > input, .ob-pede__campo > input';
+  usa(balao, 'box-shadow', 'var(--sombra-tecla)', 'Conversation');
+  usa(`${balao}[data-de="me"]`, 'box-shadow', 'var(--shadow-inset-sm)', 'Conversation');
+  usa(campoDoPedido, 'box-shadow', 'var(--shadow-inset)', 'Conversation');
+  usa('.ob-pede__envia', 'box-shadow', 'var(--shadow-raised-sm)', 'Conversation');
+  usa('.ob-pede__envia', 'color', 'var(--color-primary)', 'Conversation');
+  usa('.ob-falha[data-erro] > .ob-conversa__campo.ob-conversa__campo', 'box-shadow', 'var(--shadow-lid)', 'Conversation');
+  const [balaoCima, balaoLados] = v(balao, 'padding').split(' ').map(px);
+  const [campoCima, campoFim, , campoInicio] = lados(v(campoDoPedido, 'padding'));
+  const [surge] = keyframe('ob-pede-surge', String.raw`from \{ opacity: 0; translate: 0 (\d+)px; \} \}`);
+  const [pico, fraco, , meioDoPulso, , sobe] = keyframe('ob-conversa-pulsa', String.raw`0%, (\d+)%, 100% \{ opacity: ([\d.]+); translate: (0) 0; \} (\d+)% \{ opacity: (1); translate: 0 -(\d+)px; \} \}`);
+  const [voltaDoPulso] = acha(v(pontos, 'animation'), /^ob-conversa-pulsa ([\d.]+)s ease-in-out infinite$/, 'o pulso da espera');
+  pecas.Conversation = {
+    vao: n('.ob-conversa', 'gap'), lista: acha(v('.ob-conversa__rola', 'flex'), /^1 1 (\d+)px$/, 'a altura da conversa')[0], folga: n('.ob-conversa__rola', 'padding'),
+    balao: { ...doTexto(balao), largura: parseFloat(v(balao, 'max-width')) / 100, longe: n(balao, 'margin-top'), cima: balaoCima, lados: balaoLados, raio: n(balao, 'border-radius'), ponta: raio(balao, 'border-end-start-radius'), sombra: sombraDaTecla },
+    entra: { ...mov(`${balao}[data-entra]`, 'ob-pede-surge', 'animation'), de: surge },
+    espera: { altura: n('.ob-conversa__espera', 'height'), vao: n('.ob-conversa__espera', 'gap'), ponto: n(pontos, 'width'), duracao: voltaDoPulso * 1000, meio: meioDoPulso / 100, fim: pico / 100, fraco, sobe, atraso: ms(v(`${pontos}:nth-child(2)`, 'animation-delay')) },
+    campo: { altura: n(campoDoPedido, 'min-height'), vao: n(campoDoPedido, 'gap'), inicio: campoInicio, fim: campoFim, cima: campoCima, fontSize: acha(v(entrada, 'font'), /^400 (\d+)px\//, 'a letra do campo')[0], letterSpacing: arredonda(parseFloat(v(entrada, 'letter-spacing')) * acha(v(entrada, 'font'), /^400 (\d+)px\//, 'a letra do campo')[0]) },
+    envia: { tamanho: n('.ob-pede__envia', 'width'), icone: acha(le('src/miudos.jsx'), /Desenho = \(\{ nome, size = (\d+) \}\)/, 'o ícone de enviar')[0], aperta: mov('.ob-pede__envia', 'box-shadow') },
+    ideias: n('.ob-pede__botoes, .ob-pede__ideias', 'gap'), perto: acha(le('src/conversa.jsx'), /el\.scrollTop < (\d+);/, 'o fim da conversa')[0],
+  };
+
+  // DayStrip
+  const coluna = '.ob-dia__colunas > *';
+  const hora = '.ob-dia__hora';
+  const vazia = '.ob-dia__colunas[data-vazia] i';
+  const [minimo, parteDaColuna, maximo] = acha(v(hora, 'font-size'), /^clamp\((\d+)px, calc\(100cqi \/ var\(--colunas\) \* ([\d.]+)\), (\d+)px\)$/, 'a letra da hora');
+  const [colunaCima, colunaLados] = v(coluna, 'padding').split(' ').map(px);
+  const pe = '.ob .ob-dia > p, .ob-dia > p';
+  const passou = '.ob-dia__colunas > [data-passou] .ob-dia__hora';
+  usa(coluna, 'border-inline-start', 'var(--border-width) solid var(--color-border)', 'DayStrip');
+  usa('.ob-dia__colunas > [data-proximo] svg', 'color', 'var(--color-accent)', 'DayStrip');
+  usa(passou, 'color', 'var(--color-muted)', 'DayStrip');
+  usa(vazia, 'background', 'var(--color-subtle)', 'DayStrip');
+  const bloco = (i) => { const s = `${vazia}:nth-child(${i})`; return { largura: n(s, 'width'), altura: n(s, 'height'), raio: i === 3 ? n(s, 'border-radius') : n(vazia, 'border-radius'), margem: v(s, 'margin').split(' ').map(px)[0] }; };
+  pecas.DayStrip = {
+    cabem: acha(DIA, /const CABEM = (\d+);/, 'quantos horários cabem')[0], olha: Number(acha(DIA.replace(/(\d)_(\d)/g, '$1$2'), /setInterval\(olha, (\d+)\)/, 'o relógio do DayStrip')[0]),
+    coluna: { vao: n(coluna, 'gap'), cima: colunaCima, lados: colunaLados }, icone: { tamanho: n('.ob-dia__colunas svg', 'width'), baixo: n('.ob-dia__colunas svg', 'margin-bottom') },
+    hora: { minimo, parte: parteDaColuna, maximo, linha: Number(v(hora, 'line-height')), espaco: parseFloat(v(hora, 'letter-spacing')), fontWeight: v(hora, 'font-weight'), pesoDoQuePassou: v(passou, 'font-weight'), vao: n(hora, 'column-gap'), turno: { fontSize: n(`${hora} > small`, 'font-size'), fontWeight: v(`${hora} > small`, 'font-weight') } },
+    muda: { ...mov(`${hora}[data-muda]`, 'ob-dia-rola', 'animation'), de: keyframe('ob-dia-rola', String.raw`from \{ opacity: 0; translate: 0 (\d+)%; \} \}`)[0] / 100 },
+    nome: doTexto('.ob-dia__nome'), pe: { ...doTexto(pe), cima: lados(v(pe, 'margin'))[0], altura: n(pe, 'min-height'), forte: v('.ob-dia > p b', 'font-weight') },
+    vazia: [{ largura: n(vazia, 'width'), altura: n(vazia, 'height'), raio: n(vazia, 'border-radius'), margem: 0, baixo: n(vazia, 'margin-bottom') }, bloco(2), bloco(3)],
+  };
+
+  // ActionButton
+  const peca = '.ob-acao__peca';
+  const desfaz = '.ob.ob .ob-acao__desfaz .ui-buttonc.ui-buttonc, .ob-acao__desfaz .ui-buttonc.ui-buttonc';
+  const [pecaCima, pecaLados] = v(peca, 'padding').split(' ').map(px);
+  const daPeca = /^(\d+) (\d+)px\/(\d+)px var\(--font-sans\)$/.exec(v(peca, 'font')) ?? falha('A letra do ActionButton mudou de forma.');
+  usa(peca, 'box-shadow', 'var(--shadow-card)', 'ActionButton');
+  usa(peca, 'color', 'var(--color-accent)', 'ActionButton');
+  usa(`${peca} svg`, 'color', 'var(--color-primary)', 'ActionButton');
+  usa(`${peca}:active:is(button):not(:disabled, [aria-busy]), ${peca}[data-feito]`, 'box-shadow', 'var(--shadow-inset-sm)', 'ActionButton');
+  usa(`.ob-falha[data-erro] ${peca}:not(:active)`, 'box-shadow', 'var(--shadow-lid)', 'ActionButton');
+  const [folgaDoDesfaz, vaoDoDesfaz] = [Number(/^-(\d+)px /.exec(v('.ob-acao__desfaz > div', 'margin'))?.[1] ?? falha('A folga do Desfazer mudou.')), v('.ob-acao__linha[data-feito] > .ob-acao__desfaz > div', 'padding-inline').split(' ').map(px)[0]];
+  pecas.ActionButton = {
+    altura: n(peca, 'min-height'), raio: n(peca, 'border-radius'), cima: pecaCima, lados: pecaLados, vao: n(`${peca} > span`, 'gap'), icone: pecas.Conversation.envia.icone,
+    letra: letra(Number(daPeca[2]), Number(daPeca[3]), daPeca[1]), pesoDaResposta: v(`${peca}[data-feito]`, 'font-weight'), desligado: Number(v(`${peca}:disabled`, 'opacity')), aperta: mov(peca, 'box-shadow'), entra: mov(`${peca} > span[data-entra]`, 'ob-voz-chega', 'animation'),
+    desfaz: { altura: n(desfaz, '--h'), fontSize: n(desfaz, 'font-size'), folga: folgaDoDesfaz, vao: vaoDoDesfaz, abre: mov('.ob-acao__desfaz', 'grid-template-columns'), aparece: mov('.ob-acao__desfaz', 'opacity') },
+  };
+
+  // FeatureGrid
+  const azulejo = '.ob-incluido li';
+  const maiorAzulejo = '.ob-incluido li[data-grande]';
+  const INCLUIDO = le('src/incluido.jsx');
+  conta(INCLUIDO, 'export function vao', '\n}', '3 1 1 4 6 1 6 3', 'contasDoIncluido.ts');
+  usa(azulejo, 'box-shadow', 'var(--shadow-inset-sm)', 'FeatureGrid');
+  usa('.ob-incluido svg', 'color', 'var(--color-muted)', 'FeatureGrid');
+  usa(`${maiorAzulejo} svg`, 'color', 'var(--color-ink)', 'FeatureGrid');
+  const estreito = [...FOLHA.matchAll(/@container \(max-width: (\d+)px\) \{\s*\.ob-incluido li,/g)][0]?.[1] ?? falha('A largura estreita do FeatureGrid sumiu.');
+  const noEstreito = (prop) => v(maiorAzulejo, prop, `@container (max-width: ${estreito}px)`);
+  const [doGrande, doMiudo] = acha(INCLUIDO, /size=\{grande \? (\d+) : (\d+)\}/, 'os ícones do FeatureGrid');
+  const par = (valor) => (([c, l]) => ({ cima: c, lados: l }))(valor.split(' ').map(px));
+  pecas.FeatureGrid = {
+    vao: n('.ob-incluido > ul', 'gap'), estreito: Number(estreito),
+    miudo: { ...doTexto(azulejo), altura: n(azulejo, 'min-height'), ...par(v(azulejo, 'padding')), raio: n(azulejo, 'border-radius'), vao: n(azulejo, 'gap'), icone: doMiudo },
+    grande: { altura: n(maiorAzulejo, 'min-height'), ...par(v(maiorAzulejo, 'padding')), raio: raio(maiorAzulejo), fontWeight: v(maiorAzulejo, 'font-weight'), icone: doGrande },
+    deitado: { altura: px(noEstreito('min-height')), ...par(noEstreito('padding')) },
+  };
+}
 entrega('src/base/pecas.ts', `${AVISO('css/blipen-ui.css e src/')}export const pecas = ${literal(pecas)} as const;\n`);
 
 // ---------- ícones ----------
