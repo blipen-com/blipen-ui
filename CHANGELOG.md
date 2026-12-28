@@ -2,6 +2,10 @@
 
 Toda versão publicada tem uma entrada aqui. Números no formato [semver](https://semver.org/lang/pt-BR/): antes da 1.0.0, uma mudança que quebra algo sobe o número do meio.
 
+## 0.1.12
+
+- React Native: 13 peças para os apps
+
 ## 0.1.11
 
 - Peças novas para apps: barra com atalhos, ações na linha, chamada, horário, mural, cartões, gráficos e cor
