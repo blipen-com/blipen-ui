@@ -6,7 +6,7 @@
   "color-sidebar": "Side menu, title bar and tab bar. Same as the base: the shadow separates, not the tone.",
   "color-surface": "Cards, fields and buttons. Same as the base: raise with `shadow-card` or sink with `shadow-inset`.",
   "color-subtle": "Hover on a dropdown menu row. Hover only; nothing rests on this background.",
-  "color-overlay": "What floats over the screen: dialogs, menus, mobile sheets. One step lighter than `color-page`, with `shadow-popover` or `shadow-dialog`. Inside it, `color-page` takes the value of `color-overlay`, so pieces match where they are.",
+  "color-overlay": "What floats over the screen: dialogs, menus, mobile sheets. One step lighter than `color-page`, with `shadow-popover` or `shadow-dialog`. In light, dialogs and sheets stay on `color-page`. Inside it, `color-page` takes the value of `color-overlay`, so pieces match where they are.",
   "color-border": "Divider between rows of the same card. It never outlines anything.",
   "color-border-strong": "The unlit part of a meter: the rest of a bar or a ring.",
   "color-relief-light": "The light of the relief, on its own: the same value the shadows use. Only for drawings that are not a box. For a box, use the shadows.",

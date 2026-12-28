@@ -4,7 +4,7 @@ import { interpolateColor, useAnimatedStyle, useSharedValue, type SharedValue } 
 
 import { anima, useQuieto } from './movimento';
 import { pecas } from './pecas';
-import { tokens, type NomeDaCor, type NomeDaSombra, type Tema } from './tokens';
+import { tokens, type NomeDaCor, type Tema } from './tokens';
 import { abreCirculo, comoTroca, seguraTela, soltaTela, type Origem, type Passagem } from './trocaTema';
 
 /** O que a pessoa escolheu: um tema fixo ou o do aparelho. */
@@ -158,26 +158,17 @@ type CorDaBase = Readonly<Record<Tema, 'page' | 'overlay'>>;
 export const TELA: CorDaBase = { dark: 'page', light: 'page' };
 const DIALOGO: CorDaBase = { dark: 'overlay', light: 'page' };
 const BaseContexto = createContext(TELA);
-/** As sombras que mudam sobre certa superfície: em cima da folha, a peça solta tem outra. */
-type SombrasDaBase = Partial<Record<NomeDaSombra, Readonly<Record<Tema, string>>>>;
-const SombrasContexto = createContext<SombrasDaBase>({});
 
 /**
  * Daqui para dentro, a cor `page` é a da superfície em volta: as peças ficam da cor do que está atrás delas.
- * Sem `cor`, é a de um diálogo: no escuro ela é um degrau mais clara que a tela.
+ * Sem `cor`, é a de um diálogo ou de uma folha: no escuro ela é um degrau mais clara que a tela.
  */
-export function Base({ cor = DIALOGO, sombras, children }: PropsWithChildren<{ cor?: CorDaBase; sombras?: SombrasDaBase }>) {
-  const daqui = use(SombrasContexto);
-  return (
-    <BaseContexto value={cor}>
-      <SombrasContexto value={sombras ?? daqui}>{children}</SombrasContexto>
-    </BaseContexto>
-  );
+export function Base({ cor = DIALOGO, children }: PropsWithChildren<{ cor?: CorDaBase }>) {
+  return <BaseContexto value={cor}>{children}</BaseContexto>;
 }
 
 export const useBase = (): CorDaBase => use(BaseContexto);
-export const useSombrasDaBase = (): SombrasDaBase => use(SombrasContexto);
-/** Sobre o que flutua: a folha e o topo preso. */
+/** Sobre o que flutua por cima do conteúdo: o topo preso. */
 export const FLUTUA: CorDaBase = { dark: 'overlay', light: 'overlay' };
 
 /** Uma cor da biblioteca que acompanha a passagem de um tema ao outro. */

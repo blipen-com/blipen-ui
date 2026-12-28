@@ -1163,11 +1163,7 @@ export const pecas = {
     letraGrande: 1.5,
     sombra: {
       dark: 'inset 0 2px 3px rgba(255, 255, 255, 0.05), 0 -10px 24px rgba(0, 0, 0, 0.32), 0 -28px 72px rgba(0, 0, 0, 0.42)',
-      light: 'inset 0 2px 3px rgba(255, 255, 255, 0.7), 0 -10px 24px rgba(120, 110, 94, 0.18), 0 -28px 72px rgba(120, 110, 94, 0.24)',
-    },
-    sombraDaPeca: {
-      dark: '-2px -2px 6px rgba(255, 255, 255, 0.05), 3px 3px 9px rgba(0, 0, 0, 0.5)',
-      light: '-2px -2px 6px rgba(255, 255, 255, 0.7), 3px 3px 9px rgba(150, 142, 130, 0.42)',
+      light: 'inset 0 2px 3px rgba(255, 255, 255, 0.95), 0 -10px 24px rgba(120, 110, 94, 0.18), 0 -28px 72px rgba(120, 110, 94, 0.24)',
     },
     pegador: {
       largura: 36,

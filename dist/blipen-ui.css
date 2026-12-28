@@ -276,7 +276,7 @@
 @media (prefers-reduced-motion: reduce) { .ob-aba-grande { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .ob-app .ob-topo { animation: none !important; } .ob-app :is(.ob-tabbar, .ob-tab) { transition-duration: 1ms !important; } }
 
-.ob-sheet { padding: 8px var(--card-padding) calc(var(--card-padding) + var(--safe-bottom, 0px)); border-radius: 36px 36px 0 0; background: var(--color-overlay); box-shadow: inset 0 2px 3px var(--folha-luz), 0 -10px 24px var(--folha-perto), 0 -28px 72px var(--folha-longe); }
+.ob-sheet { padding: 8px var(--card-padding) calc(var(--card-padding) + var(--safe-bottom, 0px)); border-radius: 36px 36px 0 0; background: var(--color-page); box-shadow: inset 0 2px 3px var(--folha-luz), 0 -10px 24px var(--folha-perto), 0 -28px 72px var(--folha-longe); }
 /* a barra: o traço tem 36 × 4px e fica 8px abaixo da borda; a área de toque é a largura da folha por touch-target.
    --folha-vao é o espaço do traço ao título, o mesmo em todas as folhas. O gesto está em build/src/folha.js */
 /* --folha-letra: a partir desta letra, em vezes a comum, o texto de apoio rola com a lista. Quem usa é o app do celular. */
@@ -288,9 +288,9 @@
 .ob-sheet[data-puxa] .ob-sheet__grip { cursor: grabbing; }
 .ob-sheet[data-puxa]::after { content: ""; position: absolute; inset: calc(100% - 2px) 0 auto; height: 34px; background: inherit; } /* ao ceder para cima, a tela não aparece por baixo */
 @media (prefers-reduced-motion: reduce) { .ob-sheet__grip::before { transition: none; } .ob-sheet__grip[data-toque]::before { scale: none; } }
-/* na folha as peças ficam empilhadas: luz mais curta, para não virar fio branco entre uma e outra */
-.ob .ob-sheet, .ob-sheet { --shadow-raised-sm: -2px -2px 6px var(--folha-luz), 3px 3px 9px var(--folha-sombra); --folha-perto: rgba(0, 0, 0, 0.32); --folha-longe: rgba(0, 0, 0, 0.42); --folha-luz: rgba(255, 255, 255, 0.05); --folha-sombra: rgba(0, 0, 0, 0.5); }
-[data-theme="light"] .ob-sheet { --folha-perto: rgba(120, 110, 94, 0.18); --folha-longe: rgba(120, 110, 94, 0.24); --folha-luz: rgba(255, 255, 255, 0.7); --folha-sombra: rgba(150, 142, 130, 0.42); }
+/* no claro a folha é da cor da tela, como o diálogo: quase branca, a luz dos botões e dos campos sumiria. Quem a separa é o véu */
+.ob .ob-sheet, .ob-sheet { --folha-perto: rgba(0, 0, 0, 0.32); --folha-longe: rgba(0, 0, 0, 0.42); --folha-luz: rgba(255, 255, 255, 0.05); }
+[data-theme="light"] .ob-sheet { --color-page: inherit; --color-surface: inherit; --aui-surface: inherit; --folha-perto: rgba(120, 110, 94, 0.18); --folha-longe: rgba(120, 110, 94, 0.24); --folha-luz: rgba(255, 255, 255, 0.95); }
 .ob-scrim { position: absolute; inset: 0; background: var(--color-backdrop); backdrop-filter: blur(5px); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -869,7 +869,8 @@
 
 /* ---------- Sobreposição ---------- */
 /* O que flutua fica um degrau acima: tom próprio, sombra funda e, em tarefa que para a tela, fundo escurecido e desfocado.
-   Dentro dele color-page vale color-overlay. Assim botões e campos nascem do tom da folha e o brilho não vira contorno. */
+   Dentro dele color-page vale color-overlay. Assim botões e campos nascem do tom de onde estão e o brilho não vira contorno.
+   No claro, o diálogo e a folha voltam à cor da tela, cada um no seu lugar. */
 .ob-sheet, .ob-tabbar, .ob-menu, .ob-prompt, .ui-dlgc__panel, .ui-dmc__panel, .ui-popc, .ui-bcrc__menu, .ui-tipc {
   --color-page: var(--color-overlay); --color-surface: var(--color-overlay); --aui-surface: var(--color-overlay);
 }

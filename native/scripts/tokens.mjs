@@ -708,7 +708,9 @@ function mistura(valor, tema) {
   if (!doTema.dark || !doTema.light) falha('Não achei as variáveis da folha.');
   const porTema_ = (texto_) => Object.fromEntries(Object.entries(doTema).map(([tema, props]) => [tema, texto_.replace(/var\((--folha-[a-z]+)\)/g, (_, nome) => props[nome] ?? falha(`Falta ${nome} no tema ${tema}.`))]));
   const traco = '.ob-sheet__grip::before';
-  usa('.ob-sheet', 'background', 'var(--color-overlay)', 'Folha');
+  // A cor é a de um diálogo: no escuro, um degrau mais clara que a tela; no claro, a da tela. É o `Base` sem `cor`.
+  usa('.ob-sheet', 'background', 'var(--color-page)', 'Folha');
+  if (doTema.light['--color-page'] !== 'inherit') falha('A folha deixou de ter a cor da tela no claro. Ajuste a cor do Base em native/src/interno/Folha.tsx.');
   usa(traco, 'background', 'var(--color-border-strong)', 'Folha');
   usa('.ob-sheet__grip[data-toque]::before', 'background', 'var(--color-muted)', 'Folha');
   if (!v('.ob-sheet__grip', 'margin').includes('calc(12px + var(--folha-vao) - var(--touch-target))')) falha('O espaço entre o traço e o título da folha mudou de forma.');
@@ -728,7 +730,7 @@ function mistura(valor, tema) {
     raio: px(v('.ob-sheet', 'border-radius').split(' ')[0]), cima: n(traco, 'top'), lados: tokens.espaco.cardPadding,
     // A partir desta letra, o texto de apoio rola com a lista.
     letraGrande: n('.ob-sheet', '--folha-letra'),
-    sombra: porTema_(v('.ob-sheet', 'box-shadow')), sombraDaPeca: porTema_(doTema.dark['--shadow-raised-sm']),
+    sombra: porTema_(v('.ob-sheet', 'box-shadow')),
     pegador: { largura: n(traco, 'width'), altura: n(traco, 'height'), vao: n('.ob-sheet', '--folha-vao'), alarga: Number(v('.ob-sheet__grip[data-toque]::before', 'scale').split(' ')[0]), responde: mov(traco, 'scale') },
     arrasta: {
       parte: umTerco / partes, velocidade, folga, curto, cede, volta: { duracao: Number(volta), curva: curva(curvaDaVolta) },

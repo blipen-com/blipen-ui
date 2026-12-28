@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, type AnimatedStyle, type DerivedValue, type SharedValue } from 'react-native-reanimated';
 
-import { useCorAnimada, useSombrasDaBase, useTema } from '../base/tema';
+import { useCorAnimada, useTema } from '../base/tema';
 import { tokens, type NomeDaCor, type NomeDaSombra, type Tema } from '../base/tokens';
 
 /** Uma sombra dos tokens ou, nas peças que têm a sua, uma por tema. */
@@ -56,8 +56,7 @@ function Camada({ sombra, tema, raio, quanto, avesso }: { sombra: string; tema: 
  */
 export function Relevo({ sombra, outra, quanto, fundo = 'page', pinta, raio, style, children }: Props) {
   const cor = useCorAnimada(fundo, 'backgroundColor');
-  const daBase = useSombrasDaBase();
-  const valorDa = (qual: Sombra, tema: Tema) => (typeof qual === 'string' ? (daBase[qual]?.[tema] ?? tokens.sombra[tema][qual]) : qual[tema]);
+  const valorDa = (qual: Sombra, tema: Tema) => (typeof qual === 'string' ? tokens.sombra[tema][qual] : qual[tema]);
   const camadas = (lado: 'fora' | 'dentro') =>
     TEMAS.flatMap((tema) => [
       <Camada key={tema} tema={tema} raio={raio} quanto={outra ? quanto : undefined} avesso={false} sombra={sombra ? partes(valorDa(sombra, tema))[lado] : ''} />,

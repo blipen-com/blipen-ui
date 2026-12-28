@@ -2,7 +2,7 @@ import { requireNativeView, requireOptionalNativeModule } from 'expo';
 import { memo, type ComponentType } from 'react';
 import { StyleSheet, View, type ColorValue, type ViewProps } from 'react-native';
 
-import { useBase, useSombrasDaBase, useTema } from '../base/tema';
+import { useBase, useTema } from '../base/tema';
 import { tokens, type NomeDaCor, type NomeDaSombra } from '../base/tokens';
 
 type PropsNativas = ViewProps & {
@@ -47,7 +47,7 @@ export const RelevoParado = memo(function RelevoParado({ sombra, raio, altura, f
   const { tema } = useTema();
   const base = useBase();
   const cor = tokens.cor[tema][fundo === 'page' ? base[tema] : fundo];
-  const valor = useSombrasDaBase()[sombra]?.[tema] ?? tokens.sombra[tema][sombra];
+  const valor = tokens.sombra[tema][sombra];
   if (!Nativo) return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: raio, backgroundColor: cor, boxShadow: valor }]} />;
   const { trechos, margem } = emTrechos(valor);
   // Uma largura que já tem os dois cantos, a sombra de dentro e um meio liso para esticar.

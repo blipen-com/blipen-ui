@@ -7,15 +7,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { anima } from '../base/movimento';
 import { pecas } from '../base/pecas';
-import { Base, FLUTUA, useCorAnimada, useTema } from '../base/tema';
+import { Base, useCorAnimada, useTema } from '../base/tema';
+import { tokens } from '../base/tokens';
 import { useTextos } from '../idiomas/i18n';
 import { BORRAO_DO_IOS } from './AtrasDoVeu';
 import { Relevo } from './Relevo';
+import { emTrechos } from './RelevoParado';
 import { useArrasto } from './useArrasto';
 
 const P = pecas.Folha;
 const V = pecas.Veu;
-const SOMBRAS = { raisedSm: P.sombraDaPeca };
+/** A lista começa este tanto mais em cima, por baixo do vão do alto: rente à primeira peça, cortaria a luz dela em linha reta. */
+const LUZ = emTrechos(tokens.sombra.light.raisedSm).margem;
 const Borrao = Animated.createAnimatedComponent(BlurView);
 
 export type FolhaProps = {
@@ -104,8 +107,8 @@ export function Folha({ aberta, veu, alto, apoio, cancelar, onFechar, children }
         <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={cancelar ?? t('aui.cancel')} onPress={onFechar} />
       </Animated.View>
       <Animated.View style={[estilos.lugar, folha]} onLayout={(e) => altura.set(e.nativeEvent.layout.height)}>
-        <Base cor={FLUTUA} sombras={SOMBRAS}>
-          <Relevo sombra={P.sombra} fundo="overlay" raio={P.raio} style={[estilos.folha, { maxHeight: height - margens.top - P.raio - teclado }]}>
+        <Base>
+          <Relevo sombra={P.sombra} raio={P.raio} style={[estilos.folha, { maxHeight: height - margens.top - P.raio - teclado }]}>
             <GestureDetector gesture={gesto}>
               <View style={estilos.puxa} collapsable={false}>
                 <Animated.View style={[estilos.pegador, alarga]}>
@@ -134,6 +137,6 @@ const estilos = StyleSheet.create({
   puxa: { paddingTop: P.cima, paddingHorizontal: P.lados },
   pegador: { alignSelf: 'center', width: P.pegador.largura, height: P.pegador.altura, marginBottom: P.pegador.vao },
   traco: { ...StyleSheet.absoluteFill, borderRadius: P.pegador.altura / 2 },
-  lista: { flexShrink: 1 },
-  itens: { paddingHorizontal: P.lados },
+  lista: { flexShrink: 1, marginTop: -LUZ },
+  itens: { paddingTop: LUZ, paddingHorizontal: P.lados },
 });
