@@ -1817,7 +1817,7 @@ html:not([data-ponteiro]) .ob-arco__campo:focus-visible + .ob-arco__disco .ob-ar
 @media (prefers-reduced-motion: reduce) { .ob-ordena li, .ob-ordena > [data-arrasta] > li:not([data-pega]) { transition: none; } }
 
 /* ---------- PostCard ---------- */
-.ob-post { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 14px; color: var(--color-ink); font-size: 14px; }
+.ob-post { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px; border-radius: var(--radius-lg); background: var(--color-page); box-shadow: var(--shadow-card); color: var(--color-ink); font-size: 14px; }
 .ob-post > :is(h1, h2, h3, h4) { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: anywhere; }
 .ob-post__texto { color: var(--color-muted); line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
 .ob-post__autor { display: flex; align-items: center; gap: 8px; }

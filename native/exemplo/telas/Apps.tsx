@@ -109,6 +109,7 @@ function DiaADia() {
           onComment={async (text, replyTo) => { await espera(500); if (text.toLowerCase() === 'falha') throw new Error('sem rede'); setComentarios((l) => [...l, { id: Date.now(), author: 'Marina Alves', detail: 'Agora', text, replyTo, mine: true }]); }}
           onDeleteComment={(id) => setComentarios((l) => l.filter((c) => c.id !== id))}
         />
+        <PostCard author="Manutenção" icon="settings" date="Ontem, 16:00" title="Elevador parado na sexta" text="Use o elevador de serviço das 9h às 11h." likes={4} defaultLiked onLike={() => {}} comments={[]} onComment={() => {}} />
       </Quadro>
       <Quadro nome="CodeScanner">
         <CodeScanner state={leitor} onType={() => {}} onSettings={() => {}}>

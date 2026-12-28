@@ -2091,6 +2091,8 @@ export const pecas = {
   },
   PostCard: {
     vao: 14,
+    dentro: 20,
+    raio: 24,
     titulo: {
       fontSize: 20,
       lineHeight: 24,

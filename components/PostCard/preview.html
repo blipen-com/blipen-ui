@@ -58,7 +58,7 @@ function Demo() {
     }
   );
 }
-mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(Demo, null), /* @__PURE__ */ h(PostCard, { author: "Manuten\xE7\xE3o", icon: "settings", date: "10 de dezembro", title: "Elevador parado na quinta", when: { title: "Quinta, 15 de dezembro", detail: "Das 9h \xE0s 11h" }, text: "Use o elevador de servi\xE7o nesse hor\xE1rio.", likes: 4, defaultLiked: true, onLike: () => {
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", alignItems: "start", gap: 36 } }, /* @__PURE__ */ h(Demo, null), /* @__PURE__ */ h(PostCard, { author: "Manuten\xE7\xE3o", icon: "settings", date: "10 de dezembro", title: "Elevador parado na quinta", when: { title: "Quinta, 15 de dezembro", detail: "Das 9h \xE0s 11h" }, text: "Use o elevador de servi\xE7o nesse hor\xE1rio.", likes: 4, defaultLiked: true, onLike: () => {
 }, comments: [], onComment: () => {
 } })));
 </script>

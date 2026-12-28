@@ -139,8 +139,11 @@ export function PostCard({
   };
   const diz = copiou === null ? null : t(copiou ? 'aui.post.linkCopied' : 'aui.post.linkFailed');
   useAnuncia(diz);
+  // Com a letra grande, a etiqueta vai para baixo da data: ao lado, ela partiria o nome no meio.
+  const grande = useWindowDimensions().fontScale > 1.3;
+  const fixado = pinned ? <Badge tone="info">{t('aui.post.pinned')}</Badge> : null;
   return (
-    <View style={[estilos.aviso, style]}>
+    <Relevo sombra="card" raio={P.raio} style={[estilos.aviso, style]}>
       <View style={[estilos.autor, !picture && estilos.semFoto]}>
         {picture ? (
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -158,8 +161,9 @@ export function PostCard({
               {date}
             </Texto>
           ) : null}
+          {grande ? fixado : null}
         </View>
-        {pinned ? <Badge tone="info">{t('aui.post.pinned')}</Badge> : null}
+        {grande ? null : fixado}
       </View>
       <Texto medidas={P.titulo} accessibilityRole="header">
         {title}
@@ -223,7 +227,7 @@ export function PostCard({
           </Abre>
         </View>
       ) : null}
-    </View>
+    </Relevo>
   );
 }
 
@@ -684,7 +688,7 @@ function Escreve({ titulo, alvo, limite, aberta, onEnvia, onCancela }: PropsDoCa
 const Q = P.quando;
 const K = P.conversa;
 const estilos = StyleSheet.create({
-  aviso: { gap: P.vao },
+  aviso: { gap: P.vao, padding: P.dentro },
   autor: { flexDirection: 'row', alignItems: 'center', gap: P.autor.vao },
   semFoto: { marginStart: -P.autor.recua },
   marca: { width: A.linhao.marca, height: A.linhao.marca, alignItems: 'center', justifyContent: 'center' },

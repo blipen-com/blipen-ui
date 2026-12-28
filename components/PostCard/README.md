@@ -4,6 +4,7 @@ Um aviso com data, fotos, arquivos, curtidas e comentários.
 
 Você fornece os dados e guarda o que a pessoa faz. Só aparece o que for passado: sem `onLike`, não há curtir; sem `comments`, não há conversa; sem `link`, não há compartilhar.
 
+- **Cada aviso é um cartão,** com o relevo do `Card`. Não o ponha dentro de outro. Entre um e outro, deixe 22px ou mais.
 - **`when` é a data do que o aviso diz,** não a da publicação: "Quinta, 15 de dezembro". Fica em um sulco, logo abaixo do título.
 - **Fotos:** até quatro à mostra, a última com o número das que faltam. Tocar abre o visor, com setas. `alt` diz o que cada uma mostra e aparece no visor.
 - **Arquivos:** com `href`, abrem em outra aba; sem ele, `onOpenFile` é chamada.

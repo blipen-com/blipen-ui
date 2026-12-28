@@ -303,7 +303,7 @@ function Demo() {
     files={[{ id: "a", name: "Regras da piscina.pdf", detail: "2 páginas, 180 KB" }]} likes={38} onLike={() => {}} link="https://exemplo.com/avisos/12" defaultOpen comments={c}
     onComment={(text, replyTo) => setC((l) => [...l, { id: novo++, author: "Você", detail: "Agora", text, replyTo, mine: true }])} onDeleteComment={(id) => setC((l) => l.filter((x) => x.id !== id))} />;
 }
-mount(<div ${LARGO}><Demo /><PostCard author="Manutenção" icon="settings" date="10 de dezembro" title="Elevador parado na quinta" when={{ title: "Quinta, 15 de dezembro", detail: "Das 9h às 11h" }} text="Use o elevador de serviço nesse horário." likes={4} defaultLiked onLike={() => {}} comments={[]} onComment={() => {}} /></div>);`];
+mount(<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", alignItems: "start", gap: 36 }}><Demo /><PostCard author="Manutenção" icon="settings" date="10 de dezembro" title="Elevador parado na quinta" when={{ title: "Quinta, 15 de dezembro", detail: "Das 9h às 11h" }} text="Use o elevador de serviço nesse horário." likes={4} defaultLiked onLike={() => {}} comments={[]} onComment={() => {}} /></div>);`];
 P.CodeScanner = [420, T`const CODIGO = <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="#8f8a82" /><g transform="rotate(-6 50 50)"><rect x="22" y="22" width="56" height="56" rx="3" fill="#f4f1ea" /><path d="M28 28h14v14H28zM58 28h14v14H58zM28 58h14v14H28z" fill="none" stroke="#24221f" strokeWidth="4" /><path d="M48 28h4v8h-4zM48 42h8v4h-8zM58 48h6v6h-6zM48 54h4v10h-4zM66 58h6v6h-6zM56 62h6v10h-6zM68 68h4v4h-4zM28 48h10v4H28z" fill="#24221f" /></g></svg>;
 function Demo() {
   const [leu, setLeu] = React.useState(false);

@@ -185,11 +185,12 @@ export function medidasDosApps({ v, n, usa, mov, acha, tokens, linhaBase, formas
   const proporcao = (seletor) => { const [a, b = 1] = v(seletor, 'aspect-ratio').split(' / ').map(Number); return casas(a / b); };
   const [alvoCima, alvoLados] = v('.ob-comenta__um[data-alvo]', 'padding').split(' ').map(px);
   const [gostaDe, gostaMeio, gostaPico] = acha(FOLHA, /@keyframes ob-post-gosta \{ 0% \{ scale: ([\d.]+); \} (\d+)% \{ scale: ([\d.]+); \} \}/, 'o pulo do coração');
+  fundo('.ob-post', 'card', 'PostCard');
   fundo(reage, 'raised-sm', 'PostCard');
   fundo(quando, 'inset-sm', 'PostCard');
   fundo('.ob-escreve__campo > label', 'inset', 'PostCard');
   const PostCard = {
-    vao: n('.ob-post', 'gap'), titulo: texto('.ob-post > :is(h1, h2, h3, h4)'), texto: texto('.ob-post__texto', texto('.ob-post')), autor: { vao: n('.ob-post__autor', 'gap'), recua: -n('.ob-post__autor > .ob-linhao__marca', 'margin-inline-start') },
+    vao: n('.ob-post', 'gap'), dentro: n('.ob-post', 'padding'), raio: um(v('.ob-post', 'border-radius')), titulo: texto('.ob-post > :is(h1, h2, h3, h4)'), texto: texto('.ob-post__texto', texto('.ob-post')), autor: { vao: n('.ob-post__autor', 'gap'), recua: -n('.ob-post__autor > .ob-linhao__marca', 'margin-inline-start') },
     quando: { ...recheio(quando), vao: n(quando, 'gap'), raio: um(v(quando, 'border-radius')), icone: 20, entre: n('.ob-post__quando > span', 'gap'), nome: texto('.ob-post__quando b', texto('.ob-post')), detalhe: texto('.ob-post__quando small') }, arquivos: n('.ob-post__arquivos', 'gap'),
     reage: { cima: n('.ob-post__reage', 'margin-top'), vao: n('.ob-post__reage', 'gap'), altura: n(reage, 'height'), lados: recheio(reage).fim, dentro: n(reage, 'gap'), icone: 20, letra: { fontSize: acha(v(reage, 'font'), /^600 (\d+)px\//, 'a letra dos botões do mural')[0], lineHeight: 20, fontWeight: '600' }, leva: recheio('.ob-post__reage > .ob-post__leva').fim, volta: doCodigo('mural')(/setCopiou\(null\), (\d+)\)/, 'o aviso de copiado')[0] },
     gosta: { de: gostaDe, meio: gostaMeio / 100, pico: gostaPico, duracao: acha(v('.ob-post__gosta[aria-pressed="true"] > svg', 'animation'), /ob-post-gosta (\d+)ms/, 'o pulo do coração')[0], curva: curvas.out },
