@@ -2,6 +2,10 @@
 
 Toda versão publicada tem uma entrada aqui. Números no formato [semver](https://semver.org/lang/pt-BR/): antes da 1.0.0, uma mudança que quebra algo sobe o número do meio.
 
+## 0.1.17
+
+- Peças novas: Notice, o aviso dentro da página, e QrCode, o código QR em uma placa
+
 ## 0.1.16
 
 - React Native: trocar de aba leva a página de lado, com a barra parada
