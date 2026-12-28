@@ -10,7 +10,7 @@ const CABECA = `<link rel="stylesheet" href="/dist/tokens.css"><link rel="styles
 async function foto(page: Page) {
   await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(700);
   await page.mouse.move(899, 0);
-  return page.screenshot({ animations: "disabled", caret: "hide" });
+  return page.screenshot({ animations: "disabled", caret: "hide", mask: [page.getByRole("timer")] }); // o relógio anda entre uma foto e a outra
 }
 /** A parte dos pontos que difere além do que a suavização das bordas explica. */
 const difere = (page: Page, a: Buffer, b: Buffer) => page.evaluate(async ([x, y]) => {

@@ -1,0 +1,43 @@
+<!-- @dsCard group="Blipen UI" height=470 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DockBar — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { DockBar } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const desenho = (d) => /* @__PURE__ */ h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ h("path", { d }));
+function Demo({ aberta, aba }) {
+  const [diz, setDiz] = React.useState("Toque no + e escolha");
+  return /* @__PURE__ */ h("div", { className: "ob-touch", style: { display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 24, height: 400, padding: 16, borderRadius: 40, boxShadow: "var(--shadow-inset)" } }, /* @__PURE__ */ h("p", { className: "ob-muted", role: "status", style: { margin: "auto", fontSize: 14 } }, diz), /* @__PURE__ */ h(
+    DockBar,
+    {
+      label: "Se\xE7\xF5es",
+      defaultValue: aba,
+      defaultOpen: aberta,
+      onChange: (id) => setDiz("Aba: " + id),
+      items: [{ id: "In\xEDcio", label: "In\xEDcio", icon: desenho("M4 11.500 12 5l8 6.500M6 10v9h12v-9M10 19v-5h4v5") }, { id: "Extrato", label: "Extrato", icon: "history", badge: "2" }, { id: "Ajustes", label: "Ajustes", icon: "settings" }],
+      actions: [{ id: "gasto", label: "Novo gasto", description: "Valor, conta e categoria", icon: "minus" }, { id: "entrada", label: "Nova entrada", description: "Sal\xE1rio, venda ou outro", icon: "plus" }, { id: "nota", label: "Ler uma nota", description: "Com a c\xE2mera", icon: "scan" }].map((x) => ({ ...x, onSelect: () => setDiz("Escolhido: " + x.label) }))
+    }
+  ));
+}
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(Demo, { aba: "In\xEDcio" }), /* @__PURE__ */ h(Demo, { aba: "Extrato", aberta: true })));
+</script>
+</body>
+</html>

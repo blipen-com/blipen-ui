@@ -11,7 +11,7 @@ import fs from "node:fs"; import path from "node:path";
 import { PATCHES, patchSource } from "./i18n-patch.mjs";
 
 const COMPORTAMENTOS = ["movimento.js", "dica.js", "foco.js", "folha.js", "aba.js", "etapa.js"];
-const INTERNOS = { ...Object.fromEntries(COMPORTAMENTOS.map((f) => [f, f.replace(".js", "")])), "traco.js": "traco", "icons.jsx": "icones", "i18n.jsx": "idiomas", "select.jsx": "select", "filtros.jsx": "filtros", "indicador.jsx": "indicador", "medida.js": "medida", "preco.jsx": "preco", "giro.js": "giro", "roda.jsx": "roda", "arco.jsx": "arco", "teclado.jsx": "teclado", "grafico.jsx": "grafico", "arquivos.jsx": "arquivos", "calendario.jsx": "calendario", "corre.js": "corre", "meta.jsx": "meta", "ranking.jsx": "ranking", "funil.jsx": "funil", "pedido.jsx": "pedido", "periodo.jsx": "periodo", "miudos.jsx": "miudos", "voz.jsx": "voz", "conversa.jsx": "conversa", "dia.jsx": "dia", "acao.jsx": "acao", "incluido.jsx": "incluido" };
+const INTERNOS = { ...Object.fromEntries(COMPORTAMENTOS.map((f) => [f, f.replace(".js", "")])), "traco.js": "traco", "icons.jsx": "icones", "i18n.jsx": "idiomas", "select.jsx": "select", "filtros.jsx": "filtros", "indicador.jsx": "indicador", "medida.js": "medida", "preco.jsx": "preco", "giro.js": "giro", "roda.jsx": "roda", "arco.jsx": "arco", "teclado.jsx": "teclado", "grafico.jsx": "grafico", "arquivos.jsx": "arquivos", "calendario.jsx": "calendario", "corre.js": "corre", "meta.jsx": "meta", "ranking.jsx": "ranking", "funil.jsx": "funil", "pedido.jsx": "pedido", "periodo.jsx": "periodo", "miudos.jsx": "miudos", "voz.jsx": "voz", "conversa.jsx": "conversa", "dia.jsx": "dia", "acao.jsx": "acao", "incluido.jsx": "incluido", "gesto.jsx": "gesto", "doca.jsx": "doca", "linhas.jsx": "linhas", "dias.jsx": "dias", "chamada.jsx": "chamada", "prazo.jsx": "prazo", "horario.jsx": "horario", "ordem.jsx": "ordem", "mural.jsx": "mural", "leitor.jsx": "leitor", "carteira.jsx": "carteira", "partes.jsx": "partes", "fluxo.jsx": "fluxo", "cor.jsx": "cor" };
 const aviso = "// Gerado por `npm run build` na blipen-ui. Não edite aqui.\n";
 
 export function divide({ esbuild, ts, raiz }) {
@@ -28,7 +28,9 @@ export function divide({ esbuild, ts, raiz }) {
   };
   const troca = (codigo) => { // reescreve os endereços dos imports, de trás para a frente
     let s = codigo;
-    for (const n of [...arvore(codigo).statements].reverse()) if (n.moduleSpecifier) s = s.slice(0, n.moduleSpecifier.getStart()) + JSON.stringify(alvo(n.moduleSpecifier.text)) + s.slice(n.moduleSpecifier.end);
+    for (const n of [...arvore(codigo).statements].reverse()) if (n.moduleSpecifier?.text === "./pecas.jsx") { // uma peça feita com outra da casa: cada nome vem do arquivo dele
+      s = s.slice(0, n.getStart()) + n.importClause.namedBindings.elements.map((e) => `import { ${e.getText()} } from "../pecas/${(e.propertyName ?? e.name).text}.mjs";`).join("\n") + s.slice(n.end);
+    } else if (n.moduleSpecifier) s = s.slice(0, n.moduleSpecifier.getStart()) + JSON.stringify(alvo(n.moduleSpecifier.text)) + s.slice(n.moduleSpecifier.end);
     return s;
   };
   const exportados = (codigo) => arvore(codigo).statements.flatMap((n) =>

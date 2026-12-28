@@ -93,7 +93,7 @@ function miniatura(file) {
   return v;
 }
 /** A imagem do arquivo ou, enquanto ela não vem e em tudo o que não é imagem, o ícone da família. */
-function Marca({ nome, file, src, size = 26, aoVer }) {
+export function Marca({ nome, file, src, size = 26, aoVer }) {
   const kind = familia(nome, file?.type), foto = !src && kind === "image" && typeof Blob !== "undefined" && file instanceof Blob ? file : null;
   const tela = useRef(null), img = useRef(null), [vista, setVista] = useState(null), [ruim, setRuim] = useState(null);
   useLayoutEffect(() => {

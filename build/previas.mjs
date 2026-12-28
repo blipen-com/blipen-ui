@@ -234,6 +234,96 @@ P.FeatureGrid = [330, T`mount(<div style={{ maxWidth: 420 }}><FeatureGrid label=
   { label: "Aplicativo", icon: "device", main: true }, { label: "Site", icon: "globe", main: true }, { label: "Automação", icon: "bolt", main: true },
   { label: "Arquivos", icon: "archive" }, { label: "Dados", icon: "vault" }, { label: "Segurança", icon: "shield" }, { label: "Contas", icon: "people" }, { label: "Publicação", icon: "open" }, { label: "Avisos", icon: "bell" },
 ]} /></div>);`];
+/* ---------- As peças para apps ---------- */
+const TRACO = `const desenho = (d) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;\n`;
+const CASA = 'desenho("M4 11.500 12 5l8 6.500M6 10v9h12v-9M10 19v-5h4v5")', COMIDA = 'desenho("M7 4v5a2.500 2.500 0 0 0 5 0V4M9.500 11.500V20M16.500 20v-7h-2V8c0-2.500 1-4 2-4z")', CARRO = 'desenho("M4 16v-3l2-5h12l2 5v3zM4 13h16M7 16v2M17 16v2")', MALA = 'desenho("M5 8.500h14V19H5zM9 8.500V5.500h6v3")';
+P.DockBar = [470, T`${TRACO}function Demo({ aberta, aba }) {
+  const [diz, setDiz] = React.useState("Toque no + e escolha");
+  return <div className="ob-touch" style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 24, height: 400, padding: 16, borderRadius: 40, boxShadow: "var(--shadow-inset)" }}>
+    <p className="ob-muted" role="status" style={{ margin: "auto", fontSize: 14 }}>{diz}</p>
+    <DockBar label="Seções" defaultValue={aba} defaultOpen={aberta} onChange={(id) => setDiz("Aba: " + id)}
+      items={[{ id: "Início", label: "Início", icon: ${CASA} }, { id: "Extrato", label: "Extrato", icon: "history", badge: "2" }, { id: "Ajustes", label: "Ajustes", icon: "settings" }]}
+      actions={[{ id: "gasto", label: "Novo gasto", description: "Valor, conta e categoria", icon: "minus" }, { id: "entrada", label: "Nova entrada", description: "Salário, venda ou outro", icon: "plus" }, { id: "nota", label: "Ler uma nota", description: "Com a câmera", icon: "scan" }].map((x) => ({ ...x, onSelect: () => setDiz("Escolhido: " + x.label) }))} />
+  </div>;
+}
+mount(<div ${LARGO}><Demo aba="Início" /><Demo aba="Extrato" aberta /></div>);`];
+P.RowActions = [360, T`${TRACO}const GASTOS = [{ id: 1, title: "Mercado Central", detail: "Hoje, no crédito", icon: ${COMIDA} }, { id: 2, title: "Corrida", detail: "Ontem, no débito", icon: ${CARRO} }, { id: 3, title: "Aluguel", detail: "5 de dezembro, na conta", icon: ${CASA} }];
+function Demo({ variant, titulo }) {
+  const [itens, setItens] = React.useState(GASTOS), [diz, setDiz] = React.useState(titulo);
+  return <div className="col" style={{ gap: 16 }}>
+    <p className="ob-muted" role="status" style={{ margin: 0, fontSize: 13 }}>{diz}</p>
+    <RowActions label="Gastos" variant={variant} items={itens} onOpen={(x) => setDiz("Aberto: " + x.title)} actions={[
+      { id: "edita", label: "Editar", icon: "edit", onSelect: (x) => setDiz("Editar: " + x.title) },
+      { id: "apaga", label: "Apagar", icon: "trash", danger: true, doneLabel: (x) => x.title + " apagado", onSelect: (x) => setItens((l) => l.filter((y) => y.id !== x.id)) },
+    ]} />
+  </div>;
+}
+mount(<div ${LARGO}><Demo variant="swipe" titulo="Deslize uma linha para a esquerda" /><Demo variant="hold" titulo="Segure uma linha" /></div>);`];
+P.DayList = [470, T`mount(<div ${LARGO}><DayList label="Entradas e saídas" days={[
+  { id: "hoje", label: "Hoje", items: [{ id: 1, time: "14:20", title: "Entrega recebida", detail: "Portaria" }, { id: 2, time: "09:05", title: "Visita liberada", detail: "Entrada principal", value: "Entrou", tone: "good" }] },
+  { id: "ontem", label: "Ontem", items: [{ id: 3, time: "21:40", title: "Visita recusada", detail: "Entrada de serviço", value: "Recusado", tone: "bad" }, { id: 4, time: "18:12", title: "Portão da garagem", detail: "Aberto pelo controle" }] },
+]} /><DayList days={[]} emptyText="Nenhum movimento nestes dias." /></div>);`];
+P.CallPanel = [500, T`${TRACO}const PREDIO = desenho("M6 20V4.500h12V20M3.500 20h17M10 8.500h.01M14 8.500h.01M10 12.500h.01M14 12.500h.01M10.500 20v-3.500h3V20");
+function Demo() {
+  const [state, setState] = React.useState("ringing"), [desde, setDesde] = React.useState(), [mudo, setMudo] = React.useState(false), [alto, setAlto] = React.useState(false);
+  return <CallPanel state={state} name="Portaria" detail="Entrada principal" icon={PREDIO} startedAt={desde} onAnswer={() => { setDesde(Date.now()); setState("talking"); }} onDecline={() => setState("declined")} onHangUp={() => setState("ended")}
+    muted={mudo} onMutedChange={setMudo} speaker={alto} onSpeakerChange={setAlto} footer={<Button variant="secondary" onClick={() => setState("ringing")}>Chamar de novo</Button>} />;
+}
+mount(<div ${LARGO}><Demo /><CallPanel state="declined" name="Portaria" detail="Entrada de serviço" footer={<Button variant="secondary">Ligar de volta</Button>} /></div>);`];
+P.TimedRequest = [480, T`const espera = (falha) => () => new Promise((ok, nao) => setTimeout(falha ? nao : ok, 700));
+const acoes = (falha) => [{ id: "sim", label: "Liberar", main: true, doneTitle: "Entrada liberada", doneText: "A portaria já foi avisada.", onSelect: espera(falha) }, { id: "nao", label: "Recusar", danger: true, doneTitle: "Entrada recusada", doneText: "A portaria já foi avisada.", onSelect: espera() }];
+mount(<div ${LARGO}>
+  <TimedRequest title="Visita na portaria" text="Marina quer subir para o apartamento 302." seconds={120} actions={acoes()} errorText="A resposta não chegou à portaria. Tente de novo." />
+  <TimedRequest title="Visita na portaria" text="" seconds={120} left={0} actions={acoes()} expiredTitle="O pedido expirou" expiredText="A portaria vai ligar para você." />
+</div>);`];
+P.TimeRange = [420, T`mount(<div ${LARGO}>
+  <div style={{ paddingTop: 12 }}><TimeRange label="Não perturbe" /></div>
+  <TimeRange label="Horário de silêncio" variant="clock" defaultValue={{ start: "22:30", end: "06:30" }} />
+</div>);`];
+P.ReorderList = [340, T`function Demo() {
+  const [itens, setItens] = React.useState([{ id: "app", label: "Aplicativo", detail: "Toca no seu celular" }, { id: "fixo", label: "Telefone fixo", detail: "Final 4410" }, { id: "carla", label: "Carla", detail: "Celular, final 2087" }, { id: "recado", label: "Recado de voz" }]);
+  return <ReorderList label="Quem recebe a chamada" items={itens} onChange={(ids) => setItens(ids.map((id) => itens.find((x) => x.id === id)))} />;
+}
+mount(<div style={{ maxWidth: 380 }}><Demo /></div>);`];
+P.PostCard = [1080, T`const imagem = (ceu, chao, forma) => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="960" height="540" preserveAspectRatio="xMidYMid slice"><rect width="480" height="270" fill="' + ceu + '"/><rect y="150" width="480" height="120" fill="' + chao + '"/>' + forma + '</svg>');
+const FOTOS = [
+  { alt: "A piscina cheia, com o deck em volta", src: imagem("#a9d3e8", "#c79a6b", '<circle cx="396" cy="62" r="30" fill="#f6d680"/><path d="M60 176h360l44 94H16z" fill="#3c9fc4"/><path d="M110 200h90M250 214h120M150 238h150" stroke="#a5dbee" stroke-width="6" stroke-linecap="round"/>') },
+  { alt: "Um guarda-sol no gramado", src: imagem("#cfe3d4", "#6f9f5c", '<path d="M150 130a90 90 0 0 1 180 0z" fill="#d9693b"/><path d="M240 128v100" stroke="#6d4b33" stroke-width="8"/><path d="M270 214h120l30-26" fill="none" stroke="#f3efe6" stroke-width="14" stroke-linecap="round"/>') },
+  { alt: "A piscina infantil, com uma boia", src: imagem("#dfe7ec", "#b9a58a", '<ellipse cx="240" cy="196" rx="180" ry="50" fill="#4fb0cf"/><circle cx="250" cy="186" r="28" fill="none" stroke="#e2574c" stroke-width="16"/>') },
+];
+let novo = 10;
+function Demo() {
+  const [c, setC] = React.useState([
+    { id: 1, author: "Bianca Lopes", detail: "Hoje, 11:20", text: "Ficou linda! A infantil também abriu?" },
+    { id: 2, author: "Carla Dias", detail: "Hoje, 11:32", text: "Abriu sim, no mesmo horário.", replyTo: 1 },
+    { id: 3, author: "Você", detail: "Hoje, 11:40", text: "Vou levar as crianças no sábado.", replyTo: 2, mine: true },
+    { id: 4, author: "Rui Prado", detail: "Hoje, 12:05", text: "Precisa de exame médico?" },
+  ]);
+  return <PostCard author="Administração" date="12 de dezembro, 10:05" pinned title="Piscina reaberta" when={{ title: "Todos os dias", detail: "Das 8h às 20h" }} text="A troca do filtro terminou e a água já foi testada." photos={FOTOS}
+    files={[{ id: "a", name: "Regras da piscina.pdf", detail: "2 páginas, 180 KB" }]} likes={38} onLike={() => {}} link="https://exemplo.com/avisos/12" defaultOpen comments={c}
+    onComment={(text, replyTo) => setC((l) => [...l, { id: novo++, author: "Você", detail: "Agora", text, replyTo, mine: true }])} onDeleteComment={(id) => setC((l) => l.filter((x) => x.id !== id))} />;
+}
+mount(<div ${LARGO}><Demo /><PostCard author="Manutenção" icon="settings" date="10 de dezembro" title="Elevador parado na quinta" when={{ title: "Quinta, 15 de dezembro", detail: "Das 9h às 11h" }} text="Use o elevador de serviço nesse horário." likes={4} defaultLiked onLike={() => {}} comments={[]} onComment={() => {}} /></div>);`];
+P.CodeScanner = [420, T`const CODIGO = <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="#8f8a82" /><g transform="rotate(-6 50 50)"><rect x="22" y="22" width="56" height="56" rx="3" fill="#f4f1ea" /><path d="M28 28h14v14H28zM58 28h14v14H58zM28 58h14v14H28z" fill="none" stroke="#24221f" strokeWidth="4" /><path d="M48 28h4v8h-4zM48 42h8v4h-8zM58 48h6v6h-6zM48 54h4v10h-4zM66 58h6v6h-6zM56 62h6v10h-6zM68 68h4v4h-4zM28 48h10v4H28z" fill="#24221f" /></g></svg>;
+function Demo() {
+  const [leu, setLeu] = React.useState(false);
+  return <div className="col" style={{ gap: 16, justifyItems: "center" }}><CodeScanner state={leu ? "found" : "scanning"} hint="Aponte para o código que está na etiqueta" onType={leu ? undefined : () => {}}>{CODIGO}</CodeScanner><Button size="sm" variant="secondary" onClick={() => setLeu(!leu)}>{leu ? "Ler outro" : "Simular a leitura"}</Button></div>;
+}
+mount(<div ${LARGO}><Demo /><CodeScanner state="blocked" onSettings={() => {}} onType={() => {}} /></div>);`];
+P.WalletCard = [580, T`const MARCA = <svg viewBox="0 0 46 28" aria-hidden="true"><circle cx="15" cy="14" r="13" fill="#fff" fillOpacity=".92" /><circle cx="31" cy="14" r="13" fill="#fff" fillOpacity=".5" /></svg>;
+const CARTOES = [
+  { id: "viagem", name: "Viagem", kind: "Crédito", last4: "4821", holder: "MARINA LOPES", expires: "08/29", color: "blue", brand: MARCA, bill: { amount: 1284.9, limit: 6000, note: "Fecha em 5 dias" } },
+  { id: "casa", name: "Casa", kind: "Crédito", last4: "7730", holder: "MARINA LOPES", expires: "03/28", color: "green", brand: MARCA, bill: { amount: 612.4, limit: 2500, note: "Vence no dia 10" } },
+  { id: "dia", name: "Dia a dia", kind: "Débito", last4: "0916", holder: "MARINA LOPES", expires: "11/30", color: "graphite", brand: MARCA, bill: { amount: 238.15, note: "Gasto neste mês", label: "Débito em dezembro" } },
+];
+mount(<div ${LARGO}><WalletCard label="Cartões em fila" currency="BRL" cards={CARTOES} defaultValue="casa" /><WalletCard label="Cartões em pilha" variant="stack" currency="BRL" cards={CARTOES} defaultValue="viagem" /></div>);`];
+P.ShareChart = [470, T`${TRACO}const PARTES = [{ id: "casa", label: "Moradia", value: 2100, icon: ${CASA} }, { id: "comida", label: "Alimentação", value: 1260, icon: ${COMIDA} }, { id: "carro", label: "Transporte", value: 630, icon: ${CARRO} }, { id: "viagem", label: "Viagem", value: 410, icon: ${MALA} }];
+const reais = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+mount(<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", gap: 28 }}>{["ring", "blocks", "bubbles"].map((v, i) => <ShareChart key={v} variant={v} label="Gastos de dezembro" parts={PARTES} format={reais} defaultValue={PARTES[i].id} />)}</div>);`];
+P.FlowChart = [600, T`const MESES = [["Ago", "agosto", 5200, 4100], ["Set", "setembro", 5200, 5650], ["Out", "outubro", 6100, 4700], ["Nov", "novembro", 5200, 4300], ["Dez", "dezembro", 7400, 5900]].map(([label, name, entrou, saiu]) => ({ label, name, in: entrou, out: saiu }));
+const reais = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }), curto = (n) => (n / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil";
+mount(<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", gap: 28 }}>{["pairs", "mirror", "bridge"].map((v) => <FlowChart key={v} variant={v} label="Entradas e saídas" periods={MESES} opening={2300} format={reais} formatShort={curto} />)}</div>);`];
+P.ColorPicker = [380, T`${TRACO}mount(<div ${LARGO}><div style={{ maxWidth: 260 }}><ColorPicker label="Cor da categoria" icon={${COMIDA}} /></div><div style={{ maxWidth: 260 }}><ColorPicker label="Cor da conta" icon={${CASA}} defaultValue="#3654D9" /></div></div>);`];
 const modelo = fs.readFileSync(path.join(raiz, "components/Button/preview.html"), "utf8"), ini = modelo.indexOf("var h = React.createElement");
 for (const [nome, [altura, fonte]] of Object.entries(P)) {
   const usa = [...new Set([...fonte.matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]))].filter((n) => n !== "Demo").concat(nome === "LocaleRoot" ? ["useLocale", "setLocale"] : []);

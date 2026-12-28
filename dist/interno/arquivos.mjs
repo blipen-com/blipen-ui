@@ -155,7 +155,7 @@ function miniatura(file) {
   }
   return v;
 }
-function Marca({ nome, file, src, size = 26, aoVer }) {
+export function Marca({ nome, file, src, size = 26, aoVer }) {
   const kind = familia(nome, file?.type), foto = !src && kind === "image" && typeof Blob !== "undefined" && file instanceof Blob ? file : null;
   const tela = useRef(null), img = useRef(null), [vista2, setVista] = useState(null), [ruim, setRuim] = useState(null);
   useLayoutEffect(() => {

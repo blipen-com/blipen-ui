@@ -16,6 +16,8 @@
 - Links e endereços de site em `color-link`.
 - **Estado**, sempre com fundo suave e texto da mesma cor: `color-success` sobre `color-success-soft` (bom, copiado), `color-info` (sincronizando), `color-warning` (atenção, perto do fim), `color-danger` (erro, excluir). O perigo é carmim, para não se confundir com o laranja: um botão de excluir é da cor da base com texto em `color-danger`.
 - A paleta (`color-blue`, `color-green`, `color-amber`…) serve a pontos, barras e gráficos. Nunca texto corrido nem marca de linha.
+- **Gráfico com mais de uma cor** só quando cada cor é uma coisa diferente: as partes de um total (`ShareChart`), na ordem roxo, âmbar, verde-água e vermelho, e o que entrou e o que saiu (`FlowChart`), em verde-água e vermelho. No resto, várias barras juntas têm uma laranja só.
+- **Cor de objeto** fica fora dos tokens: o plástico de um cartão (`WalletCard`) e a cor que a pessoa escolhe (`ColorPicker`) são iguais nos dois temas.
 - Ícones de sites e marcas de terceiros aparecem nas cores deles, como logos.
 - Não use cor fixa (`#fff`, `white`, `black`): só tokens, para os dois temas funcionarem.
 

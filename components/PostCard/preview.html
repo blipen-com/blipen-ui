@@ -1,0 +1,66 @@
+<!-- @dsCard group="Blipen UI" height=1080 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>PostCard — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { PostCard } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const imagem = (ceu, chao, forma) => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="960" height="540" preserveAspectRatio="xMidYMid slice"><rect width="480" height="270" fill="' + ceu + '"/><rect y="150" width="480" height="120" fill="' + chao + '"/>' + forma + "</svg>");
+const FOTOS = [
+  { alt: "A piscina cheia, com o deck em volta", src: imagem("#a9d3e8", "#c79a6b", '<circle cx="396" cy="62" r="30" fill="#f6d680"/><path d="M60 176h360l44 94H16z" fill="#3c9fc4"/><path d="M110 200h90M250 214h120M150 238h150" stroke="#a5dbee" stroke-width="6" stroke-linecap="round"/>') },
+  { alt: "Um guarda-sol no gramado", src: imagem("#cfe3d4", "#6f9f5c", '<path d="M150 130a90 90 0 0 1 180 0z" fill="#d9693b"/><path d="M240 128v100" stroke="#6d4b33" stroke-width="8"/><path d="M270 214h120l30-26" fill="none" stroke="#f3efe6" stroke-width="14" stroke-linecap="round"/>') },
+  { alt: "A piscina infantil, com uma boia", src: imagem("#dfe7ec", "#b9a58a", '<ellipse cx="240" cy="196" rx="180" ry="50" fill="#4fb0cf"/><circle cx="250" cy="186" r="28" fill="none" stroke="#e2574c" stroke-width="16"/>') }
+];
+let novo = 10;
+function Demo() {
+  const [c, setC] = React.useState([
+    { id: 1, author: "Bianca Lopes", detail: "Hoje, 11:20", text: "Ficou linda! A infantil tamb\xE9m abriu?" },
+    { id: 2, author: "Carla Dias", detail: "Hoje, 11:32", text: "Abriu sim, no mesmo hor\xE1rio.", replyTo: 1 },
+    { id: 3, author: "Voc\xEA", detail: "Hoje, 11:40", text: "Vou levar as crian\xE7as no s\xE1bado.", replyTo: 2, mine: true },
+    { id: 4, author: "Rui Prado", detail: "Hoje, 12:05", text: "Precisa de exame m\xE9dico?" }
+  ]);
+  return /* @__PURE__ */ h(
+    PostCard,
+    {
+      author: "Administra\xE7\xE3o",
+      date: "12 de dezembro, 10:05",
+      pinned: true,
+      title: "Piscina reaberta",
+      when: { title: "Todos os dias", detail: "Das 8h \xE0s 20h" },
+      text: "A troca do filtro terminou e a \xE1gua j\xE1 foi testada.",
+      photos: FOTOS,
+      files: [{ id: "a", name: "Regras da piscina.pdf", detail: "2 p\xE1ginas, 180 KB" }],
+      likes: 38,
+      onLike: () => {
+      },
+      link: "https://exemplo.com/avisos/12",
+      defaultOpen: true,
+      comments: c,
+      onComment: (text, replyTo) => setC((l) => [...l, { id: novo++, author: "Voc\xEA", detail: "Agora", text, replyTo, mine: true }]),
+      onDeleteComment: (id) => setC((l) => l.filter((x) => x.id !== id))
+    }
+  );
+}
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(Demo, null), /* @__PURE__ */ h(PostCard, { author: "Manuten\xE7\xE3o", icon: "settings", date: "10 de dezembro", title: "Elevador parado na quinta", when: { title: "Quinta, 15 de dezembro", detail: "Das 9h \xE0s 11h" }, text: "Use o elevador de servi\xE7o nesse hor\xE1rio.", likes: 4, defaultLiked: true, onLike: () => {
+}, comments: [], onComment: () => {
+} })));
+</script>
+</body>
+</html>

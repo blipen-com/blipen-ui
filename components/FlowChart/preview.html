@@ -1,0 +1,30 @@
+<!-- @dsCard group="Blipen UI" height=600 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>FlowChart — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { FlowChart } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const MESES = [["Ago", "agosto", 5200, 4100], ["Set", "setembro", 5200, 5650], ["Out", "outubro", 6100, 4700], ["Nov", "novembro", 5200, 4300], ["Dez", "dezembro", 7400, 5900]].map(([label, name, entrou, saiu]) => ({ label, name, in: entrou, out: saiu }));
+const reais = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }), curto = (n) => (n / 1e3).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil";
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", gap: 28 } }, ["pairs", "mirror", "bridge"].map((v) => /* @__PURE__ */ h(FlowChart, { key: v, variant: v, label: "Entradas e sa\xEDdas", periods: MESES, opening: 2300, format: reais, formatShort: curto }))));
+</script>
+</body>
+</html>

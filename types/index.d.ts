@@ -1047,6 +1047,309 @@ export type PeriodPickerProps = Omit<ComponentPropsWithoutRef<"div">, "children"
 };
 export declare function PeriodPicker(props: PeriodPickerProps): JSX.Element;
 
+// ---- DockBar
+export type DockBarItem = Omit<TabItemProps, "current"> & { id: string };
+export type DockBarAction = { id: string; label: string; /** O que ela pede, em poucas palavras */ description?: string; icon?: IconName | ReactElement; onSelect?: () => void };
+export type DockBarProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "onChange" | "defaultValue"> & {
+    /** De duas a quatro abas, sempre com nome */
+    items: readonly DockBarItem[];
+    /** O `id` da aba aberta. Com ele, passe também `onChange` */
+    value?: string;
+    /** Sem ele, começa na primeira */
+    defaultValue?: string;
+    onChange?: (id: string) => void;
+    /** O que o botão + mostra. Sem elas, não há botão */
+    actions?: readonly DockBarAction[];
+    /** O nome da barra para o leitor de tela */
+    label?: string;
+    /** O nome do botão + para o leitor de tela. Sem ele, "Criar" */
+    actionsLabel?: string;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+};
+export declare function DockBar(props: DockBarProps): JSX.Element;
+
+// ---- RowActions
+export type RowActionsItem = { id: string | number; title: string; detail?: ReactNode; icon?: IconName | ReactElement };
+export type RowActionsAction<T extends RowActionsItem = RowActionsItem> = {
+    id: string; label: string; icon: IconName | ReactElement;
+    /** Vermelha: apagar, remover */
+    danger?: boolean;
+    /** O que se lê no lugar da linha: "Corrida apagada". Com ele, há o Desfazer, e `onSelect` só é chamada quando o prazo acaba */
+    doneLabel?: string | ((item: T) => string);
+    /** Com `doneLabel`, tire aqui a linha de `items`. Se a promessa falhar, a linha volta */
+    onSelect?: (item: T) => unknown;
+};
+export type RowActionsProps<T extends RowActionsItem = RowActionsItem> = Omit<ComponentPropsWithoutRef<"ul">, "children" | "aria-label"> & {
+    items: readonly T[];
+    /** Uma ou duas em "swipe"; até cinco em "hold" */
+    actions: readonly RowActionsAction<T>[];
+    /** Como as ações aparecem: ao deslizar a linha ou ao segurar */
+    variant?: "swipe" | "hold";
+    /** O toque na linha. Sem ela, o toque abre as ações */
+    onOpen?: (item: T) => void;
+    /** O nome da lista para o leitor de tela */
+    label?: string;
+};
+export declare function RowActions<T extends RowActionsItem>(props: RowActionsProps<T>): JSX.Element;
+
+// ---- DayList
+export type DayListItem = { id?: string | number; /** A hora, como "09:05", em 24 horas */ time: string; title: ReactNode; detail?: ReactNode; /** À direita: um valor ou como terminou */ value?: ReactNode; /** Verde ou vermelho no ponto e no valor */ tone?: "good" | "bad" };
+export type DayListProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "aria-label"> & {
+    /** Na ordem em que aparecem. Dia sem nada não é mostrado */
+    days: readonly { id?: string | number; /** "Hoje", "Ontem", "12 de dezembro" */ label: string; items: readonly DayListItem[] }[];
+    label?: string;
+    /** O que se lê quando não há nada em dia nenhum */
+    emptyText?: ReactNode;
+    /** Escreve a hora. Sem ela, o formato do idioma em uso */
+    format?: (time: string) => string;
+    /** O nível do título de cada dia */
+    titleAs?: "h2" | "h3" | "h4";
+};
+export declare function DayList(props: DayListProps): JSX.Element;
+
+// ---- CallPanel
+export type CallPanelProps = Omit<ComponentPropsWithoutRef<"section">, "children"> & {
+    state: "ringing" | "talking" | "ended" | "declined";
+    /** Quem chama */
+    name: string;
+    /** De onde: "Entrada principal" */
+    detail?: ReactNode;
+    /** O desenho do meio. Sem ele, uma pessoa */
+    icon?: IconName | ReactElement;
+    /** Uma foto, no lugar do ícone */
+    picture?: ReactElement;
+    /** Quando a conversa começou. Sem ela, conta de quando `state` virou "talking" */
+    startedAt?: Date | number;
+    onAnswer?: () => unknown;
+    onDecline?: () => unknown;
+    onHangUp?: () => unknown;
+    muted?: boolean;
+    /** Sem ela, não há botão do microfone */
+    onMutedChange?: (muted: boolean) => void;
+    speaker?: boolean;
+    /** Sem ela, não há botão do alto-falante */
+    onSpeakerChange?: (speaker: boolean) => void;
+    /** O que se pode fazer depois do fim */
+    footer?: ReactNode;
+    titleAs?: "h1" | "h2" | "h3" | "h4";
+};
+export declare function CallPanel(props: CallPanelProps): JSX.Element;
+
+// ---- TimedRequest
+export type TimedRequestAction = { id: string; label: string; icon?: IconName | ReactElement; /** A resposta esperada: uma só */ main?: boolean; danger?: boolean; /** O que se lê depois: "Entrada liberada". Sem ele, o rótulo */ doneTitle?: string; doneText?: string; /** Se devolver uma promessa, a peça espera; se ela falhar, a peça avisa e deixa tentar de novo */ onSelect?: () => unknown };
+export type TimedRequestProps = Omit<ComponentPropsWithoutRef<"section">, "title" | "children"> & {
+    title: ReactNode;
+    text?: ReactNode;
+    /** Duas respostas, a principal primeiro */
+    actions: readonly TimedRequestAction[];
+    /** O prazo inteiro, em segundos: o anel cheio */
+    seconds: number;
+    /** Quanto falta quando a tela abre. Sem ele, o prazo inteiro. Mudar recomeça a conta */
+    left?: number;
+    /** Com quantos segundos o número fica laranja */
+    urgentAt?: number;
+    /** O prazo acabou sem resposta */
+    onExpire?: () => void;
+    expiredTitle?: string;
+    expiredText?: string;
+    errorText?: string | ((error: unknown) => string);
+    titleAs?: "h1" | "h2" | "h3" | "h4";
+};
+export declare function TimedRequest(props: TimedRequestProps): JSX.Element;
+
+// ---- TimeRange
+/** Horas em 24 horas: "22:00". Se o fim vem antes do começo, é no dia seguinte */
+export type TimeRangeValue = { start: string; end: string };
+export type TimeRangeProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "onChange" | "role" | "aria-label"> & {
+    value?: TimeRangeValue;
+    defaultValue?: TimeRangeValue;
+    /** Chamada a cada passo do arrasto */
+    onChange?: (value: TimeRangeValue) => void;
+    /** Uma régua do dia ou um relógio de 24 horas */
+    variant?: "ruler" | "clock";
+    /** Para que serve: "Não perturbe" */
+    label?: string;
+    startLabel?: string;
+    endLabel?: string;
+    startIcon?: IconName | ReactElement;
+    endIcon?: IconName | ReactElement;
+    /** De quantos em quantos minutos */
+    step?: number;
+    /** A menor duração, em minutos */
+    min?: number;
+    disabled?: boolean;
+    /** Escreve a hora. Sem ela, o formato do idioma em uso */
+    format?: (time: string) => string;
+};
+export declare function TimeRange(props: TimeRangeProps): JSX.Element;
+
+// ---- ReorderList
+export type ReorderListProps<K extends string | number = string | number> = Omit<ComponentPropsWithoutRef<"div">, "children" | "onChange"> & {
+    /** Na ordem em uso */
+    items: readonly { id: K; label: string; detail?: ReactNode }[];
+    /** Os `id` na ordem nova, quando a pessoa solta */
+    onChange?: (ids: K[]) => void;
+    label?: string;
+    disabled?: boolean;
+};
+export declare function ReorderList<K extends string | number>(props: ReorderListProps<K>): JSX.Element;
+
+// ---- PostCard
+export type PostCardComment = {
+    id: string | number; author: string; /** Uma foto. Sem ela, as iniciais */ picture?: string;
+    /** Quando, e de onde: "Hoje, 11:20" */
+    detail?: ReactNode;
+    text?: string;
+    /** O `id` do comentário a que responde */
+    replyTo?: string | number | null;
+    /** É de quem está lendo: mostra o botão de apagar */
+    mine?: boolean;
+    /** Apagado, mas com respostas: no lugar fica "Comentário apagado" */
+    deleted?: boolean;
+};
+export type PostCardFile = { id?: string | number; name: string; /** "2 páginas, 180 KB" */ detail?: ReactNode; /** Abre em outra aba. Sem ele, chama `onOpenFile` */ href?: string };
+export type PostCardProps = Omit<ComponentPropsWithoutRef<"article">, "title" | "children"> & {
+    author: string;
+    /** Uma foto, no lugar do ícone */
+    picture?: string;
+    icon?: IconName | ReactElement;
+    /** Quando foi publicado, já escrito */
+    date?: ReactNode;
+    pinned?: boolean;
+    title: string;
+    /** Quando acontece o que o aviso diz */
+    when?: { title: ReactNode; detail?: ReactNode };
+    text?: ReactNode;
+    /** `alt` diz o que a foto mostra. Aparecem até quatro; o visor mostra todas */
+    photos?: readonly { src: string; alt: string }[];
+    files?: readonly PostCardFile[];
+    onOpenFile?: (file: PostCardFile) => void;
+    likes?: number;
+    liked?: boolean;
+    defaultLiked?: boolean;
+    /** Sem ela e sem `liked`, não há botão de curtir */
+    onLike?: (liked: boolean) => void;
+    /** Do mais antigo ao mais novo. Sem eles, não há botão de comentários */
+    comments?: readonly PostCardComment[];
+    /** Envia. `replyTo` é o comentário respondido. Se a promessa falhar, o texto continua no campo */
+    onComment?: (text: string, replyTo?: string | number) => unknown;
+    /** Chamada quando acaba o prazo do Desfazer */
+    onDeleteComment?: (id: string | number) => unknown;
+    /** Quantas letras cabem em um comentário */
+    maxLength?: number;
+    /** O endereço que o botão de compartilhar copia */
+    link?: string;
+    /** Os comentários começam à mostra */
+    defaultOpen?: boolean;
+    titleAs?: "h1" | "h2" | "h3" | "h4";
+};
+export declare function PostCard(props: PostCardProps): JSX.Element;
+
+// ---- CodeScanner
+export type CodeScannerProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & {
+    /** Procurando, leu, ou sem acesso à câmera */
+    state?: "scanning" | "found" | "blocked";
+    /** A imagem da câmera, de `getUserMedia` */
+    stream?: MediaStream | null;
+    /** No lugar de `stream`: o seu vídeo ou a sua imagem */
+    children?: ReactNode;
+    hint?: ReactNode;
+    foundText?: ReactNode;
+    /** A saída de quem não consegue ler. Sem ela, não há botão */
+    onType?: () => void;
+    typeLabel?: string;
+    /** Abre os ajustes do aparelho. Só aparece em "blocked" */
+    onSettings?: () => void;
+    blockedTitle?: ReactNode;
+    blockedText?: ReactNode;
+};
+export declare function CodeScanner(props: CodeScannerProps): JSX.Element;
+
+// ---- WalletCard
+export type WalletCardItem = {
+    id: string; name: string; /** Só os quatro últimos números */ last4: string;
+    /** "Crédito", "Débito" */
+    kind?: string; holder?: string; /** "08/29" */ expires?: string;
+    color?: "blue" | "green" | "purple" | "graphite" | "copper";
+    /** A marca do cartão: um texto ou o seu desenho */
+    brand?: ReactNode;
+    /** Com `false`, sem chip: um cartão virtual */
+    chip?: boolean;
+    /** Sem `limit`, não há barra */
+    bill?: { amount: number; limit?: number; note?: ReactNode; /** Sem ele, "Fatura atual" */ label?: string };
+};
+export type WalletCardProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "onChange"> & {
+    cards: readonly WalletCardItem[];
+    /** Uma fila que passa de lado ou uma pilha */
+    variant?: "queue" | "stack";
+    /** O `id` do cartão da frente. Com ele, passe também `onChange` */
+    value?: string;
+    defaultValue?: string;
+    onChange?: (id: string) => void;
+    /** A moeda da fatura: "BRL", "USD" */
+    currency: string;
+    label?: string;
+    /** O que vem embaixo de cada cartão, no lugar da fatura */
+    detail?: (card: WalletCardItem) => ReactNode;
+};
+export declare function WalletCard(props: WalletCardProps): JSX.Element;
+
+// ---- ShareChart
+export type ShareChartProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "onChange" | "role" | "aria-label"> & {
+    /** Da maior para a menor. Da quinta em diante, somam-se em "Outros" */
+    parts: readonly { id: string; label: string; value: number; icon?: IconName | ReactElement; /** Sem ela, a cor segue a ordem */ color?: "purple" | "amber" | "teal" | "red" | "blue" | "green" | "orange" | "pink" | "cyan" }[];
+    /** Um anel com a lista, blocos ou bolhas */
+    variant?: "ring" | "blocks" | "bubbles";
+    /** O `id` da parte em destaque */
+    value?: string;
+    /** Sem ele, começa na primeira */
+    defaultValue?: string;
+    /** "outros" é o que passou da quarta */
+    onChange?: (id: string) => void;
+    /** De que é o total: "Gastos de dezembro" */
+    label: string;
+    format?: (value: number) => string;
+};
+export declare function ShareChart(props: ShareChartProps): JSX.Element;
+
+// ---- FlowChart
+export type FlowChartPeriod = { id?: string; /** Curto, embaixo da barra: "Dez" */ label: string; /** Por extenso, na frase: "dezembro" */ name?: string; in: number; out: number; /** O que se tinha no começo. Sem ele, a conta vem dos períodos anteriores */ opening?: number };
+export type FlowChartProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "onChange" | "role" | "aria-label"> & {
+    /** De dois a seis, do mais antigo ao mais novo */
+    periods: readonly FlowChartPeriod[];
+    /** Barras lado a lado, uma para cada lado do zero, ou do que se tinha ao que ficou */
+    variant?: "pairs" | "mirror" | "bridge";
+    /** O `id` do período em destaque; sem `id`, o `label` */
+    value?: string;
+    /** Sem ele, começa no último */
+    defaultValue?: string;
+    onChange?: (id: string) => void;
+    /** Em "bridge": o que se tinha antes do primeiro período */
+    opening?: number;
+    label: string;
+    format?: (value: number) => string;
+    /** Em "bridge": o número em cima da barra, bem curto */
+    formatShort?: (value: number) => string;
+};
+export declare function FlowChart(props: FlowChartProps): JSX.Element;
+
+// ---- ColorPicker
+export type ColorPickerProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "onChange" | "role" | "aria-label"> & {
+    /** A cor escrita: "#4BC87A" */
+    value?: string;
+    defaultValue?: string;
+    /** Chamada enquanto se arrasta */
+    onChange?: (color: string) => void;
+    /** Para que serve: "Cor da categoria" */
+    label?: string;
+    /** O que aparece no meio, sobre a cor */
+    icon?: IconName | ReactElement;
+    disabled?: boolean;
+};
+export declare function ColorPicker(props: ColorPickerProps): JSX.Element;
+
 // ---- Keypad
 export type KeypadProps = Omit<ComponentPropsWithRef<"div">, "children" | "defaultValue" | "onChange" | "role" | "dir"> & {
     /** Os dígitos, como texto: "0482". Com ele, passe também `onChange` */
@@ -1358,7 +1661,7 @@ export declare function TrendChart(props: TrendChartProps): JSX.Element;
 
 // ---- Blipen UI
 /** Nome de um ícone do conjunto da Blipen UI. */
-export type IconName = "search" | "scan" | "fill" | "key" | "lock" | "card" | "note" | "identity" | "person" | "passkey" | "terminal" | "ship" | "snake" | "mic" | "volume" | "volume-off" | "copy" | "eye" | "eye-off" | "refresh" | "star" | "shield" | "plus" | "chevron-down" | "back" | "settings" | "vault" | "open" | "alert" | "check" | "backspace" | "x" | "minus" | "square" | "fingerprint" | "face" | "share" | "edit" | "all" | "wand" | "archive" | "trash" | "tag" | "people" | "history" | "link" | "globe" | "download" | "device" | "bolt" | "more" | "clip" | "arrow-right" | "bell" | "pin" | "camera" | "sun" | "moon";
+export type IconName = "search" | "scan" | "fill" | "key" | "lock" | "card" | "note" | "identity" | "person" | "passkey" | "terminal" | "ship" | "snake" | "mic" | "volume" | "volume-off" | "copy" | "eye" | "eye-off" | "refresh" | "star" | "shield" | "plus" | "chevron-down" | "back" | "settings" | "vault" | "open" | "alert" | "check" | "backspace" | "x" | "minus" | "square" | "fingerprint" | "face" | "share" | "edit" | "all" | "wand" | "archive" | "trash" | "tag" | "people" | "history" | "link" | "globe" | "download" | "device" | "bolt" | "more" | "clip" | "arrow-right" | "bell" | "pin" | "camera" | "sun" | "moon" | "phone" | "phone-off" | "heart" | "comment" | "reply" | "grip" | "clock";
 /** `icon` de Button, IconButton, Badge e EmptyState aceita também um IconName, ou "blipen" para o símbolo da marca; TextField ganha `prefixIcon` e `suffixIcon`. */
 /** Os nomes do conjunto, na ordem do arquivo. */
 export declare const iconNames: readonly IconName[];
@@ -1368,7 +1671,7 @@ export type BlipenMarkProps = Omit<ComponentPropsWithoutRef<"svg">, "children"> 
 export declare function BlipenMark(props: BlipenMarkProps): JSX.Element;
 export type ItemMarkProps = { initial?: string; icon?: IconName; /** Ícone do site */ src?: string; size?: "sm" | "md" | "lg" };
 export declare function ItemMark(props: ItemMarkProps): JSX.Element;
-export type TabItemProps = { icon: IconName; label: ReactNode; current?: boolean; /** Contagem sobre o ícone */ badge?: number | string } & Omit<ComponentPropsWithoutRef<"button">, "children" | "type">;
+export type TabItemProps = { icon: IconName | ReactElement; label: ReactNode; current?: boolean; /** Contagem sobre o ícone */ badge?: number | string } & Omit<ComponentPropsWithoutRef<"button">, "children" | "type">;
 /** Uma aba da barra de baixo do app mobile. */
 export declare function TabItem(props: TabItemProps): JSX.Element;
 export type NavItemProps = Omit<ComponentPropsWithoutRef<"a">, "children"> & { icon?: IconName; count?: number | string; current?: boolean } & ({ label: ReactNode; children?: never } | { label?: undefined; /** No lugar de `label` */ children: ReactNode });

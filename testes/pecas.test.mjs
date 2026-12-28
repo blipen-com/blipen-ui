@@ -12,8 +12,8 @@ test("tipos: cada nome exportado tem tipo, e cada tipo tem um nome exportado", (
   assert.deepEqual([...le("types/apoio.d.ts").matchAll(/declare function (\w+)/g)].map((m) => m[1]).sort(), Object.keys(apoio).sort());
 });
 test("tipos: IconName é igual ao conjunto de ícones", () => { assert.deepEqual([.../type IconName = ([^;]*);/.exec(tipos)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort(), [...UI.iconNames].sort()); });
-test("as 72 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
-  assert.equal(PECAS.length, 72);
+test("as 85 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
+  assert.equal(PECAS.length, 85);
   const usos = le("testes/tipos.tsx");
   for (const n of PECAS.filter((x) => x !== "StepDialog")) {
     assert.ok(UI[n], n); assert.match(usos, new RegExp(`^  ${n}: `, "m"));
@@ -203,6 +203,84 @@ test("FeatureGrid: os principais em cima, e nenhuma linha com buraco", async () 
   const { vao } = await import("../dist/interno/incluido.mjs");
   for (const porLinha of [2, 3]) for (let n = 1; n <= 12; n++) { let linha = 0; for (let i = 0; i < n; i++) { linha += vao(i, n, porLinha); assert.ok(linha <= 6, `${n} de ${porLinha}`); if (linha === 6) linha = 0; } assert.equal(linha, 0, `${n} de ${porLinha}`); }
   assert.match(desenha("FeatureGrid", { label: "Incluído", items: [{ label: "Dados" }, { label: "Site", main: true }] }), /aria-label="Incluído">.*data-grande.*Site.*Dados/s);
+});
+test("DockBar: abas com nome, e o + só com ações", () => {
+  const items = [{ id: "a", label: "Início", icon: "all" }, { id: "b", label: "Extrato", icon: "history" }];
+  assert.doesNotMatch(desenha("DockBar", { items }), /ob-doca__mais/);
+  const html = desenha("DockBar", { items, defaultValue: "b", label: "Seções", actions: [{ id: "n", label: "Novo gasto", icon: "plus" }] }, "en");
+  assert.match(html, /aria-label="Create" aria-expanded="false"/); assert.match(html, /aria-current="page"[^]*Extrato/); assert.doesNotMatch(html, /aria-current="page"[^]*Início/);
+});
+test("RowActions: cada ação diz de que linha é, e segurar abre um menu", () => {
+  const p = { items: [{ id: 1, title: "Corrida" }], actions: [{ id: "a", label: "Apagar", icon: "trash", danger: true }] };
+  assert.match(desenha("RowActions", p), /aria-label="Apagar: Corrida"/); assert.match(desenha("RowActions", p, "de"), /Aktionen: Corrida/);
+  assert.match(desenha("RowActions", { ...p, variant: "hold" }), /aria-haspopup="menu" aria-expanded="false"/);
+});
+test("DayList: a hora de cada idioma, e o dia sem nada não aparece", () => {
+  const days = [{ label: "Hoje", items: [{ time: "9:05", title: "Entrega", tone: "good" }] }, { label: "Ontem", items: [] }], html = desenha("DayList", { days });
+  assert.match(html, /dateTime="09:05"/i); assert.doesNotMatch(html, /Ontem/); assert.match(desenha("DayList", { days }, "en"), /9:05.*AM/); assert.match(desenha("DayList", { days: [] }), /<p>[^<]+<\/p>/);
+});
+test("CallPanel: os botões de cada momento, e o tempo", async () => {
+  const { relogio } = await import("../dist/interno/chamada.mjs");
+  assert.deepEqual([0, 75, 3599, 3675].map(relogio), ["00:00", "01:15", "59:59", "1:01:15"]);
+  const nada = () => {};
+  assert.match(desenha("CallPanel", { state: "ringing", name: "Portaria" }), /aria-label="Recusar"[^]*aria-label="Atender"/);
+  const fala = desenha("CallPanel", { state: "talking", name: "Portaria", muted: true, onMutedChange: nada }); assert.match(fala, /<button[^>]*aria-pressed="true"[^>]*aria-label="Desligar o microfone"/); assert.doesNotMatch(fala, /Alto-falante/);
+  assert.doesNotMatch(desenha("CallPanel", { state: "declined", name: "Portaria" }), /<button/);
+});
+test("TimedRequest: o prazo, a resposta e o fim", () => {
+  const p = { title: "Visita", seconds: 90, actions: [{ id: "s", label: "Liberar", main: true }] };
+  assert.match(desenha("TimedRequest", p), />1:30</); assert.match(desenha("TimedRequest", { ...p, left: 1 }), /aria-label="Falta 1 segundo"/);
+  const fim = desenha("TimedRequest", { ...p, left: 0 }); assert.match(fim, /O prazo acabou/); assert.doesNotMatch(fim, /<button/);
+});
+test("TimeRange: a conta das horas, a régua que cabe e o mostrador", async () => {
+  const { emFaixa, emHora, comeco } = await import("../dist/interno/horario.mjs");
+  assert.deepEqual(emFaixa({ start: "22:00", end: "07:00" }), { a: 1320, n: 540 }); assert.deepEqual(emFaixa({ start: "08:00", end: "08:00" }), { a: 480, n: 1440 }); assert.equal(emHora(1500), "01:00"); assert.equal(emHora(-30), "23:30");
+  for (let a = 0; a < 1440; a += 30) for (let n = 30; n < 1440; n += 30) assert.ok(((a - comeco(a, n) + 1440) % 1440) + n <= 1440, a + " " + n);
+  assert.equal(comeco(480, 600), 0); assert.equal(comeco(1320, 540), 720);
+  for (const variant of ["ruler", "clock"]) { const html = desenha("TimeRange", { variant, label: "Silêncio" }); assert.equal(html.match(/role="slider"/g).length, 2); assert.match(html, /aria-valuetext="22:00"/); }
+  assert.match(desenha("TimeRange", {}, "en"), /10:00.*PM/);
+});
+test("ReorderList: mudar de lugar e onde a linha cairia", async () => {
+  const { muda, lugar } = await import("../dist/interno/ordem.mjs"), caixas = [[0, 56], [68, 56], [136, 90], [238, 56]];
+  assert.deepEqual(muda(["a", "b", "c"], 0, 2), ["b", "c", "a"]); assert.deepEqual([0, 60, 70, 400].map((d) => lugar(caixas, 0, d)), [0, 0, 1, 3]); assert.equal(lugar(caixas, 3, -400), 0);
+  const items = [{ id: 1, label: "Fixo" }]; assert.match(desenha("ReorderList", { items }), />1º</); assert.match(desenha("ReorderList", { items }, "de"), />1\.</);
+});
+test("PostCard: conversas de um nível, com a apagada no lugar", async () => {
+  const { conversas } = await import("../dist/interno/mural.mjs"), l = [{ id: 1 }, { id: 2, replyTo: 1 }, { id: 3, replyTo: 2 }, { id: 4 }, { id: 5, replyTo: 99 }, { id: 6, deleted: true }], f = conversas(l);
+  assert.deepEqual(f.map((x) => [x.id, x.respostas.map((r) => r.id)]), [[1, [2, 3]], [4, []], [99, [5]]]); assert.equal(f[2].dono, undefined);
+  assert.equal(conversas([{ id: 1, replyTo: 2 }, { id: 2, replyTo: 1 }]).flatMap((x) => [x.id, ...x.respostas]).length > 0, true); // um círculo não trava
+  const html = desenha("PostCard", { author: "Ana", title: "Aviso", comments: [{ id: 1, author: "Rui", text: "Oi" }, { id: 2, author: "Bia", text: "Olá", replyTo: 1 }], onComment: () => {}, defaultOpen: true });
+  assert.match(html, /aria-label="Ver 1 resposta: Rui"/); assert.doesNotMatch(html, /Curtir/);
+});
+test("CodeScanner: sempre há uma saída, e sem câmera ele diz o que fazer", () => {
+  assert.match(desenha("CodeScanner", { onType: () => {} }), /Digitar o código/); assert.match(desenha("CodeScanner", { state: "blocked" }), /Ligue a câmera nos ajustes do aparelho\.</); assert.match(desenha("CodeScanner", { state: "found" }), /Código lido/);
+});
+test("WalletCard: só os quatro últimos números, e sem limite não há barra", () => {
+  const cards = [{ id: "a", name: "Casa", last4: "7730", bill: { amount: 250, limit: 1000 } }, { id: "b", name: "Dia", last4: "0916", bill: { amount: 30 } }], html = semDuro(desenha("WalletCard", { cards, currency: "BRL" }));
+  assert.match(html, /R\$ 250,00/); assert.match(html, /25% do limite/); assert.equal(html.match(/do limite/g).length, 1); assert.doesNotMatch(desenha("WalletCard", { cards: [], currency: "BRL" }), /ob-carteira/);
+  assert.equal(desenha("WalletCard", { cards, currency: "BRL", variant: "stack" }).match(/aria-pressed="true"/g).length, 1);
+});
+test("ShareChart: a quinta parte em diante vira Outros; blocos e bolhas não se cobrem", async () => {
+  const { reparte, blocos, bolhas } = await import("../dist/interno/partes.mjs"), parts = [5, 4, 3, 2, 1, 1].map((value, i) => ({ id: "p" + i, label: "P" + i, value }));
+  assert.deepEqual(reparte(parts, "Outros").map((x) => [x.label, x.value]), [["P0", 5], ["P1", 4], ["P2", 3], ["P3", 2], ["Outros", 2]]);
+  for (const l of [[1], [3, 1], [5, 3, 2], [48, 29, 14, 9], [30, 20, 20, 20, 10], [97, 1, 1, 1]]) {
+    const area = blocos(l).reduce((a, [, , w, h]) => a + w * h, 0), b = bolhas(l); assert.ok(Math.abs(area - 1) < 1e-9, l + ": " + area);
+    b.forEach((p, i) => { assert.ok(p.x - p.r > -2 && p.x + p.r < 302 && p.y - p.r > -2 && p.y + p.r < 258, l + " sai da caixa"); b.slice(i + 1).forEach((q) => assert.ok(Math.hypot(p.x - q.x, p.y - q.y) >= p.r + q.r, l + " se cobrem")); });
+  }
+  for (const variant of ["ring", "blocks", "bubbles"]) assert.match(desenha("ShareChart", { variant, label: "x", parts: [] }), /ob-parte__diz">[^<]+</);
+});
+test("FlowChart: o que sobra passa ao período seguinte, e a falta é dita", async () => {
+  const { tinha } = await import("../dist/interno/fluxo.mjs"), periods = [{ label: "Nov", name: "novembro", in: 100, out: 60 }, { label: "Dez", name: "dezembro", in: 50, out: 80 }];
+  assert.deepEqual(tinha(periods, 10), [10, 50]); assert.deepEqual(tinha([periods[0], { ...periods[1], opening: 7 }], 10), [10, 7]);
+  assert.match(desenha("FlowChart", { label: "x", periods }), /Faltou em dezembro/); assert.match(desenha("FlowChart", { label: "x", periods, value: "Nov" }), /Sobrou em novembro/);
+  assert.match(semDuro(desenha("FlowChart", { label: "x", periods, variant: "bridge", opening: 10 })), /Terminou com <b>30<\/b> a menos/);
+});
+test("ColorPicker: escrever e ler a cor, e o ícone que se lê por cima", async () => {
+  const { escreveCor, leCor, pedeBranco } = await import("../dist/interno/cor.mjs");
+  assert.equal(leCor("azul"), null); assert.deepEqual(leCor("#4BC87A"), { h: 143, l: 54 });
+  for (let h = 0; h < 360; h += 7) for (const l of [35, 50, 80]) { const v = leCor(escreveCor(h, l)); assert.ok(Math.min(Math.abs(v.h - h), 360 - Math.abs(v.h - h)) <= 1 && Math.abs(v.l - l) <= 1, h + " " + l); }
+  assert.equal(pedeBranco("#3654D9"), true); assert.equal(pedeBranco("#4BC87A"), false);
+  assert.match(desenha("ColorPicker", { defaultValue: "#4BC87A" }), /aria-valuetext="verde-água, #4BC87A"/);
 });
 test("os seis idiomas têm as mesmas chaves", () => {
   const chaves = le("src/i18n.jsx").split("\nconst KEYS")[0].split(/\n  (?:"pt-BR"|\w\w): \{/).slice(1).map((b) => [...b.matchAll(/^    "(aui\.[^"]+)":/gm)].map((m) => m[1]).sort());

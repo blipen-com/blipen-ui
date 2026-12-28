@@ -2,11 +2,12 @@
 /*! Blipen UI | Copyright (c) 2026 Blipen | MIT License with Commons Clause: see LICENSE */
 // Gerado por `npm run build` na blipen-ui. Não edite aqui.
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
-import { Fragment as Fragment2, useEffect, useRef, useState } from "react";
+import { cloneElement, isValidElement, Fragment as Fragment2, useEffect, useRef, useState } from "react";
 import { useLinha } from "../interno/corre.mjs";
 import { ICONS } from "../interno/icones.mjs";
 import { t } from "../interno/idiomas.mjs";
-export const Desenho = ({ nome, size = 18 }) => typeof nome !== "string" ? nome ?? null : ICONS[nome] ? /* @__PURE__ */ jsx("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", focusable: "false", children: ICONS[nome]() }) : null;
+const medido = (no, size) => isValidElement(no) && no.type === "svg" && no.props.width == null && no.props.height == null ? cloneElement(no, { width: size, height: size }) : no ?? null;
+export const Desenho = ({ nome, size = 18 }) => typeof nome !== "string" ? medido(nome, size) : ICONS[nome] ? /* @__PURE__ */ jsx("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", focusable: "false", children: ICONS[nome]() }) : null;
 export function Espera() {
   const anel = useRef(null);
   useLinha(anel, "espera", () => ({ raio: 6.5, grosso: 2, centro: 9 }));

@@ -1,0 +1,34 @@
+<!-- @dsCard group="Blipen UI" height=580 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>WalletCard — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { WalletCard } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const MARCA = /* @__PURE__ */ h("svg", { viewBox: "0 0 46 28", "aria-hidden": "true" }, /* @__PURE__ */ h("circle", { cx: "15", cy: "14", r: "13", fill: "#fff", fillOpacity: ".92" }), /* @__PURE__ */ h("circle", { cx: "31", cy: "14", r: "13", fill: "#fff", fillOpacity: ".5" }));
+const CARTOES = [
+  { id: "viagem", name: "Viagem", kind: "Cr\xE9dito", last4: "4821", holder: "MARINA LOPES", expires: "08/29", color: "blue", brand: MARCA, bill: { amount: 1284.9, limit: 6e3, note: "Fecha em 5 dias" } },
+  { id: "casa", name: "Casa", kind: "Cr\xE9dito", last4: "7730", holder: "MARINA LOPES", expires: "03/28", color: "green", brand: MARCA, bill: { amount: 612.4, limit: 2500, note: "Vence no dia 10" } },
+  { id: "dia", name: "Dia a dia", kind: "D\xE9bito", last4: "0916", holder: "MARINA LOPES", expires: "11/30", color: "graphite", brand: MARCA, bill: { amount: 238.15, note: "Gasto neste m\xEAs", label: "D\xE9bito em dezembro" } }
+];
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(WalletCard, { label: "Cart\xF5es em fila", currency: "BRL", cards: CARTOES, defaultValue: "casa" }), /* @__PURE__ */ h(WalletCard, { label: "Cart\xF5es em pilha", variant: "stack", currency: "BRL", cards: CARTOES, defaultValue: "viagem" })));
+</script>
+</body>
+</html>

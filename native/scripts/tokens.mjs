@@ -617,7 +617,7 @@ pecas.IconButton = {
   const [abaCima, abaLados] = lados(v('.ob-tab', 'padding'));
   pecas.TabItem = {
     lados: Number(daMargem[1]), baixo: Number(daMargem[2]), dentro: n('.ob-tabbar', 'padding'), vao: n('.ob-tabbar', 'gap'), raio: n('.ob-tabbar', 'border-radius'),
-    aba: { altura: n('.ob-tab', 'min-height'), cima: abaCima, lados: abaLados, vao: n('.ob-tab', 'gap'), raio: n('.ob-tab', 'border-radius'), icone: acha(JSX, /className="ob-tab__icon">\s*<Icon name=\{icon\} size=\{(\d+)\}/, 'o ícone da aba')[0], caixa: { largura: n('.ob-tab__icon', 'width'), altura: n('.ob-tab__icon', 'height') }, ...letra(n('.ob-tab', 'font-size'), n('.ob-tab', 'font-size') * Number(v('.ob-tab', 'line-height')), v('.ob-tab', 'font-weight')) },
+    aba: { altura: n('.ob-tab', 'min-height'), cima: abaCima, lados: abaLados, vao: n('.ob-tab', 'gap'), raio: n('.ob-tab', 'border-radius'), icone: acha(JSX, /className="ob-tab__icon">[^<]*<Icon name=\{icon\} size=\{(\d+)\}/, 'o ícone da aba')[0], caixa: { largura: n('.ob-tab__icon', 'width'), altura: n('.ob-tab__icon', 'height') }, ...letra(n('.ob-tab', 'font-size'), n('.ob-tab', 'font-size') * Number(v('.ob-tab', 'line-height')), v('.ob-tab', 'font-weight')) },
     selo: { cima: n('.ob-tab__badge', 'top'), direita: n('.ob-tab__badge', 'inset-inline-end') },
     recuada: { maior: Number(maior), menor: Number(menor), meio: Number(meio), cima: recCima, lados: recLados, altura: n('.ob-app[data-recuou="sim"] .ob-tab', 'min-height') },
     recua: mov('.ob-app:has(.ob-topo) .ob-tabbar', 'margin'), cor: mov('.ob-app:has(.ob-topo) .ob-tab', 'color'), desliza: { duracao: Number(marca[1]), curva: curva(marca[2]) },

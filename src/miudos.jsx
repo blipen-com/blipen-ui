@@ -1,12 +1,14 @@
 // O que o campo de pedido, a conversa, a faixa de horários e o botão com resposta dividem: ícone, espera, a frase com
 // partes em destaque, o botão do fim do campo e a gaveta do erro.
-import { Fragment, useEffect, useRef, useState } from "react";
+import { cloneElement, isValidElement, Fragment, useEffect, useRef, useState } from "react";
 import { useLinha } from "./corre.js";
 import { ICONS } from "./icons.jsx";
 import { t } from "./i18n.jsx";
 
+// o svg que veio sem tamanho ocuparia todo o espaço: recebe o do lugar
+const medido = (no, size) => (isValidElement(no) && no.type === "svg" && no.props.width == null && no.props.height == null ? cloneElement(no, { width: size, height: size }) : no ?? null);
 /** Um ícone da biblioteca, pelo nome, ou o que o produto desenhou. */
-export const Desenho = ({ nome, size = 18 }) => (typeof nome !== "string" ? nome ?? null : ICONS[nome] ? <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{ICONS[nome]()}</svg> : null);
+export const Desenho = ({ nome, size = 18 }) => (typeof nome !== "string" ? medido(nome, size) : ICONS[nome] ? <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{ICONS[nome]()}</svg> : null);
 
 export function Espera() {
   const anel = useRef(null);

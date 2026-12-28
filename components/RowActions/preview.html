@@ -1,0 +1,37 @@
+<!-- @dsCard group="Blipen UI" height=360 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>RowActions — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { RowActions } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const desenho = (d) => /* @__PURE__ */ h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ h("path", { d }));
+const GASTOS = [{ id: 1, title: "Mercado Central", detail: "Hoje, no cr\xE9dito", icon: desenho("M7 4v5a2.500 2.500 0 0 0 5 0V4M9.500 11.500V20M16.500 20v-7h-2V8c0-2.500 1-4 2-4z") }, { id: 2, title: "Corrida", detail: "Ontem, no d\xE9bito", icon: desenho("M4 16v-3l2-5h12l2 5v3zM4 13h16M7 16v2M17 16v2") }, { id: 3, title: "Aluguel", detail: "5 de dezembro, na conta", icon: desenho("M4 11.500 12 5l8 6.500M6 10v9h12v-9M10 19v-5h4v5") }];
+function Demo({ variant, titulo }) {
+  const [itens, setItens] = React.useState(GASTOS), [diz, setDiz] = React.useState(titulo);
+  return /* @__PURE__ */ h("div", { className: "col", style: { gap: 16 } }, /* @__PURE__ */ h("p", { className: "ob-muted", role: "status", style: { margin: 0, fontSize: 13 } }, diz), /* @__PURE__ */ h(RowActions, { label: "Gastos", variant, items: itens, onOpen: (x) => setDiz("Aberto: " + x.title), actions: [
+    { id: "edita", label: "Editar", icon: "edit", onSelect: (x) => setDiz("Editar: " + x.title) },
+    { id: "apaga", label: "Apagar", icon: "trash", danger: true, doneLabel: (x) => x.title + " apagado", onSelect: (x) => setItens((l) => l.filter((y) => y.id !== x.id)) }
+  ] }));
+}
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(Demo, { variant: "swipe", titulo: "Deslize uma linha para a esquerda" }), /* @__PURE__ */ h(Demo, { variant: "hold", titulo: "Segure uma linha" })));
+</script>
+</body>
+</html>

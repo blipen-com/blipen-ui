@@ -1,4 +1,4 @@
-// Confere os tipos das 72 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
+// Confere os tipos das 85 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
 // Cada @ts-expect-error é um uso errado que os tipos têm de recusar.
 import { createRef, type ReactNode } from "react";
 import * as UI from "../dist/blipen-ui.mjs";
@@ -11,6 +11,7 @@ const nada = () => {}, botao = createRef<HTMLButtonElement>(), campo = createRef
 export const PECAS: Record<string, ReactNode> = {
   ActionButton: <><UI.ActionButton onAction={nada}>Adicionar</UI.ActionButton><UI.ActionButton ref={botao} icon="star" onAction={async () => 1} onUndo={async () => {}} busyLabel="Adicionando" doneLabel="Feito" errorText={(e) => String(e)} defaultDone disabled id="a">Adicionar</UI.ActionButton></>,
   AlertDialog: <UI.AlertDialog title="Excluir?" danger confirmLabel="Excluir" onConfirm={async () => {}} trigger={<button>Excluir</button>} />,
+  ArcSlider: <UI.ArcSlider ref={campo} label="Brilho" icon="sun" detail="Luz quente" value={40} step={5} unit="%" onChange={(n) => n.toFixed()} off offText="Apagada" size="sm" name="brilho" />,
   AskBar: <><UI.AskBar onAsk={(p) => p.trim()} /><UI.AskBar ref={campo} name="pedido" suggestions={["Comparar"]} onAsk={async (p, { signal }) => (signal.aborted ? p : { changes: [{ label: "Terça", to: "4" }], dias: [22] })} onApply={(r) => { r.dias.at(0)?.toFixed(); }} onUndo={async () => {}} /></>,
   Avatar: <UI.Avatar name="Marina" size={32} status="online" />,
   AvatarGroup: <UI.AvatarGroup max={3} size={24}><UI.Avatar name="Rui" /></UI.AvatarGroup>,
@@ -19,29 +20,35 @@ export const PECAS: Record<string, ReactNode> = {
   Breadcrumb: <UI.Breadcrumb items={[{ label: "Início", href: "/" }]} separator="chevron" />,
   Button: <><Button ref={botao} {...salvar} /><UI.Button loading iconRight={<i />} onClick={(e) => e.currentTarget.blur()}>Ir</UI.Button></>,
   Calendar: <UI.Calendar defaultValue="2026-12-25" view="month" weekStart={1} events={[{ date: "2026-12-25", time: "18:00", title: "Ceia" }]} onChange={(d) => d.slice(0, 4)} onAdd={(d: string) => d} />,
+  CallPanel: <><UI.CallPanel state="ringing" name="Portaria" onAnswer={nada} onDecline={async () => {}} /><UI.CallPanel state="talking" name="Portaria" detail="Entrada" icon="phone" startedAt={new Date()} muted onMutedChange={(m: boolean) => m} footer={<p />} titleAs="h1" /></>,
   Card: <UI.Card as="section" interactive />,
   CardContent: <UI.CardContent>Texto</UI.CardContent>,
   CardFooter: <UI.CardFooter>Texto</UI.CardFooter>,
   CardHeader: <UI.CardHeader title="Título" titleAs="h2" action={<b />} />,
   Checkbox: <UI.Checkbox label="Lembrar" indeterminate variant="card" onChange={(e) => e.target.checked} />,
   CodeBlock: <UI.CodeBlock code="a" highlightLines={[1]} />,
-  Dial: <><UI.Dial state="reading" label="Entrar" onClick={nada} /><UI.Dial value={80} caption="de 100" /></>,
+  CodeScanner: <><UI.CodeScanner stream={null} onType={nada} /><UI.CodeScanner state="blocked" onSettings={nada}><img alt="" /></UI.CodeScanner></>,
+  ColorPicker: <UI.ColorPicker value="#4BC87A" onChange={(c) => c.toUpperCase()} icon="heart" label="Cor" />,
   Conversation: <><UI.Conversation messages={[]} onSend={(m) => m.length} /><UI.Conversation ref={campo} messages={[{ id: 1, from: "me", text: "Oi" }, { id: "b", from: "them", text: <b>Oi</b> }]} onSend={async () => {}} waiting theirName="Rui" onDictate={nada} dictating value="" onChange={(v) => v.length} suggestions={["Oi"]} /></>,
+  DayList: <UI.DayList days={[{ label: "Hoje", items: [{ time: "09:05", title: "Entrega", value: "Entrou", tone: "good" }] }]} titleAs="h2" format={(h) => h.trim()} />,
   DayStrip: <><UI.DayStrip loading /><UI.DayStrip label="Manhã" now={new Date()} items={[{ time: "07:00", label: "Treino", icon: "bolt", was: "06:30" }, { id: 2, time: "08:00", label: "Café", icon: <svg /> }]} format={(h) => h.slice(0, 5)} doneText="Fim" /></>,
+  Dial: <><UI.Dial state="reading" label="Entrar" onClick={nada} /><UI.Dial value={80} caption="de 100" /></>,
   Dialog: <UI.Dialog open onOpenChange={(aberto: boolean) => void aberto} title="Novo" footer={<b />} />,
+  DockBar: <UI.DockBar items={[{ id: "a", label: "Início", icon: <svg />, badge: 2 }]} value="a" onChange={(id) => id.trim()} actions={[{ id: "n", label: "Novo", icon: "plus", onSelect: nada }]} onOpenChange={(v: boolean) => v} />,
   DropdownMenu: <UI.DropdownMenu trigger={({ triggerProps }) => <Button {...triggerProps}>Mais</Button>} items={[{ label: "Copiar", onSelect: nada }]} />,
   Dropzone: <UI.Dropzone accept=".pdf,image/*" maxSize={20e6} onFiles={(f) => f.map((x) => x.name)} onReject={(r) => r.some((x) => x.reason === "size")} />,
   EmptyState: <UI.EmptyState title="Vazio" icon="search" />,
   FeatureGrid: <UI.FeatureGrid label="Incluído" items={[{ label: "Site", icon: "globe", main: true }, { id: 2, label: "Dados" }]} />,
   FileItem: <UI.FileItem name="a.pdf" file={new File([], "a.pdf")} size={10} loaded={4} onOpen={() => {}} onRemove={() => {}} />,
   FileUpload: <UI.FileUpload files={[{ id: "1", name: "a.pdf", size: 10, status: "waiting" }]} onAdd={(f) => f.length} onOpen={(id) => id.slice(1)} onRemove={(id) => id.slice(1)} onDone={() => {}} />,
+  FlowChart: <UI.FlowChart variant="bridge" label="Caixa" opening={20} periods={[{ label: "Dez", in: 3, out: 2, opening: 1 }]} format={(n) => n.toFixed(2)} />,
   FormField: <><UI.FormField label="Nome"><input /></UI.FormField><UI.FormField label="Tipo">{(c) => <input id={c.id} />}</UI.FormField></>,
-  Icon: <UI.Icon name="face" size={20} strokeWidth="2.2" className="x" />,
   GoalGauge: <UI.GoalGauge label="Vendas" value={null} goal={120} max={150} goalLabel="Alvo" format={(n) => n.toFixed()} id="meta" />,
+  Icon: <UI.Icon name="face" size={20} strokeWidth="2.2" className="x" />,
   IconButton: <UI.IconButton icon="copy" label="Copiar" pressed />,
   ItemMark: <UI.ItemMark initial="B" size="lg" />,
-  Keypad: <UI.Keypad value="04" length={6} letters={false} action={{ icon: "fingerprint", label: "Usar a digital", onClick: nada }} onChange={(v) => v.length} onComplete={(v) => v.slice(1)} disabled className="x" />,
   Kbd: <UI.Kbd keys={["mod", "K"]} platform="mac" />,
+  Keypad: <UI.Keypad value="04" length={6} letters={false} action={{ icon: "fingerprint", label: "Usar a digital", onClick: nada }} onChange={(v) => v.length} onComplete={(v) => v.slice(1)} disabled className="x" />,
   Loading: <UI.Loading label="Carregando"><UI.Skeleton line /></UI.Loading>,
   LocaleRoot: <UI.LocaleRoot locale="pt-BR" className="raiz">Texto</UI.LocaleRoot>,
   NavItem: <><UI.NavItem icon="all" label="Tudo" count={3} current onClick={(e) => e.preventDefault()} /><UI.NavItem href="/a">Filho</UI.NavItem></>,
@@ -54,36 +61,52 @@ export const PECAS: Record<string, ReactNode> = {
   PermissionFlow: <UI.PermissionFlow steps={[{ id: "avisos", icon: "bell", title: "Avisos", label: "Notificações" }]} onRequest={async (id) => id === "avisos"} onDone={(ids) => ids.length} />,
   PermissionRow: <UI.PermissionRow icon="camera" label="Câmera" allowed={false} onChange={(sim) => !sim} />,
   Popover: <UI.Popover open onClose={nada} side="top">Texto</UI.Popover>,
+  PostCard: <UI.PostCard author="Ana" title="Aviso" when={{ title: "Quinta" }} photos={[{ src: "a.jpg", alt: "A piscina" }]} files={[{ name: "a.pdf", href: "/a.pdf" }]} likes={3} onLike={(v: boolean) => v} comments={[{ id: 1, author: "Rui", text: "Oi", replyTo: null }]} onComment={async (t, r) => [t.trim(), r]} onDeleteComment={(id) => id} />,
   PricingTable: <UI.PricingTable currency="BRL" plans={[{ id: "a", name: "Pro", icon: "bolt", featured: true, price: { month: 24, year: 19 }, seats: { max: 10 }, features: ["Um"] }, { id: "b", name: "Empresa", priceLabel: "Sob consulta", action: <a href="/vendas">Falar</a> }]} onChoose={async (c) => c.total !== 0} confirmation={{ label: "Abrir", onContinue: (c) => void c.plan }} />,
   ProgressBar: <><UI.ProgressBar label="Enviando" value={null} /><UI.ProgressBar aria-label="Enviando" value={3} max={5} valueText="3 de 5" id="barra" /></>,
   ProgressTracker: <UI.ProgressTracker steps={[{ id: "a", label: "A", done: true }]} />,
   RankBars: <UI.RankBars label="Unidades" items={[{ id: 1, label: "Norte", value: 3 }, { id: "b", label: "Sul" }]} format={(n) => n + " mil"} />,
+  ReorderList: <UI.ReorderList items={[{ id: 1, label: "Um" }]} onChange={(ids) => ids.map((n) => n.toFixed())} />,
+  RowActions: <UI.RowActions variant="hold" items={[{ id: 1, title: "Um", preco: 3 }]} onOpen={(x) => x.preco.toFixed()} actions={[{ id: "a", label: "Apagar", icon: "trash", danger: true, doneLabel: (x) => x.title, onSelect: (x) => x.preco }]} />,
   ScrollArea: <UI.ScrollArea fade maxHeight={200} aria-label="Lista" />,
   ScrollSelect: <UI.ScrollSelect ref={campo} label="Raio" value={24} max={60} step={2} format={(n) => n + " px"} onChange={(n) => n.toFixed()} size="sm" name="raio" />,
-  ArcSlider: <UI.ArcSlider ref={campo} label="Brilho" icon="sun" detail="Luz quente" value={40} step={5} unit="%" onChange={(n) => n.toFixed()} off offText="Apagada" size="sm" name="brilho" />,
   SegmentedControl: <SegmentedControl<"a" | "b"> aria-label="Ver" options={[{ value: "a" }, { value: "b", count: 2 }]} onChange={(v: "a" | "b") => v} />,
   Select: <UI.Select ref={botao} options={[{ value: "a", label: "A" }]} onChange={(v, o) => v + o.label} />,
   Separator: <UI.Separator orientation="vertical" />,
+  ShareChart: <UI.ShareChart variant="bubbles" label="Gastos" parts={[{ id: "a", label: "Casa", value: 3, icon: "star", color: "blue" }]} onChange={(id) => id.trim()} />,
   Skeleton: <UI.Skeleton width="60%" height={12} />,
   Spinner: <UI.Spinner size={20} label="Entrando" />,
   StageFunnel: <><UI.StageFunnel label="Vendas" stages={[{ label: "Contato", value: 9 }, { id: "b", label: "Fechado", value: null }]} unit="pessoas" /><UI.StageFunnel label="x" stages={[]} unit={(n) => (n === 1 ? "um" : "vários")} /></>,
   StatCard: <><UI.StatCard label="Nota" value={82} change={6} changeUnit="pontos" period="em 30 dias" chart={<b />} footer="Hoje" /><UI.StatCard label="Fracas" value="12" betterWhen="lower" loading id="fracas" /></>,
   StepDots: <UI.StepDots step={1} total={3} />,
-  // StepDialog é feita só de classes (.ob-etapa); não tem componente
+  // StepDialog é feita só de classes (.ob-etapa); não tem componente,
   Switch: <UI.Switch label="Avisos" placement="end" defaultChecked />,
   TabItem: <UI.TabItem icon="all" label="Início" badge="4" onClick={(e) => e.preventDefault()} />,
   TagInput: <UI.TagInput defaultValue={["a"]} validate={(x) => x.length > 1 || "Curta"} />,
   TextArea: <UI.TextArea label="Nota" counter maxRows={4} />,
   TextField: <UI.TextField ref={campo} label="E-mail" prefixIcon="search" suffix=".com" clearable type="email" />,
   ThemeSwitch: <UI.ThemeSwitch theme="dark" label="Tema" onChange={(x: "light" | "dark") => x} />,
+  TimeRange: <UI.TimeRange variant="clock" value={{ start: "22:00", end: "07:00" }} onChange={(v) => v.start.trim()} step={15} />,
+  TimedRequest: <UI.TimedRequest title="Visita" seconds={60} left={30} onExpire={nada} actions={[{ id: "s", label: "Liberar", main: true, onSelect: async () => {} }]} errorText={(e: unknown) => String(e)} />,
   ToggleGroup: <><UI.ToggleGroup items={[{ value: "a" }]} onChange={(v: string[]) => v} /><UI.ToggleGroup type="single" variant="tray" items={[{ value: "a" }]} onChange={(v: string | null) => v} /></>,
   Tooltip: <UI.Tooltip content="Copiar" shortcut="⌘C"><button>x</button></UI.Tooltip>,
   TreeView: <UI.TreeView items={[{ id: "a", label: "A", children: [] }]} onSelect={(id, no) => id + no.label} />,
   TrendChart: <><UI.TrendChart label="Nota" labels={["jan", "fev"]} current={[1, null]} previous={[2, 3]} unit="%" height={160} initialPoint={1} /><UI.TrendChart compact label="Nota" labels={[]} current={[]} /></>,
   VoiceBar: <UI.VoiceBar ref={botao} state="speaking" level={0.4} text="Oi" onClick={nada} />,
   VoiceDial: <><UI.VoiceDial /><UI.VoiceDial ref={botao} state="listening" level={() => 0.4} text="Oi" hint="Toque" onClick={nada} disabled /></>,
+  WalletCard: <UI.WalletCard variant="stack" currency="BRL" cards={[{ id: "a", name: "Casa", last4: "7730", color: "copper", bill: { amount: 3 } }]} detail={(c) => c.last4} />,
 };
 export const errados = <>
+  {/* @ts-expect-error ação sem ícone: ao deslizar, ela é só um ícone */}
+  <UI.RowActions items={[{ id: 1, title: "Um" }]} actions={[{ id: "a", label: "Apagar" }]} />
+  {/* @ts-expect-error foto sem dizer o que mostra */}
+  <UI.PostCard author="Ana" title="Aviso" photos={[{ src: "a.jpg" }]} />
+  {/* @ts-expect-error a cor do plástico é uma das cinco */}
+  <UI.WalletCard currency="BRL" cards={[{ id: "a", name: "Casa", last4: "7730", color: "#ff0000" }]} />
+  {/* @ts-expect-error o horário tem começo e fim */}
+  <UI.TimeRange value={{ start: "22:00" }} />
+  {/* @ts-expect-error pedido sem prazo */}
+  <UI.TimedRequest title="Visita" actions={[]} />
   {/* @ts-expect-error não existe essa variante */}
   <Button variant="laranja" />
   {/* @ts-expect-error ícone fora do conjunto */}

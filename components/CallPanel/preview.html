@@ -1,0 +1,54 @@
+<!-- @dsCard group="Blipen UI" height=500 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CallPanel — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { CallPanel, Button } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const desenho = (d) => /* @__PURE__ */ h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ h("path", { d }));
+const PREDIO = desenho("M6 20V4.500h12V20M3.500 20h17M10 8.500h.01M14 8.500h.01M10 12.500h.01M14 12.500h.01M10.500 20v-3.500h3V20");
+function Demo() {
+  const [state, setState] = React.useState("ringing"), [desde, setDesde] = React.useState(), [mudo, setMudo] = React.useState(false), [alto, setAlto] = React.useState(false);
+  return /* @__PURE__ */ h(
+    CallPanel,
+    {
+      state,
+      name: "Portaria",
+      detail: "Entrada principal",
+      icon: PREDIO,
+      startedAt: desde,
+      onAnswer: () => {
+        setDesde(Date.now());
+        setState("talking");
+      },
+      onDecline: () => setState("declined"),
+      onHangUp: () => setState("ended"),
+      muted: mudo,
+      onMutedChange: setMudo,
+      speaker: alto,
+      onSpeakerChange: setAlto,
+      footer: /* @__PURE__ */ h(Button, { variant: "secondary", onClick: () => setState("ringing") }, "Chamar de novo")
+    }
+  );
+}
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(Demo, null), /* @__PURE__ */ h(CallPanel, { state: "declined", name: "Portaria", detail: "Entrada de servi\xE7o", footer: /* @__PURE__ */ h(Button, { variant: "secondary" }, "Ligar de volta") })));
+</script>
+</body>
+</html>

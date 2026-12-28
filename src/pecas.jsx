@@ -19,6 +19,7 @@ import { TreeView as AuiTreeView } from "@ui/tree-view-clean";
 import { ProgressTracker as AuiProgressTracker } from "@ui/progress-tracker-clean";
 import { traco } from "./traco.js";
 import { trocaTema, useEntraEmFoco } from "./movimento.js";
+import { Desenho } from "./miudos.jsx";
 import "./dica.js";
 import "./foco.js";
 import { ICONS, DESVIO } from "./icons.jsx";
@@ -360,7 +361,7 @@ export function TabItem({ icon, label, current = false, badge, onClick, ...rest 
     <button type="button" className="ob-tab" aria-current={current ? "page" : undefined} onClick={onClick} {...rest}>
       <span ref={marca} className="ob-marca" aria-hidden="true" />
       <span className="ob-tab__icon">
-        <Icon name={icon} size={20} />
+        {typeof icon === "string" ? <Icon name={icon} size={20} /> : <Desenho nome={icon} size={20} />}
         {badge != null && badge !== "" && <span className="ob-tab__badge"><AuiBadge tone="warning" count={Number(badge)} /></span>}
       </span>
       <span className="ob-tab__label">{label}</span>

@@ -20,7 +20,7 @@ export function monta(itens, agora) {
   return l.map((x, i) => ({ ...x, passou: passou(x), proximo: i === prox })).slice(de, de + CABEM);
 }
 const partes = (min) => new Intl.DateTimeFormat(getLocale(), { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).formatToParts(new Date(Date.UTC(2e3, 0, 1, 0, min)));
-function escreve(hora, format, miuda) {
+export function escreve(hora, format, miuda) {
   const min = emMinutos(hora);
   if (min === null || format) return format && min !== null ? format(hora) : hora;
   const p = partes(min);

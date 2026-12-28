@@ -1,0 +1,36 @@
+<!-- @dsCard group="Blipen UI" height=420 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CodeScanner — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { CodeScanner, Button } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const CODIGO = /* @__PURE__ */ h("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "xMidYMid slice" }, /* @__PURE__ */ h("rect", { width: "100", height: "100", fill: "#8f8a82" }), /* @__PURE__ */ h("g", { transform: "rotate(-6 50 50)" }, /* @__PURE__ */ h("rect", { x: "22", y: "22", width: "56", height: "56", rx: "3", fill: "#f4f1ea" }), /* @__PURE__ */ h("path", { d: "M28 28h14v14H28zM58 28h14v14H58zM28 58h14v14H28z", fill: "none", stroke: "#24221f", strokeWidth: "4" }), /* @__PURE__ */ h("path", { d: "M48 28h4v8h-4zM48 42h8v4h-8zM58 48h6v6h-6zM48 54h4v10h-4zM66 58h6v6h-6zM56 62h6v10h-6zM68 68h4v4h-4zM28 48h10v4H28z", fill: "#24221f" })));
+function Demo() {
+  const [leu, setLeu] = React.useState(false);
+  return /* @__PURE__ */ h("div", { className: "col", style: { gap: 16, justifyItems: "center" } }, /* @__PURE__ */ h(CodeScanner, { state: leu ? "found" : "scanning", hint: "Aponte para o c\xF3digo que est\xE1 na etiqueta", onType: leu ? void 0 : () => {
+  } }, CODIGO), /* @__PURE__ */ h(Button, { size: "sm", variant: "secondary", onClick: () => setLeu(!leu) }, leu ? "Ler outro" : "Simular a leitura"));
+}
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(Demo, null), /* @__PURE__ */ h(CodeScanner, { state: "blocked", onSettings: () => {
+}, onType: () => {
+} })));
+</script>
+</body>
+</html>
