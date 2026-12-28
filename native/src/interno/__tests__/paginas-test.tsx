@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { Abas, BlipenUI, pecas, Paginas, TabBar, TabItem, useAbasDeLado } from '../../index';
+import { Abas, BlipenUI, pecas, Paginas, TabBar, TabItem, useAbasDeLado, useTelasDeLado } from '../../index';
 
 const TELA = { frame: { x: 0, y: 0, width: 320, height: 640 }, insets: { top: 0, bottom: 0, left: 0, right: 0 } };
 const NOMES = ['Início', 'Avisos', 'Ajustes'];
@@ -72,4 +72,15 @@ it('no expo-router, a tela anda a largura inteira, no tempo do sulco', async () 
   await monta(<Le />);
   await fireEvent.press(screen.getByText('lê'));
   expect(opcoes?.transitionSpec?.config.duration).toBe(pecas.TabItem.desliza.duracao);
+});
+
+it('na pilha, a tela abre vindo da direita', async () => {
+  let opcoes: ReturnType<typeof useTelasDeLado> | undefined;
+  function Le() {
+    const daqui = useTelasDeLado();
+    return <Text onPress={() => { opcoes = daqui; }}>lê</Text>;
+  }
+  await monta(<Le />);
+  await fireEvent.press(screen.getByText('lê'));
+  expect(opcoes).toEqual({ animation: 'ios_from_right' });
 });

@@ -196,10 +196,17 @@
 
 .ob-app { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; background: var(--color-page); color: var(--color-ink); }
 /* Ao trocar de aba, a página que sai é uma cópia dentro de uma moldura igual, sem fundo, que anda de lado (src/pagina.js). */
-.ob-app:has(> .ob-app[data-copia]) { overflow: clip; }
+.ob-app:has(> .ob-app[data-copia]) { overflow: clip; isolation: isolate; }
 .ob-app > .ob-app[data-copia] { position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; pointer-events: none; }
 .ob-app > .ob-app[data-copia] * { animation: none !important; }
 .ob-app > .ob-app[data-copia][data-rolou="sim"] .ob-topo { transform: none; } /* a de fora já soltou o topo; o da cópia continua preso */
+/* Ao abrir uma página por cima (`data-nivel`), uma cobre a outra: as duas têm fundo, a de cima tem sombra e a de baixo escurece. */
+.ob-app > .ob-app[data-pilha] { z-index: -2; background: inherit !important; }
+.ob-app > .ob-app[data-pilha="cima"] { z-index: 4; }
+.ob-app__fundo { position: absolute; z-index: -1; inset: 0; background: inherit; }
+.ob-app__fundo, .ob-app > .ob-app[data-pilha="cima"] { box-shadow: var(--shadow-popover) !important; }
+.ob-app__escuro { position: absolute; z-index: 3; inset: 0; background: var(--color-backdrop); opacity: 0; pointer-events: none; }
+.ob-app[data-copia] > .ob-app__escuro { z-index: 6; }
 .ob-appbar { display: flex; align-items: center; flex: none; gap: var(--element-gap); min-height: var(--appbar-height); padding: 0 var(--card-padding); padding-inline: 18px; }
 .ob-appbar__title { flex: 1; min-width: 0; overflow: hidden; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
 .ob-appbar--large { align-items: flex-end; min-height: 64px; padding-bottom: 6px; }

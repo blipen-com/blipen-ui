@@ -10,6 +10,7 @@
 - What changes in place does not flash: the new icon grows, the new screen rises 12px as it appears.
 - **The selection slides.** In the menu, the tree, the mobile bar and selectors, the groove is a single piece that moves from the old option to the new one. In loose pieces, such as list rows, the old one rises while the new one sinks.
 - **Changing tabs moves the page sideways.** On mobile, the new page comes in from the side of the tapped tab and the previous one leaves by the other, with the same time and curve as the groove in the bar, which stays in place.
+- **Opening a page brings it in from the right; going back sends it out again.** On mobile, the new page covers the previous one, which moves back by 30% of the width and darkens. Going back does the opposite: the top page leaves to the right and uncovers the one below. `duration-slow` and `ease-out`. A tab bar that only exists on the page below is covered along with it.
 - **Changing the theme is a circle that grows from where the person touched,** carrying the new theme, until it covers the screen: `duration-theme` and `ease-theme`. It is the same on the site, the web app, the computer and the phone. If the system makes the change, the two themes blend.
 - One showy movement per component. With `prefers-reduced-motion`, only the change of state.
 - **Pressing is sinking:** the button swaps its outer shadow for the inner one. The dial spins while it reads and closes the circle when it finishes.

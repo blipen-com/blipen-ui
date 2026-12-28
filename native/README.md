@@ -309,6 +309,20 @@ import { Tabs } from 'expo-router/js-tabs';
 Ali a barra vai em `tabBar`, e não dentro de cada tela: dentro, ela andaria junto. E um toque em outra aba no meio do caminho
 tira na hora a tela que ainda saía.
 
+**`useTelasDeLado`**: abrir uma tela por cima e voltar
+
+```tsx
+import { Stack } from 'expo-router';
+
+<Stack screenOptions={{ headerShown: false, ...useTelasDeLado() }} />
+```
+
+- A tela nova vem da direita e cobre a anterior, que recua um pouco; voltar faz o contrário. Quem anda é a pilha nativa, com a
+  tela de baixo viva: ela volta na mesma posição da rolagem.
+- No iPhone, o movimento e o gesto de voltar pela borda são os do sistema. No Android, o desenho é o mesmo.
+- A `TabBar` que está dentro da tela de baixo é coberta junto com ela.
+- Com "Reduzir movimento", a tela abre e volta na hora.
+
 ## Ver as peças
 
 `exemplo/` é um app Expo com todas as peças e estados, e com a troca de tema, de idioma e de tamanho de letra.

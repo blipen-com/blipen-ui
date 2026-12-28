@@ -2,7 +2,7 @@
 /*! Blipen UI | Copyright (c) 2026 Blipen | MIT License with Commons Clause: see LICENSE */
 // Gerado por `npm run build` na blipen-ui. Não edite aqui.
 import { useLayoutEffect, useRef } from "react";
-import { ladoDaTroca, trocaPagina } from "../interno/pagina.mjs";
+import { empilhaPagina, ladoDaTroca, subiuNaPilha, temBarra, trocaPagina } from "../interno/pagina.mjs";
 export const quieto = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const anima = (el, quadros, opcoes) => typeof el?.animate === "function" ? el.animate(quadros, opcoes) : null;
 const FLUTUA = ".ui-dmc__panel, .ui-popc, .ui-tipc, .ui-bcrc__menu, .ob-menu, .ob-prompt";
@@ -76,16 +76,23 @@ function saiEtiqueta(no, pai, depois) {
 }
 const chega = (el) => anima(el, el.matches(".ob-topo, .ob-appbar") ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: "0 12px" }, { opacity: 1, translate: "0 0" }], { duration: 320, easing: CHEGA });
 const pagina = (no) => no.nodeType === 1 && !no.hasAttribute("data-copia") && !no.matches(FORA);
+let doNavegador = -Infinity;
+if (typeof addEventListener === "function") addEventListener("popstate", (e) => {
+  doNavegador = e.hasUAVisualTransition ? performance.now() : -Infinity;
+}, true);
 function troca(registros) {
   const andaram = /* @__PURE__ */ new Set();
   for (const app of new Set(registros.filter((r) => r.type === "childList" && r.target.isConnected && r.target.matches?.(".ob-app:not([data-copia])")).map((r) => r.target))) {
     const daqui = registros.filter((r) => r.target === app), entrou = new Set(daqui.flatMap((r) => [...r.addedNodes]));
     const saem = daqui.flatMap((r) => [...r.removedNodes]).filter((no) => pagina(no) && !no.isConnected && !entrou.has(no)), entram = [...entrou].filter((no) => pagina(no) && no.parentNode === app);
-    const lado = saem.length && entram.length && typeof app.animate === "function" ? ladoDaTroca(app, registros) : 0;
-    if (lado) {
-      trocaPagina(app, lado, registros, saem, entram, copia);
-      andaram.add(app);
+    if (!saem.length || !entram.length || typeof app.animate !== "function") continue;
+    const lado = ladoDaTroca(app, registros), sobe = lado ? 0 : subiuNaPilha(app, daqui);
+    if (lado) trocaPagina(app, lado, registros, saem, entram, copia);
+    else if (sobe && performance.now() - doNavegador > 500) {
+      const barras = daqui.flatMap((r) => [...r.removedNodes]).filter((no) => temBarra(no) && !no.isConnected && !saem.includes(no));
+      empilhaPagina(app, sobe > 0, registros, [...saem, ...barras], [...entram, ...[...entrou].filter((no) => temBarra(no) && no.parentNode === app && !entram.includes(no))], copia);
     }
+    if (lado || sobe) andaram.add(app);
   }
   return andaram;
 }
@@ -124,7 +131,7 @@ function observa(registros) {
 }
 if (typeof MutationObserver === "function" && typeof document === "object" && !globalThis.__obMovimento) {
   globalThis.__obMovimento = new MutationObserver(observa);
-  globalThis.__obMovimento.observe(document, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["aria-selected", "aria-current", "data-rolou"] });
+  globalThis.__obMovimento.observe(document, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["aria-selected", "aria-current", "data-rolou", "data-nivel"] });
   document.addEventListener("scroll", (e) => {
     if (e.target !== document) rolagem.set(e.target, e.target.scrollTop);
   }, { capture: true, passive: true });

@@ -14,13 +14,16 @@ const PAGINAS = {
   ajustes: [["bell", "Avisos", "Ligados"], ["globe", "Idioma", "Português"], ["moon", "Tema", "O do sistema"]],
 };
 function Demo() {
-  const [aba, setAba] = React.useState("inicio");
-  return <div className="ob-touch" style={{ maxWidth: 340, height: 512, borderRadius: 40, overflow: "hidden", boxShadow: "var(--shadow-raised-lg)" }}><div className="ob-app">
-    <Fragment key={aba}>
+  const [aba, setAba] = React.useState("inicio"), [aberta, setAberta] = React.useState(null);
+  return <div className="ob-touch" style={{ maxWidth: 340, height: 512, borderRadius: 40, overflow: "hidden", boxShadow: "var(--shadow-raised-lg)" }}><div className="ob-app" data-nivel={aberta ? 1 : 0}>
+    {aberta ? <Fragment key={aberta[1]}>
+      <header className="ob-appbar" style={{ paddingTop: 18 }}><IconButton icon="back" label="Voltar" onClick={() => setAberta(null)} /><h2 className="ob-appbar__title" style={{ margin: 0 }}>{aberta[1]}</h2></header>
+      <div className="ob-app__body"><div className="col" style={{ gap: 14, padding: "14px 4px" }}><div className="ob-card ob-card--well" style={{ padding: 20 }}><Icon name={aberta[0]} size={24} /><p style={{ margin: "12px 0 0", fontSize: 15 }}>{aberta[2]}</p></div></div></div>
+    </Fragment> : <Fragment key={aba}>
       <header className="ob-appbar ob-appbar--large" style={{ paddingTop: 18 }}><h2 className="ob-appbar__title" style={{ margin: 0 }}>{ABAS.find((a) => a[0] === aba)[2]}</h2></header>
-      <div className="ob-app__body"><div className="col" style={{ gap: 14, padding: "10px 4px" }}>{PAGINAS[aba].map(([icone, nome, apoio]) => <div key={nome} className="row" style={{ flexWrap: "nowrap", padding: "12px 16px", borderRadius: 22, boxShadow: "var(--shadow-raised-sm)" }}><Icon name={icone} size={20} /><div style={{ fontSize: 15, fontWeight: 500 }}>{nome}<div className="ob-muted" style={{ fontSize: 13, fontWeight: 400 }}>{apoio}</div></div></div>)}</div></div>
-    </Fragment>
-    <nav className="ob-tabbar" aria-label="Abas">{ABAS.map(([id, icone, nome, conta]) => <TabItem key={id} icon={icone} label={nome} badge={conta} current={id === aba} onClick={() => setAba(id)} />)}</nav>
+      <div className="ob-app__body"><div className="col" style={{ gap: 14, padding: "10px 4px" }}>{PAGINAS[aba].map((linha) => <button type="button" key={linha[1]} className="row" onClick={() => setAberta(linha)} style={{ flexWrap: "nowrap", padding: "12px 16px", border: 0, borderRadius: 22, background: "none", color: "inherit", font: "inherit", textAlign: "start", cursor: "pointer", boxShadow: "var(--shadow-raised-sm)" }}><Icon name={linha[0]} size={20} /><div style={{ fontSize: 15, fontWeight: 500 }}>{linha[1]}<div className="ob-muted" style={{ fontSize: 13, fontWeight: 400 }}>{linha[2]}</div></div></button>)}</div></div>
+    </Fragment>}
+    {!aberta && <nav className="ob-tabbar" aria-label="Abas">{ABAS.map(([id, icone, nome, conta]) => <TabItem key={id} icon={icone} label={nome} badge={conta} current={id === aba} onClick={() => setAba(id)} />)}</nav>}
   </div></div>;
 }
 mount(<Demo />);`];

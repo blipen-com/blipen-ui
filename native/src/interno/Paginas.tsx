@@ -112,6 +112,16 @@ export function useAbasDeLado() {
   }, [quieto, width]);
 }
 
+/**
+ * Abrir uma tela por cima e voltar, na pilha nativa (`Stack` do expo-router ou do React Navigation): ponha o que ela devolve em
+ * `screenOptions`. A nova vem da direita e cobre a anterior, que recua; voltar faz o contrário. No iPhone o movimento é o do
+ * sistema, com o gesto de voltar pela borda; no Android é o mesmo desenho, e não o da versão do aparelho.
+ */
+export function useTelasDeLado() {
+  const { quieto } = useTema();
+  return useMemo(() => ({ animation: quieto ? ('none' as const) : I18nManager.isRTL ? ('ios_from_left' as const) : ('ios_from_right' as const) }), [quieto]);
+}
+
 const estilos = StyleSheet.create({
   fita: { flex: 1, overflow: 'hidden' },
   // A nova por cima: a barra dela cobre a da que sai.

@@ -1,7 +1,7 @@
 // Movimento do que sai e do que troca. Os itens do affectUI tiram menus, dicas e etiquetas da tela de uma vez, e trocam o
 // ícone de um botão num piscar. Aqui um observador só cuida disso: quem saiu deixa uma cópia sem uso, que some aos poucos.
 import { useLayoutEffect, useRef } from "react";
-import { ladoDaTroca, trocaPagina } from "./pagina.js";
+import { empilhaPagina, ladoDaTroca, subiuNaPilha, temBarra, trocaPagina } from "./pagina.js";
 
 export const quieto = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const anima = (el, quadros, opcoes) => (typeof el?.animate === "function" ? el.animate(quadros, opcoes) : null);
@@ -79,14 +79,24 @@ function saiEtiqueta(no, pai, depois) {
 const chega = (el) => anima(el, el.matches(".ob-topo, .ob-appbar") ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: "0 12px" }, { opacity: 1, translate: "0 0" }], { duration: 320, easing: CHEGA });
 
 const pagina = (no) => no.nodeType === 1 && !no.hasAttribute("data-copia") && !no.matches(FORA);
-// outra aba da barra de baixo, outra página: as que andaram de lado não sobem também
+// o gesto de voltar do navegador já levou a página: nada anda de novo
+let doNavegador = -Infinity;
+if (typeof addEventListener === "function") addEventListener("popstate", (e) => { doNavegador = e.hasUAVisualTransition ? performance.now() : -Infinity; }, true);
+// outra aba da barra de baixo, ou outra altura na pilha, outra página: as que andaram de lado não sobem também
 function troca(registros) {
   const andaram = new Set();
   for (const app of new Set(registros.filter((r) => r.type === "childList" && r.target.isConnected && r.target.matches?.(".ob-app:not([data-copia])")).map((r) => r.target))) {
     const daqui = registros.filter((r) => r.target === app), entrou = new Set(daqui.flatMap((r) => [...r.addedNodes]));
     const saem = daqui.flatMap((r) => [...r.removedNodes]).filter((no) => pagina(no) && !no.isConnected && !entrou.has(no)), entram = [...entrou].filter((no) => pagina(no) && no.parentNode === app);
-    const lado = saem.length && entram.length && typeof app.animate === "function" ? ladoDaTroca(app, registros) : 0;
-    if (lado) { trocaPagina(app, lado, registros, saem, entram, copia); andaram.add(app); }
+    if (!saem.length || !entram.length || typeof app.animate !== "function") continue;
+    const lado = ladoDaTroca(app, registros), sobe = lado ? 0 : subiuNaPilha(app, daqui);
+    if (lado) trocaPagina(app, lado, registros, saem, entram, copia);
+    else if (sobe && performance.now() - doNavegador > 500) {
+      // a barra que só existe em uma das duas páginas anda com ela
+      const barras = daqui.flatMap((r) => [...r.removedNodes]).filter((no) => temBarra(no) && !no.isConnected && !saem.includes(no));
+      empilhaPagina(app, sobe > 0, registros, [...saem, ...barras], [...entram, ...[...entrou].filter((no) => temBarra(no) && no.parentNode === app && !entram.includes(no))], copia);
+    }
+    if (lado || sobe) andaram.add(app);
   }
   return andaram;
 }
@@ -123,7 +133,7 @@ function observa(registros) {
 }
 if (typeof MutationObserver === "function" && typeof document === "object" && !globalThis.__obMovimento) {
   globalThis.__obMovimento = new MutationObserver(observa);
-  globalThis.__obMovimento.observe(document, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["aria-selected", "aria-current", "data-rolou"] });
+  globalThis.__obMovimento.observe(document, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["aria-selected", "aria-current", "data-rolou", "data-nivel"] });
   document.addEventListener("scroll", (e) => { if (e.target !== document) rolagem.set(e.target, e.target.scrollTop); }, { capture: true, passive: true });
 }
 

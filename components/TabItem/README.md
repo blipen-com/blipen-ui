@@ -24,4 +24,19 @@ Você fornece o ícone (o nome de um da biblioteca ou o seu desenho), o nome e, 
 ```
 
 - Não há nada para ligar: quem cuida disso é `src/pagina.js`, e a página que sai é uma cópia sem uso, escondida do leitor de tela. Vale também para a `DockBar`. Com `prefers-reduced-motion`, a troca é na hora.
+- **Abrir uma página por cima da aba** a traz da direita, e voltar a leva de volta. A anterior recua um pouco e escurece embaixo da nova. Diga a altura em `data-nivel`, na `.ob-app`: 0 é a página da aba, e cada uma aberta por cima soma 1. O número muda junto com a página, que também precisa de uma `key` própria:
+
+```jsx
+<div className="ob-app" data-nivel={aberta ? 1 : 0}>
+  {aberta
+    ? <Fragment key={aberta.id}><header className="ob-appbar"><IconButton icon="back" label="Voltar" onClick={volta} />…</header>…</Fragment>
+    : <Fragment key={aba}>…</Fragment>}
+  {!aberta && <nav className="ob-tabbar" aria-label="Abas">…</nav>}
+</div>
+```
+
+  - Voltar no meio do caminho continua de onde a página está. Sem `data-nivel`, a página nova só sobe um pouco, como antes.
+  - A barra que sai com a página é coberta junto com ela. A que fica nas duas não anda.
+  - Se o gesto de voltar do navegador já moveu a página, ela não anda de novo.
+  - A posição da rolagem e o foco, ao abrir e ao voltar, são de quem usa: a página é montada de novo.
 - Com um botão de criar ao lado: `DockBar`.
