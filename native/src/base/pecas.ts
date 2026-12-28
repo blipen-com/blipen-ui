@@ -1636,6 +1636,34 @@ export const pecas = {
       lados: 16,
     },
   },
+  Notice: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '500',
+    cima: 16,
+    lados: 18,
+    raio: 24,
+    vao: 12,
+    icone: 18,
+    entre: 12,
+    entreBotoes: 12,
+    nota: {
+      fontSize: 12,
+      lineHeight: 16,
+      fontWeight: '400',
+    },
+  },
+  QrCode: {
+    folga: 12,
+    raio: 36,
+    placa: {
+      cor: '#f3f1ed',
+      raio: 24,
+    },
+    tinta: '#24262b',
+    lado: 164,
+    margem: 4,
+  },
   Apps: {
     calmo: {
       duracao: 320,

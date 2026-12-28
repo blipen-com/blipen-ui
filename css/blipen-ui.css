@@ -94,9 +94,18 @@
 .ob-card--well.ob-card--well { box-shadow: var(--shadow-inset-sm); }
 .ob-card--danger { border-color: color-mix(in srgb, var(--color-danger) 35%, transparent); }
 .ob-sep { height: 1px; margin: 0; border: 0; background: var(--color-border); }
-.ob-notice { display: flex; align-items: flex-start; gap: 8px; padding: 12px 18px; border-radius: 20px; background: var(--color-warning-soft); color: var(--color-warning); font-size: 13px; font-weight: 500; line-height: 20px; }
-.ob-notice > svg { flex: none; margin-top: 2px; }
-.ob-notice--danger { background: var(--color-danger-soft); color: var(--color-danger); }
+/* Notice: um sulco com um tom da cor do estado. Sem data-tone é atenção, para quem usa só a classe. Dentro dele a base é
+   transparente: o botão fica da cor do sulco, e a luz dele não vira um contorno branco. */
+.ob-notice { --tom: var(--color-warning); --fundo: var(--color-warning-soft); --color-page: transparent; --color-surface: transparent; --aui-surface: transparent; display: flex; align-items: flex-start; gap: 12px; min-width: 0; padding: 16px 18px; border-radius: var(--radius-lg); background: var(--fundo); box-shadow: var(--shadow-inset-sm); color: var(--tom); font-size: 14px; font-weight: 500; line-height: 20px; }
+.ob-notice--danger, .ob-notice[data-tone="danger"] { --tom: var(--color-danger); --fundo: var(--color-danger-soft); }
+.ob-notice[data-tone="success"] { --tom: var(--color-success); --fundo: var(--color-success-soft); }
+.ob-notice[data-tone="neutral"] { --tom: var(--color-ink); --fundo: transparent; }
+.ob-notice > svg { flex: none; margin-top: 1px; }
+.ob-notice[data-tone="neutral"] > svg { color: var(--color-muted); }
+.ob-notice__corpo { display: grid; flex: 1; gap: 12px; min-width: 0; }
+.ob-notice__corpo > p { margin: 0; overflow-wrap: anywhere; }
+.ob-notice__acao { display: flex; flex-wrap: wrap; gap: 12px; }
+.ob-notice__corpo > small { font-size: 12px; font-weight: 400; line-height: 16px; }
 
 /* ---------- Marca do item ---------- */
 
@@ -1915,6 +1924,11 @@ html:not([data-ponteiro]) .ob-arco__campo:focus-visible + .ob-arco__disco .ob-ar
 .ob-leitor__ok { position: absolute; inset: calc(50% - 32px); display: grid; place-items: center; border-radius: 50%; background: var(--color-overlay); box-shadow: var(--shadow-popover); color: var(--color-accent); animation: ob-pede-surge var(--duration-calm) var(--ease-out); }
 .ob-leitor__pe { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 @media (prefers-reduced-motion: reduce) { .ob-leitor__varre, .ob-leitor__ok { animation: none; } .ob-leitor__varre { inset-block: 50% auto; } }
+
+/* ---------- QrCode: a placa clara no sulco ---------- */
+/* A cor é do objeto, e não do tema: um código claro sobre escuro muita câmera não lê. */
+.ob-qr { --placa: #f3f1ed; --tinta: #24262b; box-sizing: border-box; width: fit-content; max-width: 100%; padding: 12px; border-radius: var(--radius-2xl); box-shadow: var(--shadow-inset); }
+.ob-qr > svg { display: block; max-width: 100%; height: auto; border-radius: var(--radius-lg); background: var(--placa); box-shadow: var(--shadow-knob); fill: var(--tinta); forced-color-adjust: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 
 /* ---------- WalletCard ---------- */
 /* O cartão é um objeto, com a cor do plástico, igual nos dois temas: por isso estas cores, e só estas, não são tokens. */

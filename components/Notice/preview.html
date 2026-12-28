@@ -1,0 +1,28 @@
+<!-- @dsCard group="Blipen UI" height=560 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Notice — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { Notice, Button } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(Notice, { icon: "history" }, "Voc\xEA est\xE1 vendo a vers\xE3o de 12 de mar\xE7o. A atual continua guardada."), /* @__PURE__ */ h(Notice, { tone: "success" }, "E-mail alterado. Use o novo da pr\xF3xima vez que entrar."), /* @__PURE__ */ h(Notice, { tone: "warning", action: /* @__PURE__ */ h(Button, { variant: "secondary" }, "Baixar uma c\xF3pia"), note: "A c\xF3pia leva menos de um minuto." }, "O arquivo sai do ar em tr\xEAs dias."), /* @__PURE__ */ h(Notice, { tone: "danger", action: /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h(Button, { variant: "secondary" }, "Tentar de novo"), /* @__PURE__ */ h(Button, { variant: "secondary" }, "Ver detalhes")) }, "N\xE3o deu para enviar. Confira a conex\xE3o e tente de novo.")));
+</script>
+</body>
+</html>

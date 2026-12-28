@@ -2,7 +2,7 @@ import { requireNativeView, requireOptionalNativeModule } from 'expo';
 import { memo, type ComponentType } from 'react';
 import { StyleSheet, View, type ColorValue, type ViewProps } from 'react-native';
 
-import { useBase, useTema } from '../base/tema';
+import { useBase, useSemFundo, useTema } from '../base/tema';
 import { tokens, type NomeDaCor, type NomeDaSombra } from '../base/tokens';
 
 type PropsNativas = ViewProps & {
@@ -46,7 +46,8 @@ type Props = { sombra: NomeDaSombra; raio: number; /** A menor altura que a peç
 export const RelevoParado = memo(function RelevoParado({ sombra, raio, altura, fundo = 'page' }: Props) {
   const { tema } = useTema();
   const base = useBase();
-  const cor = tokens.cor[tema][fundo === 'page' ? base[tema] : fundo];
+  const vazada = useSemFundo() && fundo === 'page';
+  const cor = vazada ? 'transparent' : tokens.cor[tema][fundo === 'page' ? base[tema] : fundo];
   const valor = tokens.sombra[tema][sombra];
   if (!Nativo) return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: raio, backgroundColor: cor, boxShadow: valor }]} />;
   const { trechos, margem } = emTrechos(valor);

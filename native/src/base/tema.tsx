@@ -158,14 +158,26 @@ type CorDaBase = Readonly<Record<Tema, 'page' | 'overlay'>>;
 export const TELA: CorDaBase = { dark: 'page', light: 'page' };
 const DIALOGO: CorDaBase = { dark: 'overlay', light: 'page' };
 const BaseContexto = createContext(TELA);
+const SemFundoContexto = createContext(false);
 
 /**
  * Daqui para dentro, a cor `page` é a da superfície em volta: as peças ficam da cor do que está atrás delas.
  * Sem `cor`, é a de um diálogo ou de uma folha: no escuro ela é um degrau mais clara que a tela.
  */
 export function Base({ cor = DIALOGO, children }: PropsWithChildren<{ cor?: CorDaBase }>) {
-  return <BaseContexto value={cor}>{children}</BaseContexto>;
+  return (
+    <BaseContexto value={cor}>
+      <SemFundoContexto value={false}>{children}</SemFundoContexto>
+    </BaseContexto>
+  );
 }
+
+/** Daqui para dentro a cor `page` é transparente: sobre um sulco com cor, o botão fica da cor dele. */
+export function SemFundo({ children }: PropsWithChildren) {
+  return <SemFundoContexto value={true}>{children}</SemFundoContexto>;
+}
+
+export const useSemFundo = (): boolean => use(SemFundoContexto);
 
 export const useBase = (): CorDaBase => use(BaseContexto);
 /** Sobre o que flutua por cima do conteúdo: o topo preso. */
@@ -175,7 +187,8 @@ export const FLUTUA: CorDaBase = { dark: 'overlay', light: 'overlay' };
 export function useCorAnimada(nome: NomeDaCor, propriedade: 'color' | 'backgroundColor') {
   const { claro } = useTema();
   const base = useBase();
-  const de = tokens.cor.dark[nome === 'page' ? base.dark : nome];
-  const para = tokens.cor.light[nome === 'page' ? base.light : nome];
+  const vazada = useSemFundo() && nome === 'page';
+  const de = vazada ? 'transparent' : tokens.cor.dark[nome === 'page' ? base.dark : nome];
+  const para = vazada ? 'transparent' : tokens.cor.light[nome === 'page' ? base.light : nome];
   return useAnimatedStyle(() => ({ [propriedade]: interpolateColor(claro.get(), [0, 1], [de, para]) }));
 }

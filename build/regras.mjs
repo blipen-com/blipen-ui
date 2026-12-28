@@ -11,11 +11,11 @@ const PECAS = [
   ["Fields", "Campos", "TextField TextArea NumberInput OtpInput TagInput Keypad AskBar Conversation CodeScanner FormField"],
   ["Choices", "Escolhas", "Checkbox Switch SegmentedControl ToggleGroup Select ScrollSelect ArcSlider Calendar PeriodPicker TimeRange ReorderList ColorPicker ThemeSwitch"],
   ["Files", "Arquivos", "Dropzone FileItem FileUpload"],
-  ["Status", "Estado", "Badge Spinner Skeleton Loading EmptyState NotificationStack ProgressBar ProgressTracker StepDots Dial VoiceDial VoiceBar CallPanel TimedRequest"],
+  ["Status", "Estado", "Badge Spinner Skeleton Loading EmptyState Notice NotificationStack ProgressBar ProgressTracker StepDots Dial VoiceDial VoiceBar CallPanel TimedRequest"],
   ["Numbers and plans", "Números e planos", "StatCard TrendChart GoalGauge RankBars StageFunnel ShareChart FlowChart WalletCard PricingTable FeatureGrid DayStrip"],
   ["Overlays", "Sobreposição", "Dialog AlertDialog StepDialog DropdownMenu Popover Tooltip"],
   ["Navigation", "Navegação", "NavItem TabItem DockBar TreeView Breadcrumb"],
-  ["Structure", "Estrutura", "Card CardHeader CardContent CardFooter PostCard RowActions DayList Separator ScrollArea Avatar AvatarGroup Kbd CodeBlock"],
+  ["Structure", "Estrutura", "Card CardHeader CardContent CardFooter PostCard RowActions DayList Separator ScrollArea Avatar AvatarGroup Kbd CodeBlock QrCode"],
   ["Permissions", "Permissões", "PermissionDial PermissionRow PermissionFlow"],
   ["Base", "Base", "Icon ItemMark BlipenMark LocaleRoot"],
 ];

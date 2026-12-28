@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Acoes as Linhas, Badge, BlipenMark, Button, Dial, Icon, IconButton, iconNames, ItemMark, NavItem, Avatar, Separator, Spinner, EmptyState, ProgressBar } from '../src/blipen-ui';
+import { Acoes as Linhas, Badge, BlipenMark, Button, Dial, Icon, IconButton, iconNames, ItemMark, NavItem, Avatar, Separator, Spinner, EmptyState, Notice, ProgressBar, QrCode } from '../src/blipen-ui';
 import { Quadro } from './Quadro';
 
 export function Acoes() {
@@ -84,6 +84,15 @@ export function Acoes() {
       <Quadro nome="Dial" lado>
         <Dial value={72} caption="de 100" label="Pontuação" />
         <Dial state={leitura} label="Ler" icon="search" onClick={le} />
+      </Quadro>
+      <Quadro nome="Notice">
+        <Notice icon="history">Você está vendo a versão de 12 de março. A atual continua guardada.</Notice>
+        <Notice tone="success">E-mail alterado. Use o novo da próxima vez que entrar.</Notice>
+        <Notice tone="warning" action={<Button variant="secondary">Baixar uma cópia</Button>} note="A cópia leva menos de um minuto.">O arquivo sai do ar em três dias.</Notice>
+        <Notice tone="danger" action={<Button variant="secondary">Tentar de novo</Button>}>Não deu para enviar. Confira a conexão e tente de novo.</Notice>
+      </Quadro>
+      <Quadro nome="QrCode">
+        <QrCode value="https://exemplo.com/convite/AB12-CD34" label="Código do convite" />
       </Quadro>
       <Quadro nome="EmptyState">
         <EmptyState title="Nenhum arquivo ainda" text="O que você enviar aparece aqui." action={<Button size="sm" icon="plus">Enviar arquivo</Button>} />

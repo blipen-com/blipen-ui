@@ -975,6 +975,34 @@ function mistura(valor, tema) {
     grande: { altura: n(maiorAzulejo, 'min-height'), ...par(v(maiorAzulejo, 'padding')), raio: raio(maiorAzulejo), fontWeight: v(maiorAzulejo, 'font-weight'), icone: doGrande },
     deitado: { altura: px(noEstreito('min-height')), ...par(noEstreito('padding')) },
   };
+
+  // Notice
+  const aviso = '.ob-notice';
+  const nota = '.ob-notice__corpo > small';
+  usa(aviso, 'box-shadow', 'var(--shadow-inset-sm)', 'Notice');
+  usa(`${aviso}[data-tone="neutral"]`, '--tom', 'var(--color-ink)', 'Notice');
+  usa(`${aviso}[data-tone="neutral"] > svg`, 'color', 'var(--color-muted)', 'Notice');
+  for (const [seletor, tom] of [[aviso, 'warning'], [`${aviso}--danger, ${aviso}[data-tone="danger"]`, 'danger'], [`${aviso}[data-tone="success"]`, 'success']]) {
+    usa(seletor, '--tom', `var(--color-${tom})`, 'Notice');
+    usa(seletor, '--fundo', `var(--color-${tom}-soft)`, 'Notice');
+  }
+  pecas.Notice = {
+    ...doTexto(aviso), ...par(v(aviso, 'padding')), raio: raio(aviso), vao: n(aviso, 'gap'), icone: acha(le('src/miudos.jsx'), /nome, size = (\d+)/, 'o ícone do Notice')[0],
+    entre: n('.ob-notice__corpo', 'gap'), entreBotoes: n('.ob-notice__acao', 'gap'), nota: doTexto(nota),
+  };
+
+  // QrCode. A cor da placa é do objeto, e não do tema. O desenho do código é o mesmo arquivo da versão React.
+  usa('.ob-qr', 'box-shadow', 'var(--shadow-inset)', 'QrCode');
+  usa('.ob-qr > svg', 'box-shadow', 'var(--shadow-knob)', 'QrCode');
+  const CODIGO = le('src/codigo.jsx');
+  pecas.QrCode = {
+    folga: n('.ob-qr', 'padding'), raio: raio('.ob-qr'), placa: { cor: v('.ob-qr', '--placa'), raio: raio('.ob-qr > svg') }, tinta: v('.ob-qr', '--tinta'),
+    lado: acha(CODIGO, /size = (\d+)/, 'o tamanho do QrCode')[0], margem: acha(CODIGO, /const MARGEM = (\d+)/, 'a margem do QrCode')[0],
+  };
+  const assinatura = 'export function desenhaQr(texto) {';
+  const QR = le('src/qr.js');
+  if (QR.split(assinatura).length !== 2) falha('desenhaQr mudou de forma em src/qr.js.');
+  entrega('src/base/qr.ts', `${AVISO('src/qr.js')}// @ts-nocheck\n${QR.replace(assinatura, 'export function desenhaQr(texto: string): { lado: number; d: string } {')}`);
 }
 // ---------- as peças de app ----------
 const FORMAS = /<(rect|circle|path)\s([^>]*?)\/>/g;

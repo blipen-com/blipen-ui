@@ -3,7 +3,7 @@
 As peças da Blipen UI para os apps de celular. Têm o mesmo nome, as mesmas propriedades e o mesmo desenho da versão React.
 As cores, as medidas, as sombras, os ícones e os textos vêm dos mesmos arquivos dela, por script.
 
-Hoje há 47 das 85 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
+Hoje há 49 das 87 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
 
 - [Pôr em um app](#pôr-em-um-app)
 - [Usar](#usar): tema, idiomas, funções do app
@@ -188,8 +188,10 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `ItemMark` | `parada`: em uma lista longa, sem cor animada. `color`: a cor do ícone ou da inicial |
 | `NavItem` | Cada linha é uma peça solta, como na versão React no celular, e o sulco não desliza de uma para outra. Ponha as linhas dentro de `Acoes`. `count` aceita um texto. Com letra maior que a comum, o que não cabe quebra |
 | `LocaleRoot` | Ao trocar o idioma, refaz os textos sem desmontar a tela. O que já foi digitado fica |
+| `Notice` | `children` e `note` são texto. No iPhone o aviso é anunciado pela peça, quando aparece ou quando a frase muda |
 | `OtpInput` | Uma caixa de texto só por trás das casas. O código que chega por SMS é sugerido pelo teclado |
 | `PostCard` | O botão do link só aparece com `funcoes.copiar`. Um arquivo com `href` abre pelo sistema; sem ele, chama `onOpenFile`. A foto aberta fica por cima do app inteiro. A tela em volta precisa rolar o campo para cima do teclado: a `Tela` com `escreve` já faz isso |
+| `QrCode` | Em um espaço mais estreito que ele, o código não encolhe sozinho: passe um `size` menor |
 | `ReorderList` | Arrasta-se pela alça. No leitor de tela, ela sobe e desce a linha, um lugar por vez |
 | `RowActions` | Deslizar é com o dedo. No leitor de tela, as ações ficam no menu de ações da linha |
 | `ScrollSelect` | Gira só com o dedo ou pelo leitor de tela, um passo por vez: não há roda do mouse nem setas. O dedo que começa dentro do círculo não rola a tela. A sombra da borda serrilhada é a de um círculo. Não há `name`, `id` nem `ref` |
@@ -343,7 +345,7 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 | `yarn verify` | Confere, e roda tipos, lint e testes |
 | `yarn copia <app>` | Leva para um app |
 
-- `src/base/tokens.ts`, `pecas.ts`, `icones.ts`, `src/idiomas/textos.ts` e `fonts/` são **gerados**. Não mexa neles: mude a
+- `src/base/tokens.ts`, `pecas.ts`, `icones.ts`, `qr.ts`, `src/idiomas/textos.ts` e `fonts/` são **gerados**. Não mexa neles: mude a
   Blipen UI e rode `yarn gera`. Se um nome sumir do CSS, o script para e diz qual.
 - Cor e medida só entram por esses arquivos. O lint recusa uma cor escrita em uma peça.
 - `src/pecas/` tem uma peça por arquivo. `src/interno/` tem o que elas dividem, como o relevo, o toque e a gaveta de erro.
@@ -366,34 +368,35 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 | Button | **Pronta** | PricingTable | Falta |
 | Calendar | **Pronta** | ProgressBar | **Pronta** |
 | CallPanel | **Pronta** | ProgressTracker | Falta |
-| Card | Falta | RankBars | Falta |
-| CardContent | Falta | ReorderList | **Pronta** |
-| CardFooter | Falta | RowActions | **Pronta** |
-| CardHeader | Falta | ScrollArea | Falta |
-| Checkbox | **Pronta** | ScrollSelect | **Pronta** |
-| CodeBlock | Falta | SegmentedControl | **Pronta** |
-| CodeScanner | **Pronta** | Select | **Pronta** |
-| ColorPicker | **Pronta** | Separator | **Pronta** |
-| Conversation | **Pronta** | ShareChart | **Pronta** |
-| DayList | **Pronta** | Skeleton | Falta |
-| DayStrip | **Pronta** | Spinner | **Pronta** |
-| Dial | **Pronta** | StageFunnel | Falta |
-| Dialog | Falta | StatCard | Falta |
-| DockBar | **Pronta** | StepDialog | **Pronta** |
-| DropdownMenu | Falta | StepDots | Falta |
-| Dropzone | Falta | Switch | **Pronta** |
-| EmptyState | **Pronta** | TabItem | **Pronta** |
-| FeatureGrid | **Pronta** | TagInput | **Pronta** |
-| FileItem | Falta | TextArea | **Pronta** |
-| FileUpload | Falta | TextField | **Pronta** |
-| FlowChart | **Pronta** | ThemeSwitch | **Pronta** |
-| FormField | **Pronta** | TimedRequest | **Pronta** |
-| GoalGauge | Falta | TimeRange | **Pronta** |
-| Icon | **Pronta** | ToggleGroup | Falta |
-| IconButton | **Pronta** | Tooltip | Falta |
-| ItemMark | **Pronta** | TreeView | Falta |
-| Kbd | Falta | TrendChart | Falta |
-| Keypad | Falta | VoiceBar | **Pronta** |
-| Loading | Falta | VoiceDial | **Pronta** |
-| LocaleRoot | **Pronta** | WalletCard | **Pronta** |
-| NavItem | **Pronta** |  |  |
+| Card | Falta | QrCode | **Pronta** |
+| CardContent | Falta | RankBars | Falta |
+| CardFooter | Falta | ReorderList | **Pronta** |
+| CardHeader | Falta | RowActions | **Pronta** |
+| Checkbox | **Pronta** | ScrollArea | Falta |
+| CodeBlock | Falta | ScrollSelect | **Pronta** |
+| CodeScanner | **Pronta** | SegmentedControl | **Pronta** |
+| ColorPicker | **Pronta** | Select | **Pronta** |
+| Conversation | **Pronta** | Separator | **Pronta** |
+| DayList | **Pronta** | ShareChart | **Pronta** |
+| DayStrip | **Pronta** | Skeleton | Falta |
+| Dial | **Pronta** | Spinner | **Pronta** |
+| Dialog | Falta | StageFunnel | Falta |
+| DockBar | **Pronta** | StatCard | Falta |
+| DropdownMenu | Falta | StepDialog | **Pronta** |
+| Dropzone | Falta | StepDots | Falta |
+| EmptyState | **Pronta** | Switch | **Pronta** |
+| FeatureGrid | **Pronta** | TabItem | **Pronta** |
+| FileItem | Falta | TagInput | **Pronta** |
+| FileUpload | Falta | TextArea | **Pronta** |
+| FlowChart | **Pronta** | TextField | **Pronta** |
+| FormField | **Pronta** | ThemeSwitch | **Pronta** |
+| GoalGauge | Falta | TimedRequest | **Pronta** |
+| Icon | **Pronta** | TimeRange | **Pronta** |
+| IconButton | **Pronta** | ToggleGroup | Falta |
+| ItemMark | **Pronta** | Tooltip | Falta |
+| Kbd | Falta | TreeView | Falta |
+| Keypad | Falta | TrendChart | Falta |
+| Loading | Falta | VoiceBar | **Pronta** |
+| LocaleRoot | **Pronta** | VoiceDial | **Pronta** |
+| NavItem | **Pronta** | WalletCard | **Pronta** |
+| Notice | **Pronta** |  |  |

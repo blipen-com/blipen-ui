@@ -1,4 +1,4 @@
-// Confere os tipos das 85 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
+// Confere os tipos das 87 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
 // Cada @ts-expect-error é um uso errado que os tipos têm de recusar.
 import { createRef, type ReactNode } from "react";
 import * as UI from "../dist/blipen-ui.mjs";
@@ -53,6 +53,7 @@ export const PECAS: Record<string, ReactNode> = {
   LocaleRoot: <UI.LocaleRoot locale="pt-BR" className="raiz">Texto</UI.LocaleRoot>,
   NavItem: <><UI.NavItem icon="all" label="Tudo" count={3} current onClick={(e) => e.preventDefault()} /><UI.NavItem href="/a">Filho</UI.NavItem></>,
   NextButton: <UI.NextButton label="Seguir" state="done" />,
+  Notice: <><UI.Notice>Editado hoje</UI.Notice><UI.Notice tone="danger" icon={null} live="polite" action={<UI.Button>Tentar de novo</UI.Button>} note="Nada mudou" id="aviso">Não deu certo</UI.Notice></>,
   NotificationStack: <UI.NotificationStack notices={[{ id: "a", title: "Oi", text: "Texto" }]} onDismiss={(n) => n.id} />,
   NumberInput: <UI.NumberInput value={3} onValueChange={(n) => n?.toFixed()} unit="min" />,
   OtpInput: <UI.OtpInput length={6} onComplete={(c) => c.length} status="error" />,
@@ -65,6 +66,7 @@ export const PECAS: Record<string, ReactNode> = {
   PricingTable: <UI.PricingTable currency="BRL" plans={[{ id: "a", name: "Pro", icon: "bolt", featured: true, price: { month: 24, year: 19 }, seats: { max: 10 }, features: ["Um"] }, { id: "b", name: "Empresa", priceLabel: "Sob consulta", action: <a href="/vendas">Falar</a> }]} onChoose={async (c) => c.total !== 0} confirmation={{ label: "Abrir", onContinue: (c) => void c.plan }} />,
   ProgressBar: <><UI.ProgressBar label="Enviando" value={null} /><UI.ProgressBar aria-label="Enviando" value={3} max={5} valueText="3 de 5" id="barra" /></>,
   ProgressTracker: <UI.ProgressTracker steps={[{ id: "a", label: "A", done: true }]} />,
+  QrCode: <UI.QrCode value="https://exemplo.com" label="Código para abrir o site" size={120} className="q" />,
   RankBars: <UI.RankBars label="Unidades" items={[{ id: 1, label: "Norte", value: 3 }, { id: "b", label: "Sul" }]} format={(n) => n + " mil"} />,
   ReorderList: <UI.ReorderList items={[{ id: 1, label: "Um" }]} onChange={(ids) => ids.map((n) => n.toFixed())} />,
   RowActions: <UI.RowActions variant="hold" items={[{ id: 1, title: "Um", preco: 3 }]} onOpen={(x) => x.preco.toFixed()} actions={[{ id: "a", label: "Apagar", icon: "trash", danger: true, doneLabel: (x) => x.title, onSelect: (x) => x.preco }]} />,

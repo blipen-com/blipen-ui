@@ -250,6 +250,13 @@ P.FeatureGrid = [330, T`mount(<div style={{ maxWidth: 420 }}><FeatureGrid label=
   { label: "Aplicativo", icon: "device", main: true }, { label: "Site", icon: "globe", main: true }, { label: "Automação", icon: "bolt", main: true },
   { label: "Arquivos", icon: "archive" }, { label: "Dados", icon: "vault" }, { label: "Segurança", icon: "shield" }, { label: "Contas", icon: "people" }, { label: "Publicação", icon: "open" }, { label: "Avisos", icon: "bell" },
 ]} /></div>);`];
+P.Notice = [560, T`mount(<div ${LARGO}>
+  <Notice icon="history">Você está vendo a versão de 12 de março. A atual continua guardada.</Notice>
+  <Notice tone="success">E-mail alterado. Use o novo da próxima vez que entrar.</Notice>
+  <Notice tone="warning" action={<Button variant="secondary">Baixar uma cópia</Button>} note="A cópia leva menos de um minuto.">O arquivo sai do ar em três dias.</Notice>
+  <Notice tone="danger" action={<><Button variant="secondary">Tentar de novo</Button><Button variant="secondary">Ver detalhes</Button></>}>Não deu para enviar. Confira a conexão e tente de novo.</Notice>
+</div>);`];
+P.QrCode = [300, T`mount(<QrCode value="https://exemplo.com/convite/AB12-CD34" label="Código do convite" />);`];
 /* ---------- As peças para apps ---------- */
 const TRACO = `const desenho = (d) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;\n`;
 const CASA = 'desenho("M4 11.500 12 5l8 6.500M6 10v9h12v-9M10 19v-5h4v5")', COMIDA = 'desenho("M7 4v5a2.500 2.500 0 0 0 5 0V4M9.500 11.500V20M16.500 20v-7h-2V8c0-2.500 1-4 2-4z")', CARRO = 'desenho("M4 16v-3l2-5h12l2 5v3zM4 13h16M7 16v2M17 16v2")', MALA = 'desenho("M5 8.500h14V19H5zM9 8.500V5.500h6v3")';

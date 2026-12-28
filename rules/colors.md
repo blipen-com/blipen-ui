@@ -17,7 +17,7 @@
 - **Status** always has a soft background and text in the same color: `color-success` on `color-success-soft` (good, copied), `color-info` (syncing), `color-warning` (attention, close to the end), `color-danger` (error, delete). Danger is crimson, so it is not mistaken for the orange: a delete button takes the base color, with text in `color-danger`.
 - The palette (`color-blue`, `color-green`, `color-amber`…) is for dots, bars and charts. Never body text or a row mark.
 - **A chart with more than one color** only when each color is a different thing: the parts of a total (`ShareChart`), in the order purple, amber, teal and red, and what came in and went out (`FlowChart`), in teal and red. Everywhere else, bars shown together have a single orange one.
-- **The color of an object** stays outside the tokens: the plastic of a card (`WalletCard`) and the color a person picks (`ColorPicker`) are the same in both themes.
+- **The color of an object** stays outside the tokens: the plastic of a card (`WalletCard`), the color a person picks (`ColorPicker`) and the plate of a QR code (`QrCode`) are the same in both themes.
 - Icons of sites and third-party brands appear in their own colors, as logos.
 - Do not use fixed colors (`#fff`, `white`, `black`): only tokens, so both themes work.
 

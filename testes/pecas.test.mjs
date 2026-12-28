@@ -1,5 +1,5 @@
 // Testes que não precisam de navegador: node --test. A hidratação, o visual e o peso estão em exemplos/next/testes.
-import assert from "node:assert/strict"; import { execFileSync } from "node:child_process"; import { existsSync, readFileSync, readdirSync } from "node:fs";
+import assert from "node:assert/strict"; import { createHash } from "node:crypto"; import { execFileSync } from "node:child_process"; import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path"; import test from "node:test"; import { createElement as h, Suspense, use } from "react"; import { renderToString, renderToReadableStream } from "react-dom/server";
 import * as UI from "../dist/blipen-ui.mjs"; import * as servidor from "../dist/servidor.mjs"; import * as apoio from "../dist/apoio.mjs";
 const raiz = join(import.meta.dirname, ".."), le = (f) => readFileSync(join(raiz, f), "utf8"), tipos = le("types/index.d.ts");
@@ -12,8 +12,8 @@ test("tipos: cada nome exportado tem tipo, e cada tipo tem um nome exportado", (
   assert.deepEqual([...le("types/apoio.d.ts").matchAll(/declare function (\w+)/g)].map((m) => m[1]).sort(), Object.keys(apoio).sort());
 });
 test("tipos: IconName é igual ao conjunto de ícones", () => { assert.deepEqual([.../type IconName = ([^;]*);/.exec(tipos)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort(), [...UI.iconNames].sort()); });
-test("as 85 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
-  assert.equal(PECAS.length, 85);
+test("as 87 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
+  assert.equal(PECAS.length, 87);
   const usos = le("testes/tipos.tsx");
   for (const n of PECAS.filter((x) => x !== "StepDialog")) {
     assert.ok(UI[n], n); assert.match(usos, new RegExp(`^  ${n}: `, "m"));
@@ -285,4 +285,25 @@ test("ColorPicker: escrever e ler a cor, e o ícone que se lê por cima", async 
 test("os seis idiomas têm as mesmas chaves", () => {
   const chaves = le("src/i18n.jsx").split("\nconst KEYS")[0].split(/\n  (?:"pt-BR"|\w\w): \{/).slice(1).map((b) => [...b.matchAll(/^    "(aui\.[^"]+)":/gm)].map((m) => m[1]).sort());
   assert.equal(chaves.length, 6); for (const c of chaves) assert.deepEqual(c, chaves[0]);
+});
+test("Notice: o tom dá o ícone e o jeito de anunciar, e só a frase é lida como aviso", () => {
+  const de = (props) => desenha("Notice", { children: "Pronto.", ...props });
+  assert.match(de({}), /data-tone="neutral"/); assert.doesNotMatch(de({}), /<svg|role=/);
+  assert.match(de({ tone: "success" }), /<svg.*<p role="status">Pronto\.<\/p>/s); assert.match(de({ tone: "danger" }), /<p role="alert">Pronto\.<\/p>/);
+  assert.doesNotMatch(de({ tone: "warning" }), /role=/); assert.match(de({ tone: "warning", live: "polite" }), /<p role="status">/);
+  assert.doesNotMatch(de({ tone: "danger", icon: null, live: "off" }), /<svg|role=/); assert.match(de({ icon: "history" }), /<svg/);
+  assert.match(de({ tone: "danger", action: h("button", null, "Tentar"), note: "Nada mudou" }), /<\/p><div class="ob-notice__acao"><button>Tentar<\/button><\/div><small>Nada mudou<\/small>/);
+});
+// Conferidos com outro gerador, módulo por módulo, nas 40 versões. O resumo guarda o desenho inteiro.
+const { desenhaQr } = await import("../src/qr.js"), resumo = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);
+test("código QR: o desenho é o do padrão, da menor à maior versão", () => {
+  for (const [texto, lado, soma] of [["https://exemplo.com", 25, "c33050dc1725455d"], ["ação 🔑 日本", 25, "b403732a5abb6558"], ["x".repeat(150), 49, "56b7d8cbecf6c299"], ["x".repeat(2331), 177, "9a4a333ba7fdd92a"]]) {
+    const r = desenhaQr(texto); assert.equal(r.lado, lado); assert.equal(resumo(r.d), soma);
+  }
+  for (const [n, lado] of [[14, 21], [15, 25], [26, 25], [27, 29], [180, 53], [181, 57]]) assert.equal(desenhaQr("x".repeat(n)).lado, lado, String(n)); // o limite de cada versão no padrão
+});
+test("QrCode: quatro módulos de margem, e o conteúdo não aparece no HTML nem no erro", () => {
+  const html = desenha("QrCode", { value: "exemplo-que-nao-se-mostra", label: "Código do convite" });
+  assert.match(html, /viewBox="-4 -4 33 33" width="217"/); assert.match(html, /role="img" aria-label="Código do convite"/); assert.doesNotMatch(html, /exemplo-que/);
+  assert.throws(() => desenhaQr("segredo".repeat(400)), (e) => e instanceof RangeError && !/segredo/.test(e.message));
 });

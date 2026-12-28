@@ -1022,6 +1022,35 @@ export type ActionButtonProps = Omit<ComponentPropsWithRef<"button">, "type" | "
 };
 export declare function ActionButton(props: ActionButtonProps): JSX.Element;
 
+// ---- Notice
+export type NoticeTone = "neutral" | "success" | "warning" | "danger";
+export type NoticeProps = Omit<ComponentPropsWithoutRef<"div">, "role"> & {
+    /** Neutro conta, sucesso confirma, atenção pede cuidado, perigo é o que não deu certo */
+    tone?: NoticeTone;
+    /** Sem ele, o do tom: certo ou alerta. No neutro, nenhum. `null` tira o ícone */
+    icon?: IconName | ReactElement | null;
+    /** Um botão ou mais, embaixo da frase */
+    action?: ReactNode;
+    /** Uma frase pequena, depois dos botões */
+    note?: ReactNode;
+    /** Como o leitor de tela recebe a frase quando ela aparece: na hora, na vez dela ou só ao chegar nela. Sem ele: perigo na hora, sucesso na vez dela, os outros `off` */
+    live?: "assertive" | "polite" | "off";
+    /** A frase: o que houve e o que fazer */
+    children: ReactNode;
+};
+export declare function Notice(props: NoticeProps): JSX.Element;
+
+// ---- QrCode
+export type QrCodeProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "aria-label"> & {
+    /** O que a câmera lê. Até 2331 bytes. Não sai do aparelho */
+    value: string;
+    /** O nome para o leitor de tela: para que serve o código. Nunca o conteúdo dele */
+    label: string;
+    /** O lado do código, sem a margem clara, em px. Padrão: 164 */
+    size?: number;
+};
+export declare function QrCode(props: QrCodeProps): JSX.Element;
+
 // ---- FeatureGrid
 export type FeatureGridItem = { id?: string | number; label: string; icon?: IconName | ReactElement; /** Um dos principais: vai em cima, no azulejo grande */ main?: boolean };
 export type FeatureGridProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "aria-label"> & {
