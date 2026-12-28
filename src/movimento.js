@@ -1,6 +1,7 @@
 // Movimento do que sai e do que troca. Os itens do affectUI tiram menus, dicas e etiquetas da tela de uma vez, e trocam o
 // ícone de um botão num piscar. Aqui um observador só cuida disso: quem saiu deixa uma cópia sem uso, que some aos poucos.
 import { useLayoutEffect, useRef } from "react";
+import { ladoDaTroca, trocaPagina } from "./pagina.js";
 
 export const quieto = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const anima = (el, quadros, opcoes) => (typeof el?.animate === "function" ? el.animate(quadros, opcoes) : null);
@@ -11,6 +12,8 @@ const SAI = "cubic-bezier(0.4, 0, 0.7, 0.4)", CHEGA = "cubic-bezier(0.22, 1, 0.3
 // para onde a peça volta: na direção de quem a abriu
 // onde uma tela dá lugar a outra
 const TELA = ".ob-app, .ob-shell, .ob-shell__detail";
+// o que fica por cima da página, ou não é página, e por isso não anda com ela
+const FORA = FLUTUA + ", " + FOLHA + ", " + ETAPA + ", .ob-tabbar, .ob-doca, .ob-aba-grande, .ui-dlgc, style, script";
 const VOLTA = { top: "0 4px", bottom: "0 -4px", left: "4px 0", right: "-4px 0" };
 
 // a rolagem se perde quando o elemento sai da página: guarda a última de cada um
@@ -75,8 +78,22 @@ function saiEtiqueta(no, pai, depois) {
 
 const chega = (el) => anima(el, el.matches(".ob-topo, .ob-appbar") ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: "0 12px" }, { opacity: 1, translate: "0 0" }], { duration: 320, easing: CHEGA });
 
+const pagina = (no) => no.nodeType === 1 && !no.hasAttribute("data-copia") && !no.matches(FORA);
+// outra aba da barra de baixo, outra página: as que andaram de lado não sobem também
+function troca(registros) {
+  const andaram = new Set();
+  for (const app of new Set(registros.filter((r) => r.type === "childList" && r.target.isConnected && r.target.matches?.(".ob-app:not([data-copia])")).map((r) => r.target))) {
+    const daqui = registros.filter((r) => r.target === app), entrou = new Set(daqui.flatMap((r) => [...r.addedNodes]));
+    const saem = daqui.flatMap((r) => [...r.removedNodes]).filter((no) => pagina(no) && !no.isConnected && !entrou.has(no)), entram = [...entrou].filter((no) => pagina(no) && no.parentNode === app);
+    const lado = saem.length && entram.length && typeof app.animate === "function" ? ladoDaTroca(app, registros) : 0;
+    if (lado) { trocaPagina(app, lado, saem, entram, copia); andaram.add(app); }
+  }
+  return andaram;
+}
+
 function observa(registros) {
   if (quieto()) return;
+  const andaram = troca(registros);
   const saiu = new Set(registros.filter((r) => [...r.removedNodes].some((n) => n.nodeType === 1 && !n.matches(FLUTUA + ", " + FOLHA) && !n.hasAttribute("data-copia"))).map((r) => r.target));
   const direto = registros.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1 && n.matches(".ui-tipc[data-instant]")));
   for (const r of registros) {
@@ -84,10 +101,10 @@ function observa(registros) {
     if (!pai.isConnected) continue;
     // outro item escolhido na lista: o detalhe chega de novo
     if (r.type === "attributes") {
-      if (pai.getAttribute("aria-selected") === "true" && r.oldValue !== "true" && pai.matches(".ob-item")) for (const x of pai.closest(".ob-shell")?.querySelector(".ob-shell__detail")?.children ?? []) if (!x.getAnimations?.().length) chega(x);
+      if (r.attributeName === "aria-selected" && pai.getAttribute("aria-selected") === "true" && r.oldValue !== "true" && pai.matches(".ob-item")) for (const x of pai.closest(".ob-shell")?.querySelector(".ob-shell__detail")?.children ?? []) if (!x.getAnimations?.().length) chega(x);
       continue;
     }
-    if (saiu.has(pai) && pai.matches?.(TELA)) for (const no of r.addedNodes) if (no.nodeType === 1 && no.isConnected && !no.hasAttribute("data-copia") && !no.matches(FLUTUA + ", " + FOLHA + ", .ob-tabbar, .ui-dlgc, style, script")) chega(no);
+    if (saiu.has(pai) && !andaram.has(pai) && pai.matches?.(TELA)) for (const no of r.addedNodes) if (no.nodeType === 1 && no.isConnected && !no.hasAttribute("data-copia") && !no.matches(FLUTUA + ", " + FOLHA + ", .ob-tabbar, .ui-dlgc, style, script")) chega(no);
     for (const no of r.removedNodes) {
       if (no.nodeType !== 1 || no.isConnected || no.hasAttribute("data-copia")) continue;
       if (no.matches(FLUTUA)) { if (!(direto && no.matches(".ui-tipc"))) saiFlutuante(no, pai); }
@@ -106,7 +123,7 @@ function observa(registros) {
 }
 if (typeof MutationObserver === "function" && typeof document === "object" && !globalThis.__obMovimento) {
   globalThis.__obMovimento = new MutationObserver(observa);
-  globalThis.__obMovimento.observe(document, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["aria-selected"] });
+  globalThis.__obMovimento.observe(document, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["aria-selected", "aria-current"] });
   document.addEventListener("scroll", (e) => { if (e.target !== document) rolagem.set(e.target, e.target.scrollTop); }, { capture: true, passive: true });
 }
 

@@ -2,12 +2,14 @@
 /*! Blipen UI | Copyright (c) 2026 Blipen | MIT License with Commons Clause: see LICENSE */
 // Gerado por `npm run build` na blipen-ui. Não edite aqui.
 import { useLayoutEffect, useRef } from "react";
+import { ladoDaTroca, trocaPagina } from "../interno/pagina.mjs";
 export const quieto = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const anima = (el, quadros, opcoes) => typeof el?.animate === "function" ? el.animate(quadros, opcoes) : null;
 const FLUTUA = ".ui-dmc__panel, .ui-popc, .ui-tipc, .ui-bcrc__menu, .ob-menu, .ob-prompt";
 const FOLHA = ".ob-sheet, .ob-scrim", ETAPA = ".ob-etapa";
 const SAI = "cubic-bezier(0.4, 0, 0.7, 0.4)", CHEGA = "cubic-bezier(0.22, 1, 0.36, 1)";
 const TELA = ".ob-app, .ob-shell, .ob-shell__detail";
+const FORA = FLUTUA + ", " + FOLHA + ", " + ETAPA + ", .ob-tabbar, .ob-doca, .ob-aba-grande, .ui-dlgc, style, script";
 const VOLTA = { top: "0 4px", bottom: "0 -4px", left: "4px 0", right: "-4px 0" };
 const rolagem = /* @__PURE__ */ new WeakMap();
 function copia(no) {
@@ -73,20 +75,35 @@ function saiEtiqueta(no, pai, depois) {
   tira(c, [{ width: largura + "px", opacity: 1, scale: 1 }, { opacity: 0, offset: 0.6 }, { width: "0px", paddingInline: "0px", marginInlineEnd: -vao + "px", opacity: 0, scale: 0.9 }], 220);
 }
 const chega = (el) => anima(el, el.matches(".ob-topo, .ob-appbar") ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: "0 12px" }, { opacity: 1, translate: "0 0" }], { duration: 320, easing: CHEGA });
+const pagina = (no) => no.nodeType === 1 && !no.hasAttribute("data-copia") && !no.matches(FORA);
+function troca(registros) {
+  const andaram = /* @__PURE__ */ new Set();
+  for (const app of new Set(registros.filter((r) => r.type === "childList" && r.target.isConnected && r.target.matches?.(".ob-app:not([data-copia])")).map((r) => r.target))) {
+    const daqui = registros.filter((r) => r.target === app), entrou = new Set(daqui.flatMap((r) => [...r.addedNodes]));
+    const saem = daqui.flatMap((r) => [...r.removedNodes]).filter((no) => pagina(no) && !no.isConnected && !entrou.has(no)), entram = [...entrou].filter((no) => pagina(no) && no.parentNode === app);
+    const lado = saem.length && entram.length && typeof app.animate === "function" ? ladoDaTroca(app, registros) : 0;
+    if (lado) {
+      trocaPagina(app, lado, saem, entram, copia);
+      andaram.add(app);
+    }
+  }
+  return andaram;
+}
 function observa(registros) {
   if (quieto()) return;
+  const andaram = troca(registros);
   const saiu = new Set(registros.filter((r) => [...r.removedNodes].some((n) => n.nodeType === 1 && !n.matches(FLUTUA + ", " + FOLHA) && !n.hasAttribute("data-copia"))).map((r) => r.target));
   const direto = registros.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1 && n.matches(".ui-tipc[data-instant]")));
   for (const r of registros) {
     const pai = r.target;
     if (!pai.isConnected) continue;
     if (r.type === "attributes") {
-      if (pai.getAttribute("aria-selected") === "true" && r.oldValue !== "true" && pai.matches(".ob-item")) {
+      if (r.attributeName === "aria-selected" && pai.getAttribute("aria-selected") === "true" && r.oldValue !== "true" && pai.matches(".ob-item")) {
         for (const x of pai.closest(".ob-shell")?.querySelector(".ob-shell__detail")?.children ?? []) if (!x.getAnimations?.().length) chega(x);
       }
       continue;
     }
-    if (saiu.has(pai) && pai.matches?.(TELA)) {
+    if (saiu.has(pai) && !andaram.has(pai) && pai.matches?.(TELA)) {
       for (const no of r.addedNodes) if (no.nodeType === 1 && no.isConnected && !no.hasAttribute("data-copia") && !no.matches(FLUTUA + ", " + FOLHA + ", .ob-tabbar, .ui-dlgc, style, script")) chega(no);
     }
     for (const no of r.removedNodes) {
@@ -107,7 +124,7 @@ function observa(registros) {
 }
 if (typeof MutationObserver === "function" && typeof document === "object" && !globalThis.__obMovimento) {
   globalThis.__obMovimento = new MutationObserver(observa);
-  globalThis.__obMovimento.observe(document, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["aria-selected"] });
+  globalThis.__obMovimento.observe(document, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["aria-selected", "aria-current"] });
   document.addEventListener("scroll", (e) => {
     if (e.target !== document) rolagem.set(e.target, e.target.scrollTop);
   }, { capture: true, passive: true });
@@ -133,14 +150,14 @@ export function trocaTema(muda, origem = document.activeElement) {
     }
   };
   setTimeout(uma, 200);
-  const pagina = document.documentElement, r = origem && origem !== document.body && origem !== pagina ? origem.getBoundingClientRect() : null;
+  const pagina2 = document.documentElement, r = origem && origem !== document.body && origem !== pagina2 ? origem.getBoundingClientRect() : null;
   if (r?.width) {
     const x = r.left + r.width / 2, y = r.top + r.height / 2;
-    pagina.style.setProperty("--theme-x", x + "px");
-    pagina.style.setProperty("--theme-y", y + "px");
-    pagina.style.setProperty("--theme-r", Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + "px");
-    pagina.dataset.themeCircling = "";
-  } else delete pagina.dataset.themeCircling;
+    pagina2.style.setProperty("--theme-x", x + "px");
+    pagina2.style.setProperty("--theme-y", y + "px");
+    pagina2.style.setProperty("--theme-r", Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + "px");
+    pagina2.dataset.themeCircling = "";
+  } else delete pagina2.dataset.themeCircling;
   const v = document.startViewTransition(() => {
     uma();
     return new Promise((r2) => setTimeout(r2, 30));
@@ -148,7 +165,7 @@ export function trocaTema(muda, origem = document.activeElement) {
   const minha = trocaTema.vez = v;
   v.finished.catch(() => {
   }).finally(() => {
-    if (trocaTema.vez === minha) delete pagina.dataset.themeCircling;
+    if (trocaTema.vez === minha) delete pagina2.dataset.themeCircling;
   });
   for (const p of [v.ready, v.finished, v.updateCallbackDone]) p.catch(() => {
   });

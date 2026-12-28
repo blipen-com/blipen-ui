@@ -197,7 +197,7 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `Select` | Abre por cima de tudo, inclusive da `TabBar`. O botão voltar do Android fecha. Não há `name`, `required`, `id` nem `ref` |
 | `Separator` | É sempre decorativo: não há `decorative` |
 | `StepDialog` | Na versão React é só CSS. Aqui é um componente: veja abaixo |
-| `TabItem` | Fica dentro de `TabBar`, que na versão React é só CSS |
+| `TabItem` | Fica dentro de `TabBar`, que na versão React é só CSS. A página ainda não desliza de lado ao trocar de aba: quem troca a tela é a navegação do app |
 | `TagInput` | `sameTag(a, b)` diz quando duas são a mesma. `onDraftChange(texto)` avisa o que está escrito e ainda não virou etiqueta: quem salva sem tirar o foco do campo precisa disso. A etiqueta tirada sai na hora, sem encolher, e a caixa cresce com elas, sem rolar por dentro |
 | `TextArea` | Cresce até `maxRows` e depois rola. O botão de mais espaço é o mesmo. A pessoa não puxa o canto |
 | `TextField` | No Android, sem foco, mostra o começo de um texto que não cabe. Os três `size` têm 50 de altura, como na versão React em tela de toque. `type="password"` volta a ocultar quando o campo perde o foco ou o app sai da tela |

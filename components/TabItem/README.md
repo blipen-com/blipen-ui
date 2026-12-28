@@ -10,5 +10,18 @@ Você fornece o ícone (o nome de um da biblioteca ou o seu desenho), o nome e, 
 - As abas têm a mesma largura. Em tela estreita, a de nome comprido cresce o que precisa, para nenhum nome ser cortado.
 - **Letra grande:** o nome não cresce. Segurar a aba mostra o ícone e o nome em tamanho grande. Quem cuida disso é `src/aba.js`.
 - No computador, use `NavItem`.
-- Ao trocar de aba, o sulco desliza até a nova.
+- Ao trocar de aba, o sulco desliza até a nova e a página vai junto, de lado: a nova entra pelo lado da aba tocada e a anterior sai pelo outro. A barra fica parada. Tocar em outra aba no meio do caminho continua de onde a página está.
+- **Para a página deslizar,** ponha a barra e a página dentro da mesma `.ob-app` e dê à página uma `key` por aba, para ela ser outra a cada troca:
+
+```jsx
+<div className="ob-app">
+  <Fragment key={aba}>
+    <header className="ob-appbar ob-appbar--large">…</header>
+    <div className="ob-app__body">…</div>
+  </Fragment>
+  <nav className="ob-tabbar" aria-label="Abas">…</nav>
+</div>
+```
+
+- Não há nada para ligar: quem cuida disso é `src/pagina.js`, e a página que sai é uma cópia sem uso, escondida do leitor de tela. Vale também para a `DockBar`. Com `prefers-reduced-motion`, a troca é na hora.
 - Com um botão de criar ao lado: `DockBar`.

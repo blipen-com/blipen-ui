@@ -7,7 +7,23 @@ P.Dialog = [420, T`mount(<div style={{ position: "relative", height: 420 }}><Dia
 P.ScrollArea = [260, T`mount(<div className="ob-card ob-card--well" style={{ width: 360, padding: 12, borderRadius: 28 }}><ScrollArea type="always" fade maxHeight={180} aria-label="Versões"><div className="col" style={{ padding: "4px 18px 4px 10px", gap: 14 }}>
   {["hoje", "há 3 dias", "há 2 semanas", "há 1 mês", "há 3 meses", "há 6 meses", "há 1 ano"].map((q, i) => <div key={q} className="row" style={{ justifyContent: "space-between" }}><span>{"Versão " + (7 - i)}</span><span className="ob-muted">{q}</span></div>)}
 </div></ScrollArea></div>);`];
-P.TabItem = [140, T`mount(<div className="ob-touch" style={{ width: 340 }}><nav className="ob-tabbar" aria-label="Abas"><TabItem icon="all" label="Início" current /><TabItem icon="people" label="Pessoas" badge="4" /><TabItem icon="settings" label="Ajustes" /></nav></div>);`];
+P.TabItem = [560, T`const ABAS = [["inicio", "all", "Início"], ["pessoas", "people", "Pessoas", 4], ["ajustes", "settings", "Ajustes"]];
+const PAGINAS = {
+  inicio: [["note", "Lista de compras", "Hoje, 09:12"], ["clock", "Viagem de julho", "Ontem"], ["note", "Reforma da sala", "Segunda"], ["clock", "Aniversário da Lia", "12 de janeiro"]],
+  pessoas: [["people", "Marina Costa", "Quer entrar"], ["people", "Rafael Lima", "Quer entrar"], ["people", "Bia Nunes", "Pode editar"]],
+  ajustes: [["bell", "Avisos", "Ligados"], ["globe", "Idioma", "Português"], ["moon", "Tema", "O do sistema"]],
+};
+function Demo() {
+  const [aba, setAba] = React.useState("inicio");
+  return <div className="ob-touch" style={{ maxWidth: 340, height: 512, borderRadius: 40, overflow: "hidden", boxShadow: "var(--shadow-raised-lg)" }}><div className="ob-app">
+    <Fragment key={aba}>
+      <header className="ob-appbar ob-appbar--large" style={{ paddingTop: 18 }}><h2 className="ob-appbar__title" style={{ margin: 0 }}>{ABAS.find((a) => a[0] === aba)[2]}</h2></header>
+      <div className="ob-app__body"><div className="col" style={{ gap: 14, padding: "10px 4px" }}>{PAGINAS[aba].map(([icone, nome, apoio]) => <div key={nome} className="row" style={{ flexWrap: "nowrap", padding: "12px 16px", borderRadius: 22, boxShadow: "var(--shadow-raised-sm)" }}><Icon name={icone} size={20} /><div style={{ fontSize: 15, fontWeight: 500 }}>{nome}<div className="ob-muted" style={{ fontSize: 13, fontWeight: 400 }}>{apoio}</div></div></div>)}</div></div>
+    </Fragment>
+    <nav className="ob-tabbar" aria-label="Abas">{ABAS.map(([id, icone, nome, conta]) => <TabItem key={id} icon={icone} label={nome} badge={conta} current={id === aba} onClick={() => setAba(id)} />)}</nav>
+  </div></div>;
+}
+mount(<Demo />);`];
 P.StepDialog = [620, T`mount(<div className="ob" style={{ position: "relative", height: 560, borderRadius: 24, overflow: "hidden", display: "flex", flexDirection: "column", background: "var(--color-page)" }}><div className="ob ob-etapa"><div className="ob-scrim"></div><div className="ob-etapa__rola"><div className="ob-step" role="dialog" aria-modal="true" aria-label="Confirme seu e-mail">
   <div className="col" style={{ gap: 6 }}><h2 className="text-heading" style={{ margin: 0 }}>Confirme seu e-mail</h2><p className="ob-muted" style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>Enviamos um código de seis dígitos.</p></div>
   <TextField label="Código" /><div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}><Button variant="secondary">Voltar</Button><Button>Continuar</Button></div>
@@ -326,7 +342,7 @@ mount(<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minm
 P.ColorPicker = [380, T`${TRACO}mount(<div ${LARGO}><div style={{ maxWidth: 260 }}><ColorPicker label="Cor da categoria" icon={${COMIDA}} /></div><div style={{ maxWidth: 260 }}><ColorPicker label="Cor da conta" icon={${CASA}} defaultValue="#3654D9" /></div></div>);`];
 const modelo = fs.readFileSync(path.join(raiz, "components/Button/preview.html"), "utf8"), ini = modelo.indexOf("var h = React.createElement");
 for (const [nome, [altura, fonte]] of Object.entries(P)) {
-  const usa = [...new Set([...fonte.matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]))].filter((n) => n !== "Demo").concat(nome === "LocaleRoot" ? ["useLocale", "setLocale"] : []);
+  const usa = [...new Set([...fonte.matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]))].filter((n) => n !== "Demo" && n !== "Fragment").concat(nome === "LocaleRoot" ? ["useLocale", "setLocale"] : []);
   const js = esbuild.transformSync(`var h = React.createElement, Fragment = React.Fragment;\nvar { ${usa.join(", ")} } = window.BlipenUI;\nfunction mount(el) { ReactDOM.createRoot(document.getElementById("root")).render(el); }\n${fonte}`, { loader: "jsx", jsxFactory: "h", jsxFragment: "Fragment" }).code;
   fs.writeFileSync(path.join(raiz, "components", nome, "preview.html"), modelo.slice(0, ini).replace(/group="[^"]*" height=\d+/, (m) => m.replace(/height=\d+/, "height=" + altura)).replace("<title>Button", "<title>" + nome) + js + "</script>\n</body>\n</html>\n");
 }
