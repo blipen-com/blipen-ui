@@ -16,7 +16,7 @@ export function ladoDaTroca(app, registros) {
   if (de < 0 || para < 0) return 0;
   return Math.sign(para - de) * (getComputedStyle(app).direction === "rtl" ? -1 : 1);
 }
-export function trocaPagina(app, lado, saem, entram, copia) {
+export function trocaPagina(app, lado, registros, saem, entram, copia) {
   const largura = app.clientWidth, antes = fitas.get(app);
   const x = antes ? antes.de * (1 - (antes.anda.effect.getComputedTiming().progress ?? 1)) : 0, de = x + lado * largura;
   const fita = [];
@@ -29,11 +29,15 @@ export function trocaPagina(app, lado, saem, entram, copia) {
   el.setAttribute("aria-hidden", "true");
   el.setAttribute("data-copia", "");
   el.inert = true;
+  for (const r of registros.filter((r2) => r2.type === "attributes" && r2.target === app).reverse()) {
+    if (r.oldValue === null) el.removeAttribute(r.attributeName);
+    else el.setAttribute(r.attributeName, r.oldValue);
+  }
   for (const nome of HERDA) if (estilo.getPropertyValue(nome)) el.style.setProperty(nome, estilo.getPropertyValue(nome));
   const copias = saem.map(copia), vao = copia([...app.children].find(temBarra));
   vao.style.visibility = "hidden";
   el.append(...copias, vao);
-  app.prepend(el);
+  app.append(el);
   for (const c of copias) c.rolar();
   fita.push({ el, casa: -lado });
   const quadros = (casa) => [{ translate: de + casa * largura + "px 0" }, { translate: casa * largura + "px 0" }];

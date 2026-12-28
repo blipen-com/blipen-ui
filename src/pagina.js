@@ -20,8 +20,11 @@ export function ladoDaTroca(app, registros) {
   return Math.sign(para - de) * (getComputedStyle(app).direction === "rtl" ? -1 : 1);
 }
 
-/** `saem` e `entram` são os filhos de `app` que mudaram. `copia` faz a cópia sem uso de quem saiu. */
-export function trocaPagina(app, lado, saem, entram, copia) {
+/**
+ * `saem` e `entram` são os filhos de `app` que mudaram. `copia` faz a cópia sem uso de quem saiu. Os `registros` dizem como a
+ * moldura estava antes: quem troca de aba costuma soltar o topo (`data-rolou`) no mesmo instante.
+ */
+export function trocaPagina(app, lado, registros, saem, entram, copia) {
   const largura = app.clientWidth, antes = fitas.get(app);
   // onde a página que sai estava na tela, e as que ainda iam embora
   const x = antes ? antes.de * (1 - (antes.anda.effect.getComputedTiming().progress ?? 1)) : 0, de = x + lado * largura;
@@ -35,11 +38,12 @@ export function trocaPagina(app, lado, saem, entram, copia) {
   const el = app.cloneNode(false), estilo = getComputedStyle(app);
   el.removeAttribute("id");
   el.setAttribute("aria-hidden", "true"); el.setAttribute("data-copia", ""); el.inert = true;
+  for (const r of registros.filter((r) => r.type === "attributes" && r.target === app).reverse()) { if (r.oldValue === null) el.removeAttribute(r.attributeName); else el.setAttribute(r.attributeName, r.oldValue); }
   for (const nome of HERDA) if (estilo.getPropertyValue(nome)) el.style.setProperty(nome, estilo.getPropertyValue(nome));
   const copias = saem.map(copia), vao = copia([...app.children].find(temBarra));
   vao.style.visibility = "hidden";
   el.append(...copias, vao);
-  app.prepend(el);
+  app.append(el); // no fim, para quem procura a página na .ob-app achar primeiro a verdadeira
   for (const c of copias) c.rolar();
   fita.push({ el, casa: -lado });
 

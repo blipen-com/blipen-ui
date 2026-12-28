@@ -42,8 +42,8 @@ test("tocar em outra aba no meio do caminho continua de onde a página está", a
   await abre(page);
   const dois = await page.evaluate(() => 0).then(() => toca(page, ["Pessoas"], 60)).then(() => toca(page, ["Ajustes"], 0));
   expect(dois[0].nova).toBeCloseTo(um.nova + 340, -0.5);
-  expect(dois[0].saem.map((s) => s.titulo)).toEqual(["Pessoas", "Início"]);
-  expect(dois[0].saem[0].x).toBeCloseTo(um.nova, -0.5); expect(dois[0].saem[1].x).toBeCloseTo(um.nova - 340, -0.5);
+  expect(dois[0].saem.map((s) => s.titulo)).toEqual(["Início", "Pessoas"]);
+  expect(dois[0].saem[0].x).toBeCloseTo(um.nova - 340, -0.5); expect(dois[0].saem[1].x).toBeCloseTo(um.nova, -0.5);
   // e voltar atrás: a página que ainda ia embora dá o lugar à verdadeira
   await abre(page); await toca(page, ["Pessoas"], 60);
   const [volta] = await toca(page, ["Início"], 0);
@@ -54,6 +54,17 @@ test("no fim, só fica a página nova; tocar na aba aberta não mexe em nada", a
   for (const nome of ["Pessoas", "Ajustes", "Início", "Pessoas"]) await page.getByRole("button", { name: nome }).click();
   await expect(page.locator("[data-copia]")).toHaveCount(0); await expect(app.locator("h2")).toHaveText(["Pessoas"]);
   await page.getByRole("button", { name: "Pessoas" }).click(); await expect(page.locator("[data-copia]")).toHaveCount(0);
+});
+test("a página que sai guarda o topo preso, mesmo que ele se solte no mesmo instante", async ({ page }) => {
+  await abre(page);
+  const [antes, depois] = await page.evaluate(async () => {
+    const app = document.querySelector<HTMLElement>(".ob-app")!; app.dataset.rolou = "sim"; await new Promise((r) => setTimeout(r));
+    app.querySelectorAll<HTMLElement>(".ob-tab")[2].click(); app.dataset.rolou = "nao"; await new Promise((r) => setTimeout(r));
+    return [app.querySelector<HTMLElement>(":scope > [data-copia]")!.dataset.rolou, app.dataset.rolou];
+  });
+  expect([antes, depois]).toEqual(["sim", "nao"]);
+  // quem procura a página na .ob-app acha a verdadeira, não a que sai
+  expect(await page.evaluate(() => document.querySelector(".ob-app .ob-app__body")!.closest("[data-copia]"))).toBeNull();
 });
 test("se o navegador parar a animação, a página nova chega ao lugar mesmo assim", async ({ page }) => {
   await abre(page); expect((await toca(page, ["Pessoas"], 60))[0].nova).toBeGreaterThan(0);

@@ -83,7 +83,7 @@ function troca(registros) {
     const saem = daqui.flatMap((r) => [...r.removedNodes]).filter((no) => pagina(no) && !no.isConnected && !entrou.has(no)), entram = [...entrou].filter((no) => pagina(no) && no.parentNode === app);
     const lado = saem.length && entram.length && typeof app.animate === "function" ? ladoDaTroca(app, registros) : 0;
     if (lado) {
-      trocaPagina(app, lado, saem, entram, copia);
+      trocaPagina(app, lado, registros, saem, entram, copia);
       andaram.add(app);
     }
   }
@@ -124,7 +124,7 @@ function observa(registros) {
 }
 if (typeof MutationObserver === "function" && typeof document === "object" && !globalThis.__obMovimento) {
   globalThis.__obMovimento = new MutationObserver(observa);
-  globalThis.__obMovimento.observe(document, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["aria-selected", "aria-current"] });
+  globalThis.__obMovimento.observe(document, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["aria-selected", "aria-current", "data-rolou"] });
   document.addEventListener("scroll", (e) => {
     if (e.target !== document) rolagem.set(e.target, e.target.scrollTop);
   }, { capture: true, passive: true });
