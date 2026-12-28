@@ -40,6 +40,7 @@ export { IconButton } from "./pecas/IconButton.mjs";
 export { ItemMark } from "./pecas/ItemMark.mjs";
 export { Kbd } from "./pecas/Kbd.mjs";
 export { Keypad } from "./pecas/Keypad.mjs";
+export { LoadMore } from "./pecas/LoadMore.mjs";
 export { Loading } from "./pecas/Loading.mjs";
 export { LocaleRoot } from "./pecas/LocaleRoot.mjs";
 export { NavItem } from "./pecas/NavItem.mjs";

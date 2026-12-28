@@ -1932,6 +1932,18 @@ html:not([data-ponteiro]) .ob-arco__campo:focus-visible + .ob-arco__disco .ob-ar
 .ob-leitor__pe { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 @media (prefers-reduced-motion: reduce) { .ob-leitor__varre, .ob-leitor__ok { animation: none; } .ob-leitor__varre { inset-block: 50% auto; } }
 
+/* ---------- LoadMore: a conta e o botão, no fim da lista ---------- */
+.ob-mais { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; font-size: 14px; line-height: 20px; }
+.ob-mais[data-so] { justify-content: flex-end; } /* sem conta, o botão fica no mesmo lado */
+.ob-mais > p { margin: 0; }
+.ob-mais__conta { border-radius: var(--radius-sm); color: var(--color-muted); }
+.ob-mais__falha { display: flex; align-items: flex-start; gap: 8px; min-width: 0; color: var(--color-danger); }
+.ob-mais__falha > svg { flex: none; margin-top: 2px; }
+.ob-mais__falha > span { min-width: 0; overflow-wrap: anywhere; }
+/* para o dedo, o botão cresce: ninguém precisa escolher o tamanho */
+@media (pointer: coarse) { .ob.ob .ob-mais > .ui-buttonc.ui-buttonc, .ob-mais > .ui-buttonc.ui-buttonc { --h: var(--control-lg); --px: 20px; } }
+.ob.ob-touch .ob-mais > .ui-buttonc.ui-buttonc.ui-buttonc { --h: 52px; --px: 20px; }
+
 /* ---------- QrCode: a placa clara no sulco ---------- */
 /* A cor é do objeto, e não do tema: um código claro sobre escuro muita câmera não lê. */
 .ob-qr { --placa: #f3f1ed; --tinta: #24262b; box-sizing: border-box; width: fit-content; max-width: 100%; padding: 12px; border-radius: var(--radius-2xl); box-shadow: var(--shadow-inset); }

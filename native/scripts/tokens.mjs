@@ -991,6 +991,12 @@ function mistura(valor, tema) {
     entre: n('.ob-notice__corpo', 'gap'), entreBotoes: n('.ob-notice__acao', 'gap'), nota: doTexto(nota),
   };
 
+  // LoadMore
+  usa('.ob-mais__conta', 'color', 'var(--color-muted)', 'LoadMore');
+  usa('.ob-mais__falha', 'color', 'var(--color-danger)', 'LoadMore');
+  if (n('.ob.ob-touch .ob-mais > .ui-buttonc.ui-buttonc.ui-buttonc', '--h') !== pecas.Button.lg.altura) falha('O botão do LoadMore no toque não é mais o grande. Ajuste native/src/pecas.');
+  pecas.LoadMore = { ...doTexto('.ob-mais'), vao: n('.ob-mais', 'gap'), vaoDoIcone: n('.ob-mais__falha', 'gap'), icone: acha(le('src/mais.jsx'), /nome="alert" size=\{(\d+)\}/, 'o ícone do LoadMore')[0] };
+
   // QrCode. A cor da placa é do objeto, e não do tema. O desenho do código é o mesmo arquivo da versão React.
   usa('.ob-qr', 'box-shadow', 'var(--shadow-inset)', 'QrCode');
   usa('.ob-qr > svg', 'box-shadow', 'var(--shadow-knob)', 'QrCode');

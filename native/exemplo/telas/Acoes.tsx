@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { View } from 'react-native';
 
-import { Acoes as Linhas, Badge, BlipenMark, Button, Dial, Icon, IconButton, iconNames, ItemMark, NavItem, Avatar, Separator, Spinner, EmptyState, Notice, ProgressBar, QrCode } from '../src/blipen-ui';
+import { Acoes as Linhas, Badge, BlipenMark, Button, Dial, Icon, IconButton, iconNames, ItemMark, NavItem, Avatar, Separator, Spinner, EmptyState, LoadMore, Notice, ProgressBar, QrCode, Texto } from '../src/blipen-ui';
 import { Quadro } from './Quadro';
 
 export function Acoes() {
@@ -91,6 +92,12 @@ export function Acoes() {
         <Notice tone="warning" action={<Button variant="secondary">Baixar uma cópia</Button>} note="A cópia leva menos de um minuto.">O arquivo sai do ar em três dias.</Notice>
         <Notice tone="danger" action={<Button variant="secondary">Tentar de novo</Button>}>Não deu para enviar. Confira a conexão e tente de novo.</Notice>
       </Quadro>
+      <Quadro nome="LoadMore">
+        <Partes total={8} />
+        <Partes total={8} comConta={false} />
+        <Partes total={8} falhas={1} />
+        <Partes total={3} />
+      </Quadro>
       <Quadro nome="QrCode">
         <QrCode value="https://exemplo.com/convite/AB12-CD34" label="Código do convite" />
       </Quadro>
@@ -101,5 +108,25 @@ export function Acoes() {
         {iconNames.map((nome) => <Icon key={nome} name={nome} size={20} color="ink" />)}
       </Quadro>
     </>
+  );
+}
+
+/** Uma lista de mentira, de três em três. As primeiras `falhas` buscas não dão certo. */
+function Partes({ total, comConta = true, falhas = 0 }: { total: number; comConta?: boolean; falhas?: number }) {
+  const [n, setN] = useState(3);
+  const faltam = useRef(falhas);
+  const busca = async () => {
+    await new Promise((ok) => setTimeout(ok, 1500));
+    if (faltam.current > 0) {
+      faltam.current -= 1;
+      throw new Error('sem conexão');
+    }
+    setN((x) => Math.min(total, x + 3));
+  };
+  return (
+    <View style={{ gap: 16 }}>
+      <Texto medidas={{ fontSize: 14, lineHeight: 24 }}>{Array.from({ length: n }, (_, i) => `Arquivo ${i + 1}`).join('\n')}</Texto>
+      <LoadMore count={n} total={comConta ? total : undefined} hasMore={n < total} onMore={busca} />
+    </View>
   );
 }

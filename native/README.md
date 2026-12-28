@@ -3,7 +3,7 @@
 As peças da Blipen UI para os apps de celular. Têm o mesmo nome, as mesmas propriedades e o mesmo desenho da versão React.
 As cores, as medidas, as sombras, os ícones e os textos vêm dos mesmos arquivos dela, por script.
 
-Hoje há 49 das 87 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
+Hoje há 50 das 88 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
 
 - [Pôr em um app](#pôr-em-um-app)
 - [Usar](#usar): tema, idiomas, funções do app
@@ -188,6 +188,7 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `ItemMark` | `parada`: em uma lista longa, sem cor animada. `color`: a cor do ícone ou da inicial |
 | `NavItem` | Cada linha é uma peça solta, como na versão React no celular, e o sulco não desliza de uma para outra. Ponha as linhas dentro de `Acoes`. `count` aceita um texto. Com letra maior que a comum, o que não cabe quebra |
 | `LocaleRoot` | Ao trocar o idioma, refaz os textos sem desmontar a tela. O que já foi digitado fica |
+| `LoadMore` | O botão tem sempre a altura de toque. Os avisos são falados pela peça, no iPhone e no Android. Em uma lista longa (`FlatList`, `FlashList`), ponha-a no rodapé: `ListFooterComponent` |
 | `Notice` | `children` e `note` são texto. No iPhone o aviso é anunciado pela peça, quando aparece ou quando a frase muda |
 | `OtpInput` | Uma caixa de texto só por trás das casas. O código que chega por SMS é sugerido pelo teclado |
 | `PostCard` | O botão do link só aparece com `funcoes.copiar`. Um arquivo com `href` abre pelo sistema; sem ele, chama `onOpenFile`. A foto aberta fica por cima do app inteiro. A tela em volta precisa rolar o campo para cima do teclado: a `Tela` com `escreve` já faz isso |
@@ -370,47 +371,47 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 
 | Peça | Situação | Peça | Situação |
 |---|---|---|---|
-| ActionButton | **Pronta** | NotificationStack | Falta |
-| AlertDialog | Falta | NumberInput | Falta |
-| ArcSlider | Falta | OtpInput | **Pronta** |
-| AskBar | Falta | PeriodPicker | Falta |
-| Avatar | **Pronta** | PermissionDial | Falta |
-| AvatarGroup | Falta | PermissionFlow | Falta |
-| Badge | **Pronta** | PermissionRow | Falta |
-| BlipenMark | **Pronta** | Popover | Falta |
-| Breadcrumb | Falta | PostCard | **Pronta** |
-| Button | **Pronta** | PricingTable | Falta |
-| Calendar | **Pronta** | ProgressBar | **Pronta** |
-| CallPanel | **Pronta** | ProgressTracker | Falta |
-| Card | Falta | QrCode | **Pronta** |
-| CardContent | Falta | RankBars | Falta |
-| CardFooter | Falta | ReorderList | **Pronta** |
-| CardHeader | Falta | RowActions | **Pronta** |
-| Checkbox | **Pronta** | ScrollArea | Falta |
-| CodeBlock | Falta | ScrollSelect | **Pronta** |
-| CodeScanner | **Pronta** | SegmentedControl | **Pronta** |
-| ColorPicker | **Pronta** | Select | **Pronta** |
-| Conversation | **Pronta** | Separator | **Pronta** |
-| DayList | **Pronta** | ShareChart | **Pronta** |
-| DayStrip | **Pronta** | Skeleton | Falta |
-| Dial | **Pronta** | Spinner | **Pronta** |
-| Dialog | Falta | StageFunnel | Falta |
-| DockBar | **Pronta** | StatCard | Falta |
-| DropdownMenu | Falta | StepDialog | **Pronta** |
-| Dropzone | Falta | StepDots | Falta |
-| EmptyState | **Pronta** | Switch | **Pronta** |
-| FeatureGrid | **Pronta** | TabItem | **Pronta** |
-| FileItem | Falta | TagInput | **Pronta** |
-| FileUpload | Falta | TextArea | **Pronta** |
-| FlowChart | **Pronta** | TextField | **Pronta** |
-| FormField | **Pronta** | ThemeSwitch | **Pronta** |
-| GoalGauge | Falta | TimedRequest | **Pronta** |
-| Icon | **Pronta** | TimeRange | **Pronta** |
-| IconButton | **Pronta** | ToggleGroup | Falta |
-| ItemMark | **Pronta** | Tooltip | Falta |
-| Kbd | Falta | TreeView | Falta |
-| Keypad | Falta | TrendChart | Falta |
-| Loading | Falta | VoiceBar | **Pronta** |
+| ActionButton | **Pronta** | Notice | **Pronta** |
+| AlertDialog | Falta | NotificationStack | Falta |
+| ArcSlider | Falta | NumberInput | Falta |
+| AskBar | Falta | OtpInput | **Pronta** |
+| Avatar | **Pronta** | PeriodPicker | Falta |
+| AvatarGroup | Falta | PermissionDial | Falta |
+| Badge | **Pronta** | PermissionFlow | Falta |
+| BlipenMark | **Pronta** | PermissionRow | Falta |
+| Breadcrumb | Falta | Popover | Falta |
+| Button | **Pronta** | PostCard | **Pronta** |
+| Calendar | **Pronta** | PricingTable | Falta |
+| CallPanel | **Pronta** | ProgressBar | **Pronta** |
+| Card | Falta | ProgressTracker | Falta |
+| CardContent | Falta | QrCode | **Pronta** |
+| CardFooter | Falta | RankBars | Falta |
+| CardHeader | Falta | ReorderList | **Pronta** |
+| Checkbox | **Pronta** | RowActions | **Pronta** |
+| CodeBlock | Falta | ScrollArea | Falta |
+| CodeScanner | **Pronta** | ScrollSelect | **Pronta** |
+| ColorPicker | **Pronta** | SegmentedControl | **Pronta** |
+| Conversation | **Pronta** | Select | **Pronta** |
+| DayList | **Pronta** | Separator | **Pronta** |
+| DayStrip | **Pronta** | ShareChart | **Pronta** |
+| Dial | **Pronta** | Skeleton | Falta |
+| Dialog | Falta | Spinner | **Pronta** |
+| DockBar | **Pronta** | StageFunnel | Falta |
+| DropdownMenu | Falta | StatCard | Falta |
+| Dropzone | Falta | StepDialog | **Pronta** |
+| EmptyState | **Pronta** | StepDots | Falta |
+| FeatureGrid | **Pronta** | Switch | **Pronta** |
+| FileItem | Falta | TabItem | **Pronta** |
+| FileUpload | Falta | TagInput | **Pronta** |
+| FlowChart | **Pronta** | TextArea | **Pronta** |
+| FormField | **Pronta** | TextField | **Pronta** |
+| GoalGauge | Falta | ThemeSwitch | **Pronta** |
+| Icon | **Pronta** | TimedRequest | **Pronta** |
+| IconButton | **Pronta** | TimeRange | **Pronta** |
+| ItemMark | **Pronta** | ToggleGroup | Falta |
+| Kbd | Falta | Tooltip | Falta |
+| Keypad | Falta | TreeView | Falta |
+| Loading | Falta | TrendChart | Falta |
+| LoadMore | **Pronta** | VoiceBar | **Pronta** |
 | LocaleRoot | **Pronta** | VoiceDial | **Pronta** |
 | NavItem | **Pronta** | WalletCard | **Pronta** |
-| Notice | **Pronta** |  |  |

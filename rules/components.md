@@ -2,7 +2,7 @@
 
 **English** · [Português](components.pt-BR.md)
 
-**In one sentence:** The 87 components. Focus, errors and progress work the same in all of them.
+**In one sentence:** The 88 components. Focus, errors and progress work the same in all of them.
 
 <!-- table:components -->
 | For | Components |
@@ -15,7 +15,7 @@
 | Numbers and plans | [`StatCard`](../components/StatCard/), [`TrendChart`](../components/TrendChart/), [`GoalGauge`](../components/GoalGauge/), [`RankBars`](../components/RankBars/), [`StageFunnel`](../components/StageFunnel/), [`ShareChart`](../components/ShareChart/), [`FlowChart`](../components/FlowChart/), [`WalletCard`](../components/WalletCard/), [`PricingTable`](../components/PricingTable/), [`FeatureGrid`](../components/FeatureGrid/), [`DayStrip`](../components/DayStrip/) |
 | Overlays | [`Dialog`](../components/Dialog/), [`AlertDialog`](../components/AlertDialog/), [`StepDialog`](../components/StepDialog/), [`DropdownMenu`](../components/DropdownMenu/), [`Popover`](../components/Popover/), [`Tooltip`](../components/Tooltip/) |
 | Navigation | [`NavItem`](../components/NavItem/), [`TabItem`](../components/TabItem/), [`DockBar`](../components/DockBar/), [`TreeView`](../components/TreeView/), [`Breadcrumb`](../components/Breadcrumb/) |
-| Structure | [`Card`](../components/Card/), [`CardHeader`](../components/CardHeader/), [`CardContent`](../components/CardContent/), [`CardFooter`](../components/CardFooter/), [`PostCard`](../components/PostCard/), [`RowActions`](../components/RowActions/), [`DayList`](../components/DayList/), [`Separator`](../components/Separator/), [`ScrollArea`](../components/ScrollArea/), [`Avatar`](../components/Avatar/), [`AvatarGroup`](../components/AvatarGroup/), [`Kbd`](../components/Kbd/), [`CodeBlock`](../components/CodeBlock/), [`QrCode`](../components/QrCode/) |
+| Structure | [`Card`](../components/Card/), [`CardHeader`](../components/CardHeader/), [`CardContent`](../components/CardContent/), [`CardFooter`](../components/CardFooter/), [`PostCard`](../components/PostCard/), [`RowActions`](../components/RowActions/), [`DayList`](../components/DayList/), [`LoadMore`](../components/LoadMore/), [`Separator`](../components/Separator/), [`ScrollArea`](../components/ScrollArea/), [`Avatar`](../components/Avatar/), [`AvatarGroup`](../components/AvatarGroup/), [`Kbd`](../components/Kbd/), [`CodeBlock`](../components/CodeBlock/), [`QrCode`](../components/QrCode/) |
 | Permissions | [`PermissionDial`](../components/PermissionDial/), [`PermissionRow`](../components/PermissionRow/), [`PermissionFlow`](../components/PermissionFlow/) |
 | Base | [`Icon`](../components/Icon/), [`ItemMark`](../components/ItemMark/), [`BlipenMark`](../components/BlipenMark/), [`LocaleRoot`](../components/LocaleRoot/) |
 <!-- /table -->
@@ -36,6 +36,7 @@ Each folder has the documentation, in Portuguese for now, and the preview of the
 - **In a conversation, the relief says who spoke** (`Conversation`). What the person said sits in the groove, on the right; the answer, raised, on the left. No bubble is colored.
 - **The button becomes the answer** (`ActionButton`). An action you do once ends where it began: the button sinks, says how things are now and opens Undo beside it. Do not use a notice for that.
 - **A notice is a groove in the tone of the state** (`Notice`). The icon and the sentence take the color of the state, and the neutral one has no color. Buttons rise from the groove, in the same tone. A confirmation is `color-success`, never `color-warning`.
+- **The rest of a list comes when the person asks** (`LoadMore`). The count says how much is on screen, and the button fetches the next part. The rows stay where they are, and a failure shows right there, next to the button that tries again.
 - **What is only shown sits in the groove, or loose on the base** (`FeatureGrid`, `DayStrip`). Relief is only for what you touch.
 - **Where you drop, only the groove.** The area that receives files is a groove, like a field, with no dashed line and no border. With a file nearby it sinks a little more (`shadow-inset-focus`) and the icon of the round button turns orange; with the file over it, the text changes too.
 - **The bar grows** (`DockBar`). What the + button offers opens inside the tab bar, on the same surface, not in a menu next to it. The groove slides to the tapped option before the bar closes.

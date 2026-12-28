@@ -2,7 +2,7 @@
 
 [English](components.md) · **Português**
 
-**Em uma frase:** As 87 peças. O foco, o erro e o progresso são iguais em todas.
+**Em uma frase:** As 88 peças. O foco, o erro e o progresso são iguais em todas.
 
 <!-- table:components -->
 | Para | Peças |
@@ -15,7 +15,7 @@
 | Números e planos | [`StatCard`](../components/StatCard/), [`TrendChart`](../components/TrendChart/), [`GoalGauge`](../components/GoalGauge/), [`RankBars`](../components/RankBars/), [`StageFunnel`](../components/StageFunnel/), [`ShareChart`](../components/ShareChart/), [`FlowChart`](../components/FlowChart/), [`WalletCard`](../components/WalletCard/), [`PricingTable`](../components/PricingTable/), [`FeatureGrid`](../components/FeatureGrid/), [`DayStrip`](../components/DayStrip/) |
 | Sobreposição | [`Dialog`](../components/Dialog/), [`AlertDialog`](../components/AlertDialog/), [`StepDialog`](../components/StepDialog/), [`DropdownMenu`](../components/DropdownMenu/), [`Popover`](../components/Popover/), [`Tooltip`](../components/Tooltip/) |
 | Navegação | [`NavItem`](../components/NavItem/), [`TabItem`](../components/TabItem/), [`DockBar`](../components/DockBar/), [`TreeView`](../components/TreeView/), [`Breadcrumb`](../components/Breadcrumb/) |
-| Estrutura | [`Card`](../components/Card/), [`CardHeader`](../components/CardHeader/), [`CardContent`](../components/CardContent/), [`CardFooter`](../components/CardFooter/), [`PostCard`](../components/PostCard/), [`RowActions`](../components/RowActions/), [`DayList`](../components/DayList/), [`Separator`](../components/Separator/), [`ScrollArea`](../components/ScrollArea/), [`Avatar`](../components/Avatar/), [`AvatarGroup`](../components/AvatarGroup/), [`Kbd`](../components/Kbd/), [`CodeBlock`](../components/CodeBlock/), [`QrCode`](../components/QrCode/) |
+| Estrutura | [`Card`](../components/Card/), [`CardHeader`](../components/CardHeader/), [`CardContent`](../components/CardContent/), [`CardFooter`](../components/CardFooter/), [`PostCard`](../components/PostCard/), [`RowActions`](../components/RowActions/), [`DayList`](../components/DayList/), [`LoadMore`](../components/LoadMore/), [`Separator`](../components/Separator/), [`ScrollArea`](../components/ScrollArea/), [`Avatar`](../components/Avatar/), [`AvatarGroup`](../components/AvatarGroup/), [`Kbd`](../components/Kbd/), [`CodeBlock`](../components/CodeBlock/), [`QrCode`](../components/QrCode/) |
 | Permissões | [`PermissionDial`](../components/PermissionDial/), [`PermissionRow`](../components/PermissionRow/), [`PermissionFlow`](../components/PermissionFlow/) |
 | Base | [`Icon`](../components/Icon/), [`ItemMark`](../components/ItemMark/), [`BlipenMark`](../components/BlipenMark/), [`LocaleRoot`](../components/LocaleRoot/) |
 <!-- /table -->
@@ -36,6 +36,7 @@ Cada pasta tem a documentação e a prévia da peça.
 - **Na conversa, o relevo diz quem falou** (`Conversation`). O que a pessoa disse fica no sulco, à direita; a resposta, em relevo, à esquerda. Nenhum balão é colorido.
 - **O botão vira a resposta** (`ActionButton`). Uma ação que se faz uma vez termina no lugar onde começou: o botão afunda, diz como as coisas ficaram e abre o Desfazer ao lado. Não use aviso para isso.
 - **Aviso é um sulco no tom do estado** (`Notice`). O ícone e a frase têm a cor do estado, e o neutro não tem cor. Os botões sobem do sulco, com o mesmo tom. Confirmação é `color-success`, nunca `color-warning`.
+- **O resto da lista vem quando a pessoa pede** (`LoadMore`). A conta diz quanto já está na tela, e o botão busca a próxima parte. As linhas não saem do lugar, e a falha aparece ali, junto do botão que tenta de novo.
 - **O que só se mostra fica no fundo, ou solto na base** (`FeatureGrid`, `DayStrip`). Relevo é só para o que se toca.
 - **Onde se solta, só o sulco.** A área que recebe arquivos é um sulco, como um campo, sem linha tracejada nem borda. Com um arquivo por perto ela afunda mais um pouco (`shadow-inset-focus`) e o ícone do botão redondo fica laranja; com ele em cima, o texto também muda.
 - **A barra cresce** (`DockBar`). O que o botão + oferece nasce dentro da barra de abas, na mesma superfície, e não em um menu ao lado. O sulco desliza até a opção tocada antes de a barra se recolher.

@@ -15,7 +15,7 @@ const PECAS = [
   ["Numbers and plans", "Números e planos", "StatCard TrendChart GoalGauge RankBars StageFunnel ShareChart FlowChart WalletCard PricingTable FeatureGrid DayStrip"],
   ["Overlays", "Sobreposição", "Dialog AlertDialog StepDialog DropdownMenu Popover Tooltip"],
   ["Navigation", "Navegação", "NavItem TabItem DockBar TreeView Breadcrumb"],
-  ["Structure", "Estrutura", "Card CardHeader CardContent CardFooter PostCard RowActions DayList Separator ScrollArea Avatar AvatarGroup Kbd CodeBlock QrCode"],
+  ["Structure", "Estrutura", "Card CardHeader CardContent CardFooter PostCard RowActions DayList LoadMore Separator ScrollArea Avatar AvatarGroup Kbd CodeBlock QrCode"],
   ["Permissions", "Permissões", "PermissionDial PermissionRow PermissionFlow"],
   ["Base", "Base", "Icon ItemMark BlipenMark LocaleRoot"],
 ];

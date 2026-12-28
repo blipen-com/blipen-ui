@@ -41,6 +41,7 @@ export { DayStrip } from "./dia.jsx";
 export { ActionButton } from "./acao.jsx";
 export { FeatureGrid } from "./incluido.jsx";
 export { Notice } from "./aviso.jsx";
+export { LoadMore } from "./mais.jsx";
 export { QrCode } from "./codigo.jsx";
 export { PeriodPicker } from "./periodo.jsx";
 export { DockBar } from "./doca.jsx";

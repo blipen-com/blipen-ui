@@ -12,8 +12,8 @@ test("tipos: cada nome exportado tem tipo, e cada tipo tem um nome exportado", (
   assert.deepEqual([...le("types/apoio.d.ts").matchAll(/declare function (\w+)/g)].map((m) => m[1]).sort(), Object.keys(apoio).sort());
 });
 test("tipos: IconName é igual ao conjunto de ícones", () => { assert.deepEqual([.../type IconName = ([^;]*);/.exec(tipos)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort(), [...UI.iconNames].sort()); });
-test("as 87 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
-  assert.equal(PECAS.length, 87);
+test("as 88 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
+  assert.equal(PECAS.length, 88);
   const usos = le("testes/tipos.tsx");
   for (const n of PECAS.filter((x) => x !== "StepDialog")) {
     assert.ok(UI[n], n); assert.match(usos, new RegExp(`^  ${n}: `, "m"));
@@ -293,6 +293,15 @@ test("Notice: o tom dá o ícone e o jeito de anunciar, e só a frase é lida co
   assert.doesNotMatch(de({ tone: "warning" }), /role=/); assert.match(de({ tone: "warning", live: "polite" }), /<p role="status">/);
   assert.doesNotMatch(de({ tone: "danger", icon: null, live: "off" }), /<svg|role=/); assert.match(de({ icon: "history" }), /<svg/);
   assert.match(de({ tone: "danger", action: h("button", null, "Tentar"), note: "Nada mudou" }), /<\/p><div class="ob-notice__acao"><button>Tentar<\/button><\/div><small>Nada mudou<\/small>/);
+});
+test("LoadMore: a conta só aparece quando combina, e os textos vêm no idioma ou do produto", () => {
+  const de = (props, locale) => desenha("LoadMore", { onMore: async () => {}, hasMore: true, count: 50, ...props }, locale);
+  const CONTA = { "pt-BR": ["50 de 1.256", "Ver mais"], en: ["50 of 1,256", "Show more"], es: ["50 de 1256", "Ver más"], fr: ["50 sur 1\u202f256", "Voir plus"], de: ["50 von 1.256", "Mehr anzeigen"], it: ["50 di 1256", "Mostra altro"] };
+  for (const [l, [conta, botao]] of Object.entries(CONTA)) { const html = de({ total: 1256 }, l); assert.ok(html.includes(`<p class="ob-mais__conta">${conta}</p>`), l); assert.ok(html.includes(`>${botao}</span>`), l); }
+  for (const p of [{}, { total: null }, { total: 50 }, { total: 49 }]) { assert.doesNotMatch(de(p), /<p/); assert.match(de(p), /data-so="true"/); }
+  assert.match(de({ hasMore: false, total: 50 }), /<p tabindex="-1" class="ob-mais__conta">50 de 50<\/p><\/div>/i); assert.doesNotMatch(de({ hasMore: false, total: 50 }), /<button/);
+  for (const p of [{}, { total: 56 }]) assert.match(de({ hasMore: false, ...p }), /<p tabindex="-1" class="ob-sr">Fim da lista<\/p><\/div>/i);
+  assert.match(de({ total: 56, label: "Ver mais antigas", countText: (n, t) => `${n}/${t}` }), />50\/56<.*>Ver mais antigas</s); assert.match(de({ hasMore: false, endText: "É só isso" }), />É só isso</);
 });
 // Conferidos com outro gerador, módulo por módulo, nas 40 versões. O resumo guarda o desenho inteiro.
 const { desenhaQr } = await import("../src/qr.js"), resumo = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);

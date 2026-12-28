@@ -259,6 +259,20 @@ P.Notice = [560, T`mount(<div ${LARGO}>
   <Notice tone="warning" action={<Button variant="secondary">Baixar uma cópia</Button>} note="A cópia leva menos de um minuto.">O arquivo sai do ar em três dias.</Notice>
   <Notice tone="danger" action={<><Button variant="secondary">Tentar de novo</Button><Button variant="secondary">Ver detalhes</Button></>}>Não deu para enviar. Confira a conexão e tente de novo.</Notice>
 </div>);`];
+P.LoadMore = [560, T`const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+function Demo({ titulo, total, comConta = true, falhas = 0 }) {
+  const [n, setN] = React.useState(3), faltam = React.useRef(falhas);
+  return <section>
+    <p className="ob-muted" style={{ margin: "0 0 12px", fontSize: 13 }}>{titulo}</p>
+    <div className="ob-card ob-card--well" style={{ padding: "4px 20px", marginBottom: 20 }}>{Array.from({ length: n }, (_, i) => <div key={i} style={{ padding: "12px 0", borderTop: i ? "1px solid var(--color-border)" : 0 }}>{"Arquivo " + (i + 1)}</div>)}</div>
+    <LoadMore count={n} total={comConta ? total : undefined} hasMore={n < total} onMore={async () => {
+      await espera(900);
+      if (faltam.current-- > 0) throw new Error("sem conexão");
+      setN((x) => Math.min(total, x + 3));
+    }} />
+  </section>;
+}
+mount(<div ${LARGO}><Demo titulo="Com a conta" total={8} /><Demo titulo="Sem total conhecido" total={8} comConta={false} /><Demo titulo="A primeira busca falha" total={8} falhas={1} /><Demo titulo="Acabou" total={3} /></div>);`];
 P.QrCode = [300, T`mount(<QrCode value="https://exemplo.com/convite/AB12-CD34" label="Código do convite" />);`];
 /* ---------- As peças para apps ---------- */
 const TRACO = `const desenho = (d) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;\n`;

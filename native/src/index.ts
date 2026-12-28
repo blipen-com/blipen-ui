@@ -48,6 +48,7 @@ export { IconButton, type IconButtonProps } from './pecas/IconButton';
 export { ItemMark, type ItemMarkProps } from './pecas/ItemMark';
 export { LocaleRoot, type LocaleRootProps } from './pecas/LocaleRoot';
 export { Acoes, NavItem, type NavItemProps } from './pecas/NavItem';
+export { LoadMore, type LoadMoreProps } from './pecas/LoadMore';
 export { Notice, type NoticeProps, type NoticeTone } from './pecas/Notice';
 export { OtpInput, type OtpInputProps } from './pecas/OtpInput';
 export { PostCard, type PostCardComment, type PostCardFile, type PostCardPhoto, type PostCardProps } from './pecas/PostCard';

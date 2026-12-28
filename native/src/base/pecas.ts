@@ -1653,6 +1653,13 @@ export const pecas = {
       fontWeight: '400',
     },
   },
+  LoadMore: {
+    fontSize: 14,
+    lineHeight: 20,
+    vao: 12,
+    vaoDoIcone: 8,
+    icone: 16,
+  },
   QrCode: {
     folga: 12,
     raio: 36,

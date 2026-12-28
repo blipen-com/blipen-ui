@@ -1036,6 +1036,31 @@ export type NoticeProps = Omit<ComponentPropsWithoutRef<"div">, "role"> & {
 };
 export declare function Notice(props: NoticeProps): JSX.Element;
 
+// ---- LoadMore
+export type LoadMoreProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & {
+    /** Busca a próxima parte e a põe na lista. A peça espera a promessa; se ela falhar, avisa e deixa tentar de novo */
+    onMore: () => Promise<unknown>;
+    /** Ainda há o que buscar. Sem mais nada, o botão some */
+    hasMore: boolean;
+    /** Quantas linhas estão na tela */
+    count: number;
+    /** Quantas há ao todo, na resposta mais nova. Sem ele, ou se não combina com `count` e `hasMore`, não há conta */
+    total?: number | null;
+    /** O botão. Sem ele, "Ver mais" */
+    label?: string;
+    /** O botão depois de uma falha. Sem ele, "Tentar de novo" */
+    retryLabel?: string;
+    /** O que houve. Uma função recebe o erro. Sem ele, "Não deu para buscar o resto." */
+    errorText?: string | ((error: unknown) => string);
+    /** A conta. Sem ela, "50 de 56" */
+    countText?: (count: number, total: number) => string;
+    /** O que o leitor de tela diz quando chegam linhas. Sem ela, "6 linhas novas" */
+    addedText?: (added: number) => string;
+    /** O que o leitor de tela lê no fim, quando não há conta. Sem ele, "Fim da lista" */
+    endText?: string;
+};
+export declare function LoadMore(props: LoadMoreProps): JSX.Element;
+
 // ---- QrCode
 export type QrCodeProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "aria-label"> & {
     /** O que a câmera lê. Até 2331 bytes. Não sai do aparelho */

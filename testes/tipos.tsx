@@ -1,4 +1,4 @@
-// Confere os tipos das 87 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
+// Confere os tipos das 88 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
 // Cada @ts-expect-error é um uso errado que os tipos têm de recusar.
 import { createRef, type ReactNode } from "react";
 import * as UI from "../dist/blipen-ui.mjs";
@@ -66,6 +66,7 @@ export const PECAS: Record<string, ReactNode> = {
   PricingTable: <UI.PricingTable currency="BRL" plans={[{ id: "a", name: "Pro", icon: "bolt", featured: true, price: { month: 24, year: 19 }, seats: { max: 10 }, features: ["Um"] }, { id: "b", name: "Empresa", priceLabel: "Sob consulta", action: <a href="/vendas">Falar</a> }]} onChoose={async (c) => c.total !== 0} confirmation={{ label: "Abrir", onContinue: (c) => void c.plan }} />,
   ProgressBar: <><UI.ProgressBar label="Enviando" value={null} /><UI.ProgressBar aria-label="Enviando" value={3} max={5} valueText="3 de 5" id="barra" /></>,
   ProgressTracker: <UI.ProgressTracker steps={[{ id: "a", label: "A", done: true }]} />,
+  LoadMore: <><UI.LoadMore onMore={async () => {}} hasMore count={50} /><UI.LoadMore onMore={() => Promise.reject(new Error("rede"))} hasMore={false} count={50} total={56} label="Ver mais antigas" retryLabel="De novo" errorText={(e) => String(e)} countText={(n, total) => `${n.toFixed()}/${total.toFixed()}`} addedText={(n) => `${n} novas`} endText="É só isso" className="m" id="fim" /></>,
   QrCode: <UI.QrCode value="https://exemplo.com" label="Código para abrir o site" size={120} className="q" />,
   RankBars: <UI.RankBars label="Unidades" items={[{ id: 1, label: "Norte", value: 3 }, { id: "b", label: "Sul" }]} format={(n) => n + " mil"} />,
   ReorderList: <UI.ReorderList items={[{ id: 1, label: "Um" }]} onChange={(ids) => ids.map((n) => n.toFixed())} />,
@@ -151,6 +152,8 @@ export const errados = <>
   <UI.Conversation messages={[{ id: 1, text: "Oi" }]} onSend={nada} />
   {/* @ts-expect-error o botão precisa fazer algo */}
   <UI.ActionButton>Adicionar</UI.ActionButton>
+  {/* @ts-expect-error sem promessa, a peça não sabe quando a busca terminou */}
+  <UI.LoadMore onMore={nada} hasMore count={3} />
   {/* @ts-expect-error valor é número */}
   <UI.TrendChart label="Nota" labels={["jan"]} current={["1"]} />
 </>;
