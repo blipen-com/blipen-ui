@@ -8,6 +8,7 @@ Você fornece o ícone (o nome de um da biblioteca ou o seu desenho), o nome e, 
 - A barra (`.ob-tabbar`) flutua sobre a lista: `color-overlay` e `shadow-popover`, como os menus. Não use `shadow-card`: com o mesmo relevo das linhas, ela parece mais uma linha.
 - A aberta afunda inteira: o sulco envolve o ícone e o nome, e os dois ficam em laranja. Com a barra recolhida, só o ícone laranja marca a aberta.
 - As abas têm a mesma largura. Em tela estreita, a de nome comprido cresce o que precisa, para nenhum nome ser cortado.
+- Cinco abas cabem a partir de 320px de tela: a folga dos lados de cada aba é de 2px, e a área de toque fica com pelo menos 52px. Confira os nomes nos seis idiomas nessa largura.
 - **Letra grande:** o nome não cresce. Segurar a aba mostra o ícone e o nome em tamanho grande. Quem cuida disso é `src/aba.js`.
 - No computador, use `NavItem`.
 - Ao trocar de aba, o sulco desliza até a nova e a página vai junto, de lado: a nova entra pelo lado da aba tocada e a anterior sai pelo outro. A barra fica parada. Tocar em outra aba no meio do caminho continua de onde a página está.

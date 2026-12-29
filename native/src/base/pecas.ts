@@ -990,7 +990,7 @@ export const pecas = {
     aba: {
       altura: 52,
       cima: 2,
-      lados: 6,
+      lados: 2,
       vao: 2,
       raio: 22,
       icone: 20,
