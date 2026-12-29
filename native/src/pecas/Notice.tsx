@@ -17,6 +17,12 @@ const TONS: Record<NoticeTone, { fundo: NomeDaCor; texto: NomeDaCor; tinta: Nome
   danger: { fundo: 'dangerSoft', texto: 'danger', tinta: 'danger', icone: 'alert', diz: 'assertive' },
 };
 
+/**
+ * O Android só usa o hífen opcional (U+00AD) com esta propriedade, que também o deixa partir qualquer outra palavra.
+ * Por isso ela só entra no texto que traz um, e em `normal`: `full` parte muito mais.
+ */
+const hifen = (texto: string) => (texto.includes('\u00AD') ? 'normal' : 'none');
+
 export type NoticeProps = {
   /** A frase: o que houve e o que fazer. */
   children: string;
@@ -53,7 +59,7 @@ export function Notice({ children, tone = 'neutral', icon, action, note, live, s
       <View style={estilos.corpo}>
         {/* Só a frase é lida como aviso: os botões continuam ao alcance do leitor de tela. */}
         <View accessible accessibilityLabel={children} accessibilityRole={diz === 'assertive' ? 'alert' : 'text'} accessibilityLiveRegion={diz === 'off' ? 'none' : diz}>
-          <Texto medidas={P} cor={T.texto}>
+          <Texto medidas={P} cor={T.texto} android_hyphenationFrequency={hifen(children)}>
             {children}
           </Texto>
         </View>
@@ -63,7 +69,7 @@ export function Notice({ children, tone = 'neutral', icon, action, note, live, s
           </SemFundo>
         ) : null}
         {note ? (
-          <Texto medidas={P.nota} cor={T.texto}>
+          <Texto medidas={P.nota} cor={T.texto} android_hyphenationFrequency={hifen(note)}>
             {note}
           </Texto>
         ) : null}

@@ -39,6 +39,15 @@ describe('Notice', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it('no Android, só parte palavras no texto que traz um hífen opcional', async () => {
+    await render(casa(<Notice note="Palavra comum">{'Wurde zurück\u00ADgenommen'}</Notice>));
+    expect(screen.getByText('Wurde zurück\u00ADgenommen').props.android_hyphenationFrequency).toBe('normal');
+    expect(screen.getByText('Palavra comum').props.android_hyphenationFrequency).toBe('none');
+    await screen.rerender(casa(<Notice note={'Zurück\u00ADgenommen'}>Frase comum</Notice>));
+    expect(screen.getByText('Frase comum').props.android_hyphenationFrequency).toBe('none');
+    expect(screen.getByText('Zurück\u00ADgenommen').props.android_hyphenationFrequency).toBe('normal');
+  });
 });
 
 describe('QrCode', () => {

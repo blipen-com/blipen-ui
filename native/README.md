@@ -189,7 +189,7 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `NavItem` | Cada linha é uma peça solta, como na versão React no celular, e o sulco não desliza de uma para outra. Ponha as linhas dentro de `Acoes`. `count` aceita um texto. Com letra maior que a comum, o que não cabe quebra |
 | `LocaleRoot` | Ao trocar o idioma, refaz os textos sem desmontar a tela. O que já foi digitado fica |
 | `LoadMore` | O botão tem sempre a altura de toque. Os avisos são falados pela peça, no iPhone e no Android. Em uma lista longa (`FlatList`, `FlashList`), ponha-a no rodapé: `ListFooterComponent` |
-| `Notice` | `children` e `note` são texto. No iPhone o aviso é anunciado pela peça, quando aparece ou quando a frase muda |
+| `Notice` | `children` e `note` são texto. No iPhone o aviso é anunciado pela peça, quando aparece ou quando a frase muda. Um hífen opcional (`\u00AD`) diz onde uma palavra longa pode ser partida, também no Android. Lá, o texto que traz um pode ter outra palavra partida com hífen; os outros, não |
 | `OtpInput` | Uma caixa de texto só por trás das casas. O código que chega por SMS é sugerido pelo teclado |
 | `PostCard` | O botão do link só aparece com `funcoes.copiar`. Um arquivo com `href` abre pelo sistema; sem ele, chama `onOpenFile`. A foto aberta fica por cima do app inteiro. A tela em volta precisa rolar o campo para cima do teclado: a `Tela` com `escreve` já faz isso |
 | `QrCode` | Em um espaço mais estreito que ele, o código não encolhe sozinho: passe um `size` menor |
