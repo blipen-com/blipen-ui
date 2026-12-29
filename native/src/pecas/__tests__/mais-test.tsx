@@ -119,7 +119,9 @@ describe('LoadMore', () => {
       expect(frase).toMatchObject({ flexGrow: 1, flexShrink: 1 });
       expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Tentar de novo' }).props.style)).toMatchObject({ marginStart: 'auto' });
       await tela.unmount();
-      return frase.flexBasis as number;
+      // Com `flexBasis`, o Yoga ficaria com a largura da conta, que estava na mesma vista.
+      expect(frase).not.toHaveProperty('flexBasis');
+      return frase.width as number;
     };
     const comum = await base(1);
     // 320 de tela, 24 de margem de cada lado, 12 de vão e 134 do botão: a frase precisa caber no que sobra.

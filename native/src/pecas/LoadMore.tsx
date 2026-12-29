@@ -37,6 +37,7 @@ export type LoadMoreProps = {
 const diz = (frase: string) => AccessibilityInfo.announceForAccessibilityWithOptions(frase, { queue: true });
 
 // O ícone e a palavra mais longa. A frase cede o espaço e quebra até aqui; se nem isso cabe ao lado do botão, ele desce.
+// Vai em `width`: a frase ocupa a vista da conta, e o Yoga guarda o `flexBasis` da primeira medida, que seria o dela.
 const larguraMinima = (frase: string, fontScale: number) => P.icone + P.vaoDoIcone + Math.ceil(palavraMaisLonga(frase).length * LARGURA_DA_PALAVRA * P.fontSize * fontScale);
 
 /** O fim de uma lista que vem do servidor em partes: a conta e o botão que busca o resto. As linhas são do app. */
@@ -97,7 +98,7 @@ export function LoadMore({ onMore, hasMore, count, total, label, retryLabel, err
   return (
     <View style={[estilos.base, !erro && conta === null && estilos.so, style]}>
       {erro ? (
-        <View accessible accessibilityLabel={frase(erro.erro)} style={[estilos.falha, { flexBasis: larguraMinima(frase(erro.erro), fontScale) }]}>
+        <View accessible accessibilityLabel={frase(erro.erro)} style={[estilos.falha, { width: larguraMinima(frase(erro.erro), fontScale) }]}>
           <View style={[estilos.icone, { height: P.lineHeight * fontScale }]}>
             <Icon name="alert" size={P.icone} color="danger" />
           </View>
