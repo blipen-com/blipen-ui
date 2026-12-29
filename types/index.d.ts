@@ -1861,6 +1861,8 @@ export type IconProps = Omit<ComponentPropsWithoutRef<"svg">, "name" | "children
 export declare function Icon(props: IconProps): JSX.Element;
 export type BlipenMarkProps = Omit<ComponentPropsWithoutRef<"svg">, "children"> & { /** Altura em px */ size?: number };
 export declare function BlipenMark(props: BlipenMarkProps): JSX.Element;
+export type BlipenUiMarkProps = Omit<ComponentPropsWithoutRef<"svg">, "children"> & { /** Altura em px. Até 24, usa o desenho de tamanho pequeno. Padrão: 16 */ size?: number };
+export declare function BlipenUiMark(props: BlipenUiMarkProps): JSX.Element;
 export type ItemMarkProps = { initial?: string; icon?: IconName; /** Ícone do site */ src?: string; size?: "sm" | "md" | "lg" };
 export declare function ItemMark(props: ItemMarkProps): JSX.Element;
 export type TabItemProps = { icon: IconName | ReactElement; label: ReactNode; current?: boolean; /** Contagem sobre o ícone */ badge?: number | string } & Omit<ComponentPropsWithoutRef<"button">, "children" | "type">;

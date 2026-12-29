@@ -12,8 +12,8 @@ test("tipos: cada nome exportado tem tipo, e cada tipo tem um nome exportado", (
   assert.deepEqual([...le("types/apoio.d.ts").matchAll(/declare function (\w+)/g)].map((m) => m[1]).sort(), Object.keys(apoio).sort());
 });
 test("tipos: IconName é igual ao conjunto de ícones", () => { assert.deepEqual([.../type IconName = ([^;]*);/.exec(tipos)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort(), [...UI.iconNames].sort()); });
-test("as 96 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
-  assert.equal(PECAS.length, 96);
+test("as 97 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
+  assert.equal(PECAS.length, 97);
   const usos = le("testes/tipos.tsx");
   for (const n of PECAS.filter((x) => x !== "StepDialog")) {
     assert.ok(UI[n], n); assert.match(usos, new RegExp(`^  ${n}: `, "m"));
@@ -336,6 +336,12 @@ test("QrCode: quatro módulos de margem, e o conteúdo não aparece no HTML nem 
   const html = desenha("QrCode", { value: "exemplo-que-nao-se-mostra", label: "Código do convite" });
   assert.match(html, /viewBox="-4 -4 33 33" width="217"/); assert.match(html, /role="img" aria-label="Código do convite"/); assert.doesNotMatch(html, /exemplo-que/);
   assert.throws(() => desenhaQr("segredo".repeat(400)), (e) => e instanceof RangeError && !/segredo/.test(e.message));
+});
+test("BlipenUiMark: diz o nome, usa a cor do texto e troca de desenho até 24px", () => {
+  const grande = desenha("BlipenUiMark", { size: 25 }), pequeno = desenha("BlipenUiMark", { size: 24 });
+  for (const s of [grande, pequeno]) { assert.match(s, /aria-label="Blipen UI"/); assert.match(s, /fill="currentColor"/); assert.match(s, /fill:var\(--color-primary\)/); }
+  assert.match(grande, /viewBox="12 10 31.5 36"/); assert.match(pequeno, /viewBox="13 11 31.5 36"/);
+  assert.match(desenha("BlipenUiMark", { "aria-hidden": true, style: { opacity: 1 } }), /aria-hidden="true".*opacity:1/);
 });
 test("WaterSurface e ReliefText: enfeite que o leitor de tela pula, e o conteúdo continua lá", () => {
   const agua = desenha("WaterSurface", { id: "topo", className: "a", children: h("h1", null, "Oi") });

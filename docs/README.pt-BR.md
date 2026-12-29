@@ -1,5 +1,10 @@
 # Blipen UI
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/blipen-com/blipen-ui/main/rules/img/logo-light.svg">
+  <img src="https://raw.githubusercontent.com/blipen-com/blipen-ui/main/rules/img/logo-dark.svg" width="220" alt="Logo da Blipen UI">
+</picture>
+
 [English](../README.md) · **Português**
 
 Os componentes React e as regras visuais de todos os produtos do Blipen. O visual se chama **Relevo**: tudo é da cor do fundo e se separa por luz e sombra, com um laranja como única cor de marca.
@@ -57,7 +62,7 @@ Para apps de iPhone e Android em Expo, há uma versão React Native em [`native/
 | [Duração e curvas](../rules/motion.pt-BR.md) | Apertar é afundar. O que entra animado também sai animado. |
 | [Ícones](../rules/icons.pt-BR.md) | Linha de 1,9px em grade de 24, na cor do texto. |
 | [Textos e idiomas](../rules/writing.pt-BR.md) | Frase curta, verbo no botão, seis idiomas. |
-| [Componentes](../rules/components.pt-BR.md) | As 96 peças. O foco, o erro e o progresso são iguais em todas. |
+| [Componentes](../rules/components.pt-BR.md) | As 97 peças. O foco, o erro e o progresso são iguais em todas. |
 
 Cada página traz a regra e, junto, a tabela com os valores. As tabelas são geradas de [`tokens/tokens.json`](../tokens/tokens.json).
 

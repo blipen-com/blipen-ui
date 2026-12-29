@@ -416,6 +416,7 @@ P.WaterSurface = [520, T`mount(<WaterSurface center={(largura) => (largura < 560
   <div><Button>Começar</Button></div>
 </WaterSurface>);`];
 P.ReliefText = [360, T`mount(<div className="col" style={{ gap: 28 }}><ReliefText>blipen ui</ReliefText><div style={{ width: 260 }}><ReliefText>até logo</ReliefText></div></div>);`];
+P.BlipenUiMark = [170, T`mount(<div className="row" style={{ gap: 32 }}><BlipenUiMark size={64} /><BlipenUiMark size={32} /><BlipenUiMark size={24} /><BlipenUiMark size={16} /><span className="row" style={{ fontSize: 24, fontWeight: 700, letterSpacing: "-0.035em" }}><BlipenUiMark size={30} /> Blipen UI</span></div>);`];
 P.LitText = [420, T`const FRASE = "O botão sobe, porque se aperta. O campo afunda, porque guarda um valor. O menu flutua, porque passa por cima.";
 mount(<div role="group" tabIndex={0} aria-label="Role para acender a frase" style={{ height: 372, overflowY: "auto", borderRadius: 28, boxShadow: "var(--shadow-inset-sm)" }}><div style={{ padding: "150px 28px 220px" }}><LitText style={{ fontSize: 32 }}>{FRASE}</LitText></div></div>);`];
 const modelo = fs.readFileSync(path.join(raiz, "components/Button/preview.html"), "utf8"), ini = modelo.indexOf("var h = React.createElement");

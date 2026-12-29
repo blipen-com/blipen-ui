@@ -1,4 +1,4 @@
-// Confere os tipos das 96 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
+// Confere os tipos das 97 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
 // Cada @ts-expect-error é um uso errado que os tipos têm de recusar.
 import { createRef, type ReactNode } from "react";
 import * as UI from "../dist/blipen-ui.mjs";
@@ -17,6 +17,7 @@ export const PECAS: Record<string, ReactNode> = {
   AvatarGroup: <UI.AvatarGroup max={3} size={24}><UI.Avatar name="Rui" /></UI.AvatarGroup>,
   Badge: <UI.Badge tone="success" icon="check" dot>Pronto</UI.Badge>,
   BlipenMark: <UI.BlipenMark size={20} className="marca" />,
+  BlipenUiMark: <UI.BlipenUiMark size={32} className="marca" />,
   Breadcrumb: <UI.Breadcrumb items={[{ label: "Início", href: "/" }]} separator="chevron" />,
   Button: <><Button ref={botao} {...salvar} /><UI.Button loading iconRight={<i />} onClick={(e) => e.currentTarget.blur()}>Ir</UI.Button></>,
   Calendar: <UI.Calendar defaultValue="2026-12-25" view="month" weekStart={1} events={[{ date: "2026-12-25", time: "18:00", title: "Ceia" }]} onChange={(d) => d.slice(0, 4)} onAdd={(d: string) => d} />,
