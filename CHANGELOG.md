@@ -2,6 +2,10 @@
 
 Toda versão publicada tem uma entrada aqui. Números no formato [semver](https://semver.org/lang/pt-BR/): antes da 1.0.0, uma mudança que quebra algo sobe o número do meio.
 
+## 0.1.25
+
+- React Native: o anel do Dial e do Spinner só para quando chega ao valor
+
 ## 0.1.24
 
 - TabItem: cinco abas cabem na barra em telas de 320px
