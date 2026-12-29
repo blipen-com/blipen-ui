@@ -12,8 +12,8 @@ test("tipos: cada nome exportado tem tipo, e cada tipo tem um nome exportado", (
   assert.deepEqual([...le("types/apoio.d.ts").matchAll(/declare function (\w+)/g)].map((m) => m[1]).sort(), Object.keys(apoio).sort());
 });
 test("tipos: IconName é igual ao conjunto de ícones", () => { assert.deepEqual([.../type IconName = ([^;]*);/.exec(tipos)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort(), [...UI.iconNames].sort()); });
-test("as 88 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
-  assert.equal(PECAS.length, 88);
+test("as 93 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
+  assert.equal(PECAS.length, 93);
   const usos = le("testes/tipos.tsx");
   for (const n of PECAS.filter((x) => x !== "StepDialog")) {
     assert.ok(UI[n], n); assert.match(usos, new RegExp(`^  ${n}: `, "m"));
@@ -302,6 +302,27 @@ test("LoadMore: a conta só aparece quando combina, e os textos vêm no idioma o
   assert.match(de({ hasMore: false, total: 50 }), /<p tabindex="-1" class="ob-mais__conta">50 de 50<\/p><\/div>/i); assert.doesNotMatch(de({ hasMore: false, total: 50 }), /<button/);
   for (const p of [{}, { total: 56 }]) assert.match(de({ hasMore: false, ...p }), /<p tabindex="-1" class="ob-sr">Fim da lista<\/p><\/div>/i);
   assert.match(de({ total: 56, label: "Ver mais antigas", countText: (n, t) => `${n}/${t}` }), />50\/56<.*>Ver mais antigas</s); assert.match(de({ hasMore: false, endText: "É só isso" }), />É só isso</);
+});
+test("AmountField: a conta é na menor parte da moeda, e o símbolo fica do lado de cada idioma", () => {
+  const de = (props, locale) => desenha("AmountField", { currency: "BRL", balance: 428000, value: "26000", ...props }, locale).replace(/[\u00a0\u202f]/g, " ");
+  const html = de({ steps: [5000] });
+  assert.match(html, /value="260,00"/); assert.match(html, /Sobram <b>R\$ 4\.020,00<\/b>/); assert.match(html, /Saldo R\$ 4\.280,00/); assert.match(html, /aria-label="Somar R\$ 50"[^>]*>\+ R\$ 50</); assert.match(html, /<small>R\$<\/small><span>/);
+  assert.match(de({ currency: "EUR" }, "de"), /<\/span><small>€<\/small>/); assert.match(de({ currency: "JPY", value: "260", balance: 5000 }, "en"), /value="260".*<b>¥4,740<\/b> left/s);
+  assert.match(de({ value: "428001" }), /aria-invalid="true".*Faltam <b>R\$ 0,01<\/b>/s); assert.match(de({ value: "428001" }), /role="status">Seu saldo é R\$ 4\.280,00\. Diminua o valor\.</);
+  assert.doesNotMatch(de({ value: "428000" }), /aria-invalid/); assert.match(de({ error: "Limite do dia" }), /role="status">Limite do dia</);
+  for (const v of ["", "0", "000"]) assert.match(de({ value: v }), /data-vazio="true".*value="0,00"/s);
+});
+test("SendFlight: o fio vai de borda a borda, para onde quer que esteja quem recebe", async () => {
+  const { caminho } = await import("../dist/interno/viagem.mjs"), r = (left, top) => ({ left, top, right: left + 40, bottom: top + 20, width: 40, height: 20 });
+  assert.equal(caminho(r(0, 100), r(60, 0)), "M20 94C20 60 80 60 80 26"); assert.equal(caminho(r(0, 0), r(0, 100)), "M20 26C20 60 20 60 20 94");
+  assert.equal(caminho(r(0, 0), r(100, 10)), "M46 10C70 10 70 20 94 20"); assert.equal(caminho(r(100, 0), r(0, 0)), "M94 10C70 10 70 10 46 10");
+});
+test("peças de envio: os textos nos seis idiomas, e só o que a pessoa pode usar", () => {
+  const T = { "pt-BR": ["Outra", "Enviado"], en: ["Other", "Sent"], es: ["Otra", "Enviado"], fr: ["Autre", "Envoyé"], de: ["Andere", "Gesendet"], it: ["Altra", "Inviato"] }, people = [{ id: "a", name: "Nina Prado" }, { id: "b", name: "Caio Lemos" }];
+  for (const [l, [outra, feito]] of Object.entries(T)) { assert.ok(desenha("PersonPicker", { people, onOther() {} }, l).includes(`>${outra}<`), l); assert.ok(desenha("Receipt", { title: "x" }, l).includes(`<span>${feito}</span>`), l); }
+  const fila = desenha("PersonPicker", { people }); assert.equal(fila.match(/tabindex="0"/gi).length, 1); assert.doesNotMatch(fila, /aria-checked="true"|Outra/); assert.match(fila, /aria-label="Nina Prado".*>Nina</s);
+  assert.doesNotMatch(desenha("Receipt", { title: "x", status: "failed" }), /<button/); assert.match(desenha("Receipt", { title: "x", status: "failed", onRetry() {} }), /Tentar de novo/); assert.doesNotMatch(desenha("Receipt", { title: "x", copyable: false }), /<button/);
+  assert.match(desenha("HoldButton", { children: "Segurar", onConfirm() {} }), /<button type="button" class="ob-prende__botao" data-fase="livre"/);
 });
 // Conferidos com outro gerador, módulo por módulo, nas 40 versões. O resumo guarda o desenho inteiro.
 const { desenhaQr } = await import("../src/qr.js"), resumo = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);

@@ -1061,6 +1061,106 @@ export type LoadMoreProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & 
 };
 export declare function LoadMore(props: LoadMoreProps): JSX.Element;
 
+// ---- HoldButton
+export type HoldButtonProps = Omit<ComponentPropsWithRef<"button">, "type" | "children" | "onClick" | "onPointerDown" | "onPointerUp" | "onPointerCancel" | "onLostPointerCapture" | "onBlur" | "onContextMenu" | "onKeyDown" | "onKeyUp"> & {
+    /** O gesto e o que ele faz: "Segurar para enviar" */
+    children: ReactNode;
+    /** O desenho do disco. Sem ele, o de enviar */
+    icon?: IconName | ReactElement;
+    /** Faz, quando a pessoa segura até o fim. Se devolver uma promessa, a peça espera; se ela falhar, avisa e deixa tentar de novo */
+    onConfirm: () => unknown;
+    /** Quanto se segura, em ms. Padrão: 1300. Nunca menos que 600 */
+    duration?: number;
+    /** Enquanto faz: "Enviando". Sem ele, "Aguarde" */
+    busyLabel?: string;
+    /** O que se lê depois: "Enviado". Sem ele, "Pronto" */
+    doneLabel?: string;
+    /** Depois de um toque curto. Sem ele, "Segure até o fim" */
+    hintLabel?: string;
+    /** O segundo toque de quem usa o leitor de tela: "Toque de novo para enviar". Sem ele, "Toque de novo para confirmar" */
+    againLabel?: string;
+    /** Depois de uma falha. Sem ele, "Segurar e tentar de novo" */
+    retryLabel?: string;
+    /** O que houve e o que fazer. Uma função recebe o erro. Sem ele, "Não deu certo agora. Tente de novo." */
+    errorText?: string | ((error: unknown) => string);
+};
+export declare function HoldButton(props: HoldButtonProps): JSX.Element;
+
+// ---- AmountField
+export type AmountFieldProps = Omit<ComponentPropsWithRef<"input">, "type" | "inputMode" | "value" | "defaultValue" | "onChange" | "onSelect" | "aria-label" | "aria-invalid" | "aria-describedby"> & {
+    /** Os dígitos, na menor parte da moeda: "26000" são R$ 260,00. É o mesmo texto do Keypad. Com ele, passe também `onChange` */
+    value?: string;
+    defaultValue?: string;
+    /** Recebe os dígitos, sem zeros na frente. Vazio é "" */
+    onChange?: (value: string) => void;
+    /** O código da moeda: "BRL" */
+    currency: string;
+    /** Quanto há para gastar, na menor parte da moeda */
+    balance: number;
+    /** Quanto cada atalho soma, na menor parte da moeda: [5000, 10000]. O atalho Tudo vem sempre */
+    steps?: readonly number[];
+    /** O nome do campo para o leitor de tela. Sem ele, "Valor" */
+    label?: string;
+    /** O que está errado e o que fazer. O aviso de saldo a peça já dá */
+    error?: string | null;
+};
+export declare function AmountField(props: AmountFieldProps): JSX.Element;
+
+// ---- PersonPicker
+export type PersonPickerPerson<T extends string | number = string> = { id: T; /** O nome inteiro: é o que o leitor de tela diz */ name: string; /** O que se lê embaixo do rosto. Sem ele, a primeira palavra do nome */ shortName?: string; /** A foto. Sem ela, as iniciais */ src?: string; /** De onde sai a cor das iniciais. Sem ele, o nome */ seed?: string };
+export type PersonPickerProps<T extends string | number = string> = Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "onChange" | "role" | "aria-label"> & {
+    people: readonly PersonPickerPerson<T>[];
+    /** O `id` da pessoa escolhida. Com ele, passe também `onChange` */
+    value?: T;
+    /** Sem ele, ninguém começa escolhido */
+    defaultValue?: T;
+    onChange?: (id: T) => void;
+    /** Abre a escolha de alguém que não está na fila. Sem ela, não há o botão do fim */
+    onOther?: () => void;
+    /** O botão do fim. Sem ele, "Outra" */
+    otherLabel?: string;
+    /** O nome da escolha para o leitor de tela. Sem ele, "Para quem" */
+    label?: string;
+    disabled?: boolean;
+};
+export declare function PersonPicker<T extends string | number = string>(props: PersonPickerProps<T>): JSX.Element;
+
+// ---- Receipt
+export type ReceiptStatus = "done" | "pending" | "failed";
+export type ReceiptRow = { id?: string | number; label: string; value: string };
+export type ReceiptProps = Omit<ComponentPropsWithRef<"section">, "title" | "children"> & {
+    /** Feito, em análise ou não feito. Quando muda, sai outro papel */
+    status?: ReceiptStatus;
+    /** Como ficou, em palavras. Sem ele, "Enviado", "Em análise" ou "Não enviado" */
+    statusLabel?: string;
+    /** O que mais importa, já escrito: "R$ 260,00" */
+    title: string;
+    /** Uma linha embaixo: "para Nina Prado" */
+    detail?: string;
+    /** Os dados: data, tarifa, código */
+    rows?: readonly ReceiptRow[];
+    /** O botão que copia tudo como texto. Não aparece no que falhou. Padrão: true */
+    copyable?: boolean;
+    /** Tenta de novo o que falhou. Se devolver uma promessa, o botão espera. Quando der certo, mude `status` */
+    onRetry?: () => unknown;
+    /** Outros botões, ao lado: compartilhar, ver detalhes */
+    actions?: ReactNode;
+};
+export declare function Receipt(props: ReceiptProps): JSX.Element;
+
+// ---- SendFlight
+export type SendFlightProps = ComponentPropsWithRef<"div"> & {
+    /** Quando passa a ser verdadeiro, o fio sai. Enquanto continua, o valor fica fora da tela */
+    active?: boolean;
+    /** O valor chegou a quem recebe */
+    onArrive?: () => void;
+    /** O fio se recolheu: hora de trocar a tela. Sem o par na tela ou com movimento reduzido, vem logo depois de `onArrive` */
+    onEnd?: () => void;
+    /** Um elemento com `data-flight="from"` e outro com `data-flight="to"`. O AmountField e o PersonPicker já trazem os seus */
+    children: ReactNode;
+};
+export declare function SendFlight(props: SendFlightProps): JSX.Element;
+
 // ---- QrCode
 export type QrCodeProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "aria-label"> & {
     /** O que a câmera lê. Até 2331 bytes. Não sai do aparelho */
@@ -1715,7 +1815,7 @@ export declare function TrendChart(props: TrendChartProps): JSX.Element;
 
 // ---- Blipen UI
 /** Nome de um ícone do conjunto da Blipen UI. */
-export type IconName = "search" | "scan" | "fill" | "key" | "lock" | "card" | "note" | "identity" | "person" | "passkey" | "terminal" | "ship" | "snake" | "mic" | "volume" | "volume-off" | "copy" | "eye" | "eye-off" | "refresh" | "star" | "shield" | "plus" | "chevron-down" | "back" | "settings" | "vault" | "open" | "alert" | "check" | "backspace" | "x" | "minus" | "square" | "fingerprint" | "face" | "share" | "edit" | "all" | "wand" | "archive" | "trash" | "tag" | "people" | "history" | "link" | "globe" | "download" | "device" | "bolt" | "more" | "clip" | "arrow-right" | "bell" | "pin" | "camera" | "sun" | "moon" | "phone" | "phone-off" | "heart" | "comment" | "reply" | "grip" | "clock";
+export type IconName = "search" | "scan" | "fill" | "key" | "lock" | "card" | "note" | "identity" | "person" | "passkey" | "terminal" | "ship" | "snake" | "mic" | "volume" | "volume-off" | "copy" | "eye" | "eye-off" | "refresh" | "star" | "shield" | "plus" | "chevron-down" | "back" | "settings" | "vault" | "open" | "alert" | "check" | "backspace" | "x" | "minus" | "square" | "fingerprint" | "face" | "share" | "edit" | "all" | "wand" | "archive" | "trash" | "tag" | "people" | "history" | "link" | "globe" | "download" | "device" | "bolt" | "more" | "clip" | "arrow-right" | "bell" | "pin" | "camera" | "sun" | "moon" | "phone" | "phone-off" | "heart" | "comment" | "reply" | "grip" | "clock" | "send";
 /** `icon` de Button, IconButton, Badge e EmptyState aceita também um IconName, ou "blipen" para o símbolo da marca; TextField ganha `prefixIcon` e `suffixIcon`. */
 /** Os nomes do conjunto, na ordem do arquivo. */
 export declare const iconNames: readonly IconName[];

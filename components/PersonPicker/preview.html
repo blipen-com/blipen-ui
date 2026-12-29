@@ -1,0 +1,37 @@
+<!-- @dsCard group="Blipen UI" height=260 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>PersonPicker — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { PersonPicker } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const PESSOAS = [["nina", "Nina Prado"], ["caio", "Caio Lemos"], ["bia", "Bia Torres"], ["davi", "Davi Reis"]].map(([id, name]) => ({ id, name }));
+const MUITAS = [...PESSOAS, ...["Lia Souza", "Ravi Nunes", "Tais Melo", "Igor Paz", "Sofia Luz"].map((name) => ({ id: name, name }))];
+function Demo({ comeco, mais, ...resto }) {
+  const [p, setP] = React.useState(PESSOAS), [v, setV] = React.useState(comeco);
+  return /* @__PURE__ */ h(PersonPicker, { people: p, value: v, onChange: setV, onOther: p.length > 4 ? void 0 : () => {
+    setP([...p, { id: "lia", name: "Lia Souza" }]);
+    setV("lia");
+  }, ...resto });
+}
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(Demo, { comeco: "nina" }), /* @__PURE__ */ h(PersonPicker, { label: "Todas", people: MUITAS, defaultValue: "bia" }), /* @__PURE__ */ h(PersonPicker, { label: "Sem escolha", people: PESSOAS }), /* @__PURE__ */ h(PersonPicker, { label: "Desligada", people: PESSOAS, defaultValue: "caio", disabled: true })));
+</script>
+</body>
+</html>

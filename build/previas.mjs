@@ -273,6 +273,51 @@ function Demo({ titulo, total, comConta = true, falhas = 0 }) {
   </section>;
 }
 mount(<div ${LARGO}><Demo titulo="Com a conta" total={8} /><Demo titulo="Sem total conhecido" total={8} comConta={false} /><Demo titulo="A primeira busca falha" total={8} falhas={1} /><Demo titulo="Acabou" total={3} /></div>);`];
+P.HoldButton = [300, T`const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const Demo = ({ titulo, children }) => <section><p className="ob-muted" style={{ margin: "0 0 12px", fontSize: 13 }}>{titulo}</p>{children}</section>;
+mount(<div ${LARGO}>
+  <Demo titulo="Dá certo"><HoldButton busyLabel="Enviando" doneLabel="Enviado" againLabel="Toque de novo para enviar" onConfirm={() => espera(1200)}>Segurar para enviar</HoldButton></Demo>
+  <Demo titulo="Falha"><HoldButton errorText="Sem conexão. Nada foi enviado." onConfirm={async () => { await espera(600); throw new Error("sem conexão"); }}>Segurar para enviar</HoldButton></Demo>
+  <Demo titulo="Outro ícone"><HoldButton icon="edit" doneLabel="Assinado" onConfirm={() => {}}>Segurar para assinar</HoldButton></Demo>
+  <Demo titulo="Desligado"><HoldButton disabled onConfirm={() => {}}>Segurar para enviar</HoldButton></Demo>
+</div>);`];
+P.AmountField = [490, T`function Demo({ comeco, ...resto }) {
+  const [v, setV] = React.useState(comeco);
+  return <AmountField currency="BRL" balance={428000} steps={[5000, 10000, 50000]} value={v} onChange={setV} {...resto} />;
+}
+mount(<div ${LARGO}><Demo comeco="26000" /><Demo comeco="" /><Demo comeco="512000" /><Demo comeco="150000" error="Hoje ainda dá para enviar R$ 1.000,00." /></div>);`];
+P.PersonPicker = [260, T`const PESSOAS = [["nina", "Nina Prado"], ["caio", "Caio Lemos"], ["bia", "Bia Torres"], ["davi", "Davi Reis"]].map(([id, name]) => ({ id, name }));
+const MUITAS = [...PESSOAS, ...["Lia Souza", "Ravi Nunes", "Tais Melo", "Igor Paz", "Sofia Luz"].map((name) => ({ id: name, name }))];
+function Demo({ comeco, mais, ...resto }) {
+  const [p, setP] = React.useState(PESSOAS), [v, setV] = React.useState(comeco);
+  return <PersonPicker people={p} value={v} onChange={setV} onOther={p.length > 4 ? undefined : () => { setP([...p, { id: "lia", name: "Lia Souza" }]); setV("lia"); }} {...resto} />;
+}
+mount(<div ${LARGO}><Demo comeco="nina" /><PersonPicker label="Todas" people={MUITAS} defaultValue="bia" /><PersonPicker label="Sem escolha" people={PESSOAS} /><PersonPicker label="Desligada" people={PESSOAS} defaultValue="caio" disabled /></div>);`];
+P.Receipt = [800, T`const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const linhas = (...l) => l.map(([label, value]) => ({ label, value }));
+function Demo() {
+  const [s, setS] = React.useState("failed");
+  return <Receipt status={s} title="R$ 260,00" detail="para Nina Prado" rows={linhas(["Data", "Hoje, 09:41"], ["Tarifa", "Sem tarifa"], s === "failed" ? ["Motivo", "Sem conexão"] : ["Código", "7K2Q-0941"])} onRetry={async () => { await espera(700); setS("done"); }} />;
+}
+mount(<div ${LARGO}>
+  <Receipt title="R$ 260,00" detail="para Nina Prado" rows={linhas(["Data", "Hoje, 09:41"], ["Tarifa", "Sem tarifa"], ["Código", "7K2Q-0941"])} />
+  <Receipt status="pending" title="R$ 260,00" detail="para Nina Prado" rows={linhas(["Resposta", "Até hoje, 10:41"], ["Tarifa", "Sem tarifa"], ["Código", "7K2Q-0941"])} />
+  <Demo />
+</div>);`];
+P.SendFlight = [720, T`const PESSOAS = [["nina", "Nina Prado"], ["caio", "Caio Lemos"], ["bia", "Bia Torres"], ["davi", "Davi Reis"]].map(([id, name]) => ({ id, name }));
+const SALDO = 428000, espera = (ms) => new Promise((ok) => setTimeout(ok, ms)), reais = (v) => (v / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+function Demo() {
+  const [quem, setQuem] = React.useState("nina"), [valor, setValor] = React.useState("26000"), [foi, setFoi] = React.useState(null), [fim, setFim] = React.useState(false);
+  const v = Number(valor), folha = { display: "grid", gap: 22, alignContent: "start", maxWidth: 360, margin: "0 auto" };
+  if (fim) return <div style={folha}><Receipt title={reais(foi.v)} detail={"para " + foi.nome} rows={[{ label: "Data", value: "Hoje, 09:41" }, { label: "Código", value: "7K2Q-0941" }]} actions={<Button size="sm" variant="secondary" onClick={() => { setValor(""); setFoi(null); setFim(false); }}>Fazer outro envio</Button>} /></div>;
+  return <SendFlight active={Boolean(foi)} onEnd={() => setFim(true)} style={folha}>
+    <PersonPicker people={PESSOAS} value={quem} onChange={setQuem} />
+    <AmountField currency="BRL" balance={SALDO} steps={[5000, 10000, 50000]} value={valor} onChange={setValor} />
+    <Keypad letters={false} length={9} value={valor} onChange={setValor} aria-label="Valor" style={{ maxWidth: "none" }} />
+    <HoldButton busyLabel="Enviando" doneLabel="Enviado" disabled={!v || v > SALDO} onConfirm={async () => { const envio = { v, nome: PESSOAS.find((p) => p.id === quem).name }; await espera(500); setFoi(envio); }}>Segurar para enviar</HoldButton>
+  </SendFlight>;
+}
+mount(<Demo />);`];
 P.QrCode = [300, T`mount(<QrCode value="https://exemplo.com/convite/AB12-CD34" label="Código do convite" />);`];
 /* ---------- As peças para apps ---------- */
 const TRACO = `const desenho = (d) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;\n`;

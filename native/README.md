@@ -3,7 +3,7 @@
 As peças da Blipen UI para os apps de celular. Têm o mesmo nome, as mesmas propriedades e o mesmo desenho da versão React.
 As cores, as medidas, as sombras, os ícones e os textos vêm dos mesmos arquivos dela, por script.
 
-Hoje há 50 das 88 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
+Hoje há 50 das 93 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
 
 - [Pôr em um app](#pôr-em-um-app)
 - [Usar](#usar): tema, idiomas, funções do app
@@ -371,41 +371,43 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 
 | Peça | Situação | Peça | Situação |
 |---|---|---|---|
-| ActionButton | **Pronta** | Notice | **Pronta** |
-| AlertDialog | Falta | NotificationStack | Falta |
-| ArcSlider | Falta | NumberInput | Falta |
-| AskBar | Falta | OtpInput | **Pronta** |
-| Avatar | **Pronta** | PeriodPicker | Falta |
-| AvatarGroup | Falta | PermissionDial | Falta |
-| Badge | **Pronta** | PermissionFlow | Falta |
-| BlipenMark | **Pronta** | PermissionRow | Falta |
-| Breadcrumb | Falta | Popover | Falta |
-| Button | **Pronta** | PostCard | **Pronta** |
-| Calendar | **Pronta** | PricingTable | Falta |
-| CallPanel | **Pronta** | ProgressBar | **Pronta** |
-| Card | Falta | ProgressTracker | Falta |
-| CardContent | Falta | QrCode | **Pronta** |
-| CardFooter | Falta | RankBars | Falta |
+| ActionButton | **Pronta** | NotificationStack | Falta |
+| AlertDialog | Falta | NumberInput | Falta |
+| AmountField | Falta | OtpInput | **Pronta** |
+| ArcSlider | Falta | PeriodPicker | Falta |
+| AskBar | Falta | PermissionDial | Falta |
+| Avatar | **Pronta** | PermissionFlow | Falta |
+| AvatarGroup | Falta | PermissionRow | Falta |
+| Badge | **Pronta** | PersonPicker | Falta |
+| BlipenMark | **Pronta** | Popover | Falta |
+| Breadcrumb | Falta | PostCard | **Pronta** |
+| Button | **Pronta** | PricingTable | Falta |
+| Calendar | **Pronta** | ProgressBar | **Pronta** |
+| CallPanel | **Pronta** | ProgressTracker | Falta |
+| Card | Falta | QrCode | **Pronta** |
+| CardContent | Falta | RankBars | Falta |
+| CardFooter | Falta | Receipt | Falta |
 | CardHeader | Falta | ReorderList | **Pronta** |
 | Checkbox | **Pronta** | RowActions | **Pronta** |
 | CodeBlock | Falta | ScrollArea | Falta |
 | CodeScanner | **Pronta** | ScrollSelect | **Pronta** |
 | ColorPicker | **Pronta** | SegmentedControl | **Pronta** |
 | Conversation | **Pronta** | Select | **Pronta** |
-| DayList | **Pronta** | Separator | **Pronta** |
-| DayStrip | **Pronta** | ShareChart | **Pronta** |
-| Dial | **Pronta** | Skeleton | Falta |
-| Dialog | Falta | Spinner | **Pronta** |
-| DockBar | **Pronta** | StageFunnel | Falta |
-| DropdownMenu | Falta | StatCard | Falta |
-| Dropzone | Falta | StepDialog | **Pronta** |
-| EmptyState | **Pronta** | StepDots | Falta |
-| FeatureGrid | **Pronta** | Switch | **Pronta** |
-| FileItem | Falta | TabItem | **Pronta** |
-| FileUpload | Falta | TagInput | **Pronta** |
-| FlowChart | **Pronta** | TextArea | **Pronta** |
-| FormField | **Pronta** | TextField | **Pronta** |
-| GoalGauge | Falta | ThemeSwitch | **Pronta** |
+| DayList | **Pronta** | SendFlight | Falta |
+| DayStrip | **Pronta** | Separator | **Pronta** |
+| Dial | **Pronta** | ShareChart | **Pronta** |
+| Dialog | Falta | Skeleton | Falta |
+| DockBar | **Pronta** | Spinner | **Pronta** |
+| DropdownMenu | Falta | StageFunnel | Falta |
+| Dropzone | Falta | StatCard | Falta |
+| EmptyState | **Pronta** | StepDialog | **Pronta** |
+| FeatureGrid | **Pronta** | StepDots | Falta |
+| FileItem | Falta | Switch | **Pronta** |
+| FileUpload | Falta | TabItem | **Pronta** |
+| FlowChart | **Pronta** | TagInput | **Pronta** |
+| FormField | **Pronta** | TextArea | **Pronta** |
+| GoalGauge | Falta | TextField | **Pronta** |
+| HoldButton | Falta | ThemeSwitch | **Pronta** |
 | Icon | **Pronta** | TimedRequest | **Pronta** |
 | IconButton | **Pronta** | TimeRange | **Pronta** |
 | ItemMark | **Pronta** | ToggleGroup | Falta |
@@ -415,3 +417,4 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 | LoadMore | **Pronta** | VoiceBar | **Pronta** |
 | LocaleRoot | **Pronta** | VoiceDial | **Pronta** |
 | NavItem | **Pronta** | WalletCard | **Pronta** |
+| Notice | **Pronta** |  |  |

@@ -1,4 +1,4 @@
-// Confere os tipos das 88 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
+// Confere os tipos das 93 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
 // Cada @ts-expect-error é um uso errado que os tipos têm de recusar.
 import { createRef, type ReactNode } from "react";
 import * as UI from "../dist/blipen-ui.mjs";
@@ -66,6 +66,11 @@ export const PECAS: Record<string, ReactNode> = {
   PricingTable: <UI.PricingTable currency="BRL" plans={[{ id: "a", name: "Pro", icon: "bolt", featured: true, price: { month: 24, year: 19 }, seats: { max: 10 }, features: ["Um"] }, { id: "b", name: "Empresa", priceLabel: "Sob consulta", action: <a href="/vendas">Falar</a> }]} onChoose={async (c) => c.total !== 0} confirmation={{ label: "Abrir", onContinue: (c) => void c.plan }} />,
   ProgressBar: <><UI.ProgressBar label="Enviando" value={null} /><UI.ProgressBar aria-label="Enviando" value={3} max={5} valueText="3 de 5" id="barra" /></>,
   ProgressTracker: <UI.ProgressTracker steps={[{ id: "a", label: "A", done: true }]} />,
+  HoldButton: <><UI.HoldButton onConfirm={nada}>Segurar</UI.HoldButton><UI.HoldButton icon="edit" onConfirm={() => Promise.reject(new Error("rede"))} duration={900} busyLabel="Assinando" doneLabel="Assinado" hintLabel="Segure" againLabel="De novo" retryLabel="Tentar" errorText={(e) => String(e)} disabled id="a" ref={createRef<HTMLButtonElement>()}>Segurar para assinar</UI.HoldButton></>,
+  AmountField: <><UI.AmountField currency="BRL" balance={428000} /><UI.AmountField currency="JPY" balance={5000} value="260" onChange={(v) => v.length} steps={[100, 500]} label="Valor" error={null} name="valor" disabled ref={createRef<HTMLInputElement>()} /></>,
+  PersonPicker: <><UI.PersonPicker people={[{ id: "a", name: "Nina Prado" }]} /><UI.PersonPicker people={[{ id: 1, name: "Nina Prado", shortName: "Nina P.", src: "/n.png", seed: "x" }]} value={1} onChange={(id) => id.toFixed()} onOther={nada} otherLabel="Buscar" label="Para" disabled /></>,
+  Receipt: <><UI.Receipt title="R$ 1,00" /><UI.Receipt status="failed" statusLabel="Não pago" title="R$ 1,00" detail="para Nina" rows={[{ label: "Data", value: "Hoje" }]} copyable={false} onRetry={async () => {}} actions={<UI.Button>Ver</UI.Button>} tabIndex={-1} ref={createRef<HTMLElement>()} /></>,
+  SendFlight: <UI.SendFlight active onArrive={nada} onEnd={nada} ref={createRef<HTMLDivElement>()}><i data-flight="from" /><i data-flight="to" /></UI.SendFlight>,
   LoadMore: <><UI.LoadMore onMore={async () => {}} hasMore count={50} /><UI.LoadMore onMore={() => Promise.reject(new Error("rede"))} hasMore={false} count={50} total={56} label="Ver mais antigas" retryLabel="De novo" errorText={(e) => String(e)} countText={(n, total) => `${n.toFixed()}/${total.toFixed()}`} addedText={(n) => `${n} novas`} endText="É só isso" className="m" id="fim" /></>,
   QrCode: <UI.QrCode value="https://exemplo.com" label="Código para abrir o site" size={120} className="q" />,
   RankBars: <UI.RankBars label="Unidades" items={[{ id: 1, label: "Norte", value: 3 }, { id: "b", label: "Sul" }]} format={(n) => n + " mil"} />,
@@ -154,6 +159,12 @@ export const errados = <>
   <UI.ActionButton>Adicionar</UI.ActionButton>
   {/* @ts-expect-error sem promessa, a peça não sabe quando a busca terminou */}
   <UI.LoadMore onMore={nada} hasMore count={3} />
+  {/* @ts-expect-error o valor é texto, na menor parte da moeda */}
+  <UI.AmountField currency="BRL" balance={100} value={26} />
+  {/* @ts-expect-error a peça é o saldo e o valor: sem saldo, não */}
+  <UI.AmountField currency="BRL" />
+  {/* @ts-expect-error quem confirma é o gesto inteiro, e não o clique */}
+  <UI.HoldButton onConfirm={nada} onClick={nada}>Segurar</UI.HoldButton>
   {/* @ts-expect-error valor é número */}
   <UI.TrendChart label="Nota" labels={["jan"]} current={["1"]} />
 </>;

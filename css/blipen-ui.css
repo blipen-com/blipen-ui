@@ -1944,6 +1944,111 @@ html:not([data-ponteiro]) .ob-arco__campo:focus-visible + .ob-arco__disco .ob-ar
 @media (pointer: coarse) { .ob.ob .ob-mais > .ui-buttonc.ui-buttonc, .ob-mais > .ui-buttonc.ui-buttonc { --h: var(--control-lg); --px: 20px; } }
 .ob.ob-touch .ob-mais > .ui-buttonc.ui-buttonc.ui-buttonc { --h: 52px; --px: 20px; }
 
+/* ---------- HoldButton: o disco corre no sulco enquanto a pessoa segura ---------- */
+.ob-prende { --disco: 52px; min-width: 0; color: var(--color-ink); }
+.ob-prende .ob-falha { border-radius: 32px; }
+.ob-prende__tampa { border-radius: 32px; background: var(--color-page); }
+.ob-falha[data-erro] > .ob-prende__tampa { box-shadow: var(--shadow-lid); }
+.ob-prende__botao { --v: 0; position: relative; box-sizing: border-box; display: block; width: 100%; height: 64px; margin: 0; padding: 0; border: 0; border-radius: 32px; outline: 0; background: var(--color-page); box-shadow: var(--shadow-inset); color: inherit; font: 600 15px/20px var(--font-sans); text-align: center; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.ob-prende__botao:is([data-fase="faz"], [data-fase="feito"]) { cursor: default; }
+.ob-prende__botao:disabled { opacity: 0.55; cursor: not-allowed; }
+.ob-prende__botao:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+/* o texto some por baixo do disco, conforme ele passa */
+.ob-prende__texto { position: absolute; inset: 0; display: grid; place-items: center; padding-inline: 66px 22px; clip-path: inset(0 0 0 calc(var(--disco) / 2 + (100% - var(--disco)) * var(--v))); }
+[dir="rtl"] .ob-prende__texto { clip-path: inset(0 calc(var(--disco) / 2 + (100% - var(--disco)) * var(--v)) 0 0); }
+.ob.ob .ob-prende__botao:is([data-fase="faz"], [data-fase="feito"]) > .ob-prende__texto, .ob-prende__botao:is([data-fase="faz"], [data-fase="feito"]) > .ob-prende__texto { padding-inline: 22px 66px; clip-path: none; }
+.ob-prende__texto > span { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-height: 100%; overflow: hidden; animation: ob-voz-chega var(--duration-standard) ease-out; }
+.ob-prende__texto > span > span { min-width: 0; overflow-wrap: anywhere; }
+.ob-prende__texto svg { flex: none; color: var(--color-success); }
+.ob-prende__linha { position: absolute; inset-block: 30px; inset-inline: 18px 40px; color: var(--color-primary); transition: opacity var(--duration-calm) ease; }
+.ob-prende__botao:is([data-fase="faz"], [data-fase="feito"]) > .ob-prende__linha { opacity: 0; }
+[dir="rtl"] .ob-prende__linha > .ob-traco { transform: scaleX(-1); }
+.ob-prende__disco { position: absolute; top: 6px; inset-inline-start: calc(6px + (100% - var(--disco) - 12px) * var(--v)); display: grid; place-items: center; width: var(--disco); height: var(--disco); border-radius: 50%; background: var(--color-page); box-shadow: var(--shadow-knob); color: var(--color-primary); }
+@media (prefers-reduced-motion: reduce) { .ob-prende__texto > span { animation: none; } .ob-prende__linha { transition: none; } }
+
+/* ---------- AmountField: o valor grande, o saldo e os atalhos ---------- */
+.ob-valor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; color: var(--color-ink); }
+.ob-valor .ob-falha { border-radius: var(--radius-lg); }
+.ob-valor__campo { position: relative; container-type: inline-size; padding: 10px 12px; border-radius: var(--radius-lg); }
+.ob-falha[data-erro] > .ob-valor__campo { background: var(--color-page); box-shadow: var(--shadow-lid); }
+/* a letra diminui quando o valor cresce: ele nunca quebra nem sai da caixa */
+.ob-valor__numero { display: flex; align-items: baseline; justify-content: center; gap: 0.22em; min-height: 48px; font-size: min(44px, calc(100cqi / (var(--letras) * 0.62))); font-weight: 700; line-height: 48px; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; white-space: nowrap; transition: color var(--duration-standard) ease; }
+.ob-valor__numero > small { color: var(--color-muted); font-size: 0.5em; font-weight: 600; letter-spacing: -0.02em; }
+.ob-valor__numero > span { display: inline-flex; direction: ltr; overflow: clip; overflow-clip-margin: 2px; }
+.ob-valor__numero > span > i { font-style: normal; }
+.ob-valor__numero[data-mexeu] > span > i { animation: ob-valor-sobe var(--duration-standard) var(--ease-out); }
+.ob-valor__numero[data-desce] > span > i { animation-name: ob-valor-desce; }
+@keyframes ob-valor-sobe { from { translate: 0 60%; opacity: 0; } }
+@keyframes ob-valor-desce { from { translate: 0 -60%; opacity: 0; } }
+.ob-valor__numero[data-vazio], .ob-valor[data-disabled] .ob-valor__numero { color: var(--color-placeholder); }
+/* o campo de verdade fica por cima, sem aparecer; quem mostra que ele está em uso é a marca laranja */
+.ob-valor__campo > input { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; outline: 0; opacity: 0; font-size: 16px; text-align: center; cursor: text; }
+.ob-valor__campo > input:disabled { cursor: not-allowed; }
+.ob-valor__campo::after { content: ""; position: absolute; inset-inline: calc(50% - 14px); bottom: 4px; height: 3px; border-radius: 3px; background: var(--color-primary); scale: 0 1; pointer-events: none; transition: scale var(--duration-standard) var(--ease-out); }
+.ob-valor__campo:focus-within::after { scale: 1 1; }
+.ob-valor__saldo { display: grid; gap: 10px; color: var(--color-muted); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.ob-valor__saldo > .ob-barra__trilho { display: block; }
+.ob-valor__saldo > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.ob-valor__saldo b { color: var(--color-ink); font-weight: 600; }
+.ob-valor__atalhos { display: flex; flex-wrap: wrap; gap: 10px 8px; }
+.ob-valor__atalhos > button { position: relative; flex: 1 0 auto; box-sizing: border-box; min-width: 56px; height: 36px; margin: 0; padding: 0 4px; border: 0; border-radius: var(--radius-full); outline: 0; background: var(--color-page); box-shadow: var(--shadow-raised-sm); color: var(--color-ink); font: 600 13px/1 var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; transition: box-shadow var(--duration-standard) var(--ease-out); }
+@media (hover: hover) { .ob-valor__atalhos > button:hover { box-shadow: var(--shadow-card); } }
+.ob-valor__atalhos > button:active { box-shadow: var(--shadow-inset-sm); }
+.ob-valor__atalhos > button:disabled { box-shadow: none; opacity: 0.55; cursor: not-allowed; }
+.ob-valor__atalhos > button:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+@media (pointer: coarse) { .ob-valor__atalhos > button { height: 44px; } }
+.ob.ob-touch .ob-valor__atalhos > button { height: 44px; }
+@media (prefers-reduced-motion: reduce) { .ob-valor__numero, .ob-valor__campo::after, .ob-valor__atalhos > button { transition: none; } .ob-valor__numero > span > i { animation: none !important; } }
+
+/* ---------- PersonPicker: a fila de rostos, com o sulco na escolhida ---------- */
+/* a folga em volta é para as sombras, que a rolagem cortaria */
+.ob-rostos { display: flex; gap: 6px; min-width: 0; margin: -12px; padding: 12px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; color: var(--color-ink); }
+.ob-rostos::-webkit-scrollbar { display: none; }
+.ob-rostos__lista { position: relative; display: flex; flex: var(--quantas) 0 auto; gap: 6px; }
+.ob-rostos__lista > .ob-sulco::after { box-shadow: var(--shadow-inset); }
+.ob-rostos button { flex: 1 0 62px; display: grid; justify-items: center; align-content: start; gap: 8px; box-sizing: border-box; min-width: 0; margin: 0; padding: 0 0 2px; border: 0; border-radius: var(--radius-xl); outline: 0; background: none; color: var(--color-muted); font: 500 12px/16px var(--font-sans); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ob-rostos button:disabled { opacity: 0.55; cursor: not-allowed; }
+.ob-rostos button:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.ob-rostos__moeda { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; box-shadow: var(--shadow-raised-sm); transition: box-shadow var(--duration-standard) var(--ease-out); }
+.ob-rostos__moeda > * { position: relative; }
+@media (hover: hover) { .ob-rostos button:not(:disabled):hover > .ob-rostos__moeda { box-shadow: var(--shadow-card); } }
+.ob-rostos button:active > .ob-rostos__moeda { box-shadow: var(--shadow-inset-sm); }
+.ob.ob .ob-rostos__moeda[data-uso], .ob-rostos button > .ob-rostos__moeda.ob-rostos__moeda[data-uso] { box-shadow: none; }
+.ob-rostos__nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ob-rostos button[aria-checked="true"] { color: var(--color-accent); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .ob-rostos__moeda { transition: none; } }
+
+/* ---------- Receipt: o papel que sai da fenda ---------- */
+.ob-recibo { --tom: var(--color-success); display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; color: var(--color-ink); }
+.ob-recibo[data-estado="pending"] { --tom: var(--color-warning); }
+.ob-recibo[data-estado="failed"] { --tom: var(--color-danger); }
+.ob-recibo:focus { outline: 0; }
+.ob-recibo__fenda { position: relative; padding-top: 7px; }
+.ob-recibo__fenda::before { content: ""; position: absolute; inset: 0 0 auto; height: 14px; border-radius: 14px; box-shadow: var(--shadow-inset); }
+.ob-recibo__sai { position: relative; margin: 0 -14px; padding: 0 28px 20px; overflow: hidden; }
+.ob-recibo__papel { filter: drop-shadow(3px 5px 6px var(--color-relief-shade)); animation: ob-recibo-sai 1100ms cubic-bezier(0.5, 0, 0.2, 1); }
+@keyframes ob-recibo-sai { from { translate: 0 -102%; } }
+/* a borda de baixo é picotada: vinte e dois dentes de 7px */
+.ob-recibo__papel > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 24px 20px 30px; background: var(--color-overlay); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 95.45% calc(100% - 0px), 90.91% calc(100% - 7px), 86.36% calc(100% - 0px), 81.82% calc(100% - 7px), 77.27% calc(100% - 0px), 72.73% calc(100% - 7px), 68.18% calc(100% - 0px), 63.64% calc(100% - 7px), 59.09% calc(100% - 0px), 54.55% calc(100% - 7px), 50% calc(100% - 0px), 45.45% calc(100% - 7px), 40.91% calc(100% - 0px), 36.36% calc(100% - 7px), 31.82% calc(100% - 0px), 27.27% calc(100% - 7px), 22.73% calc(100% - 0px), 18.18% calc(100% - 7px), 13.64% calc(100% - 0px), 9.09% calc(100% - 7px), 4.55% calc(100% - 0px), 0% calc(100% - 7px)); }
+.ob-recibo__alto { display: grid; justify-items: center; gap: 4px; min-width: 0; text-align: center; }
+.ob-recibo__alto > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.ob-recibo__alto > span { color: var(--tom); font-size: 13px; font-weight: 600; line-height: 20px; }
+.ob-recibo__alto > strong { font-size: 26px; font-weight: 700; line-height: 1.15; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.ob .ob-recibo__alto > p, .ob-recibo__alto > p { margin: 0; color: var(--color-muted); font-size: 14px; line-height: 20px; }
+.ob-recibo dl { margin: 0; font-size: 13px; line-height: 20px; }
+.ob-recibo dl > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; min-height: 42px; border-bottom: var(--border-width) solid var(--color-border); }
+.ob-recibo dl > div:last-child { border: 0; }
+.ob-recibo dt { color: var(--color-muted); }
+.ob-recibo dd { min-width: 0; margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ob-recibo__pe { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+@media (prefers-reduced-motion: reduce) { .ob-recibo__papel { animation: none; } }
+
+/* ---------- SendFlight: o fio do valor até quem recebe ---------- */
+.ob-viagem { position: relative; min-width: 0; }
+.ob-viagem[data-vai] { pointer-events: none; } /* o que já foi enviado não muda com um toque no meio do caminho */
+.ob-viagem[data-foi] [data-flight="from"] { visibility: hidden; }
+.ob-viagem__fio { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--color-primary); stroke-width: 4; stroke-linecap: round; }
+
 /* ---------- QrCode: a placa clara no sulco ---------- */
 /* A cor é do objeto, e não do tema: um código claro sobre escuro muita câmera não lê. */
 .ob-qr { --placa: #f3f1ed; --tinta: #24262b; box-sizing: border-box; width: fit-content; max-width: 100%; padding: 12px; border-radius: var(--radius-2xl); box-shadow: var(--shadow-inset); }
