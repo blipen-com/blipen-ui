@@ -292,7 +292,113 @@ export function medidasDosApps({ v, n, usa, mov, acha, tokens, linhaBase, formas
     roda: { tamanho: acha(v('.ob-cor__roda', 'width'), /^min\(100%, (\d+)px\)$/, 'a roda')[0], dentro: acha(v('.ob-cor__anel', 'mask'), /transparent (\d+)%/, 'o vão da roda')[0] / 100, claridade: acha(v('.ob-cor__anel', 'background'), /hsl\(0 72% (\d+)%\)/, 'a claridade da roda')[0], meio: um(v('.ob-cor__meio', 'inset')), icone: COR(/nome=\{icon\} size=\{(\d+)\}/, 'o ícone da cor')[0], longe: COR(/50 \+ (\d+) \* Math\.sin/, 'a bolinha da roda')[0] / 100 },
     bola: { tamanho: n(bola, 'width'), beira: acha(v(bola, 'border'), /^(\d+)px solid var\(--color-overlay\)$/, 'a beira da bolinha')[0] }, faixa: { altura: n('.ob-cor__faixa', 'height'), cima: acha(v('.ob-cor__faixa > i', 'inset'), /^(\d+)px 0$/, 'a faixa de claridade')[0] },
   };
-  return { Apps, DockBar, RowActions, DayList, CallPanel, TimedRequest, TimeRange, ReorderList, PostCard, CodeScanner, WalletCard, ShareChart, FlowChart, ColorPicker };
+  // HoldButton
+  const SEGURA = doCodigo('segurar');
+  const daPrende = '.ob-prende__botao';
+  const discoDaPrende = '.ob-prende__disco';
+  const linhaDaPrende = '.ob-prende__linha';
+  fundo(daPrende, 'inset', 'HoldButton');
+  fundo(discoDaPrende, 'knob', 'HoldButton');
+  fundo('.ob-falha[data-erro] > .ob-prende__tampa', 'lid', 'HoldButton');
+  pinta(discoDaPrende, 'primary', 'HoldButton');
+  pinta(linhaDaPrende, 'primary', 'HoldButton');
+  pinta('.ob-prende__texto svg', 'success', 'HoldButton');
+  usa(discoDaPrende, 'width', 'var(--disco)', 'HoldButton');
+  const [linhaInicio, linhaFim] = v(linhaDaPrende, 'inset-inline').split(' ').map(px);
+  const [textoInicio, textoFim] = v('.ob-prende__texto', 'padding-inline').split(' ').map(px);
+  const [menorTempo, voltaDaPrende] = SEGURA(/const MENOR = (\d+), VOLTA = (\d+);/, 'os tempos do HoldButton');
+  const [toqueCurto, dica] = SEGURA(/const TOQUE = (\d+), DICA = (\d+);/, 'o toque curto do HoldButton');
+  const [pede, repique] = SEGURA(/const PEDE = (\d+), REPIQUE = (\d+);/, 'o segundo toque do HoldButton');
+  const HoldButton = {
+    altura: n(daPrende, 'height'), raio: n(daPrende, 'border-radius'), letra: texto(daPrende), desligado: Number(v(`${daPrende}:disabled`, 'opacity')), inicio: textoInicio, fim: textoFim, vao: n('.ob-prende__texto > span', 'gap'),
+    disco: { tamanho: n('.ob-prende', '--disco'), margem: n(discoDaPrende, 'top'), icone: SEGURA(/nome=\{icon\} size=\{(\d+)\}/, 'o ícone do HoldButton')[0] },
+    linha: { inicio: linhaInicio, fim: linhaFim, borda: SEGURA(/grosso: 4, borda: (\d+)/, 'a linha do HoldButton')[0], some: mov(linhaDaPrende, 'opacity') }, chega: mov('.ob-prende__texto > span', 'ob-voz-chega', 'animation'),
+    // A volta desacelera como 1 - (1 - u)³, que em curva de Bézier é esta.
+    dura: SEGURA(/duration = (\d+)/, 'o tempo do HoldButton')[0], menor: menorTempo, volta: { duracao: voltaDaPrende, curva: [1 / 3, 1, 2 / 3, 1].map(casas) }, toque: toqueCurto, dica, pede, repique, salto: SEGURA(/const SALTO = (\d+);/, 'o salto do HoldButton')[0],
+  };
+
+  // AmountField
+  const VALOR = doCodigo('valor');
+  const numero = '.ob-valor__numero';
+  const atalho = '.ob-valor__atalhos > button';
+  const marcaDoCampo = '.ob-valor__campo::after';
+  fundo(atalho, 'raised-sm', 'AmountField');
+  fundo(`${atalho}:active`, 'inset-sm', 'AmountField');
+  fundo('.ob-falha[data-erro] > .ob-valor__campo', 'lid', 'AmountField');
+  pinta(marcaDoCampo, 'primary', 'AmountField', 'background');
+  pinta(`${numero} > small`, 'muted', 'AmountField');
+  pinta(`${numero}[data-vazio], .ob-valor[data-disabled] ${numero}`, 'placeholder', 'AmountField');
+  const [maiorLetra, larguraDaLetra] = acha(v(numero, 'font-size'), /^min\((\d+)px, calc\(100cqi \/ \(var\(--letras\) \* ([\d.]+)\)\)\)$/, 'a letra do AmountField');
+  const [campoCimaDoValor, campoLadosDoValor] = v('.ob-valor__campo', 'padding').split(' ').map(px);
+  const [vaoDaLinhaDoSaldo, vaoDoSaldo] = v('.ob-valor__saldo > div', 'gap').split(' ').map(px);
+  const [atalhosLinha, atalhosVao] = v('.ob-valor__atalhos', 'gap').split(' ').map(px);
+  const em1 = (seletor, prop) => parseFloat(v(seletor, prop));
+  const AmountField = {
+    vao: n('.ob-valor', 'gap'), digitos: VALOR(/const TETO = (\d+)/, 'os dígitos do AmountField')[0],
+    campo: { cima: campoCimaDoValor, lados: campoLadosDoValor, raio: um(v('.ob-valor__campo', 'border-radius')) },
+    numero: { maximo: maiorLetra, largura: larguraDaLetra, altura: n(numero, 'min-height'), linha: casas(n(numero, 'line-height') / maiorLetra), fontWeight: v(numero, 'font-weight'), espaco: em1(numero, 'letter-spacing'), vao: em1(numero, 'gap') },
+    simbolo: { parte: em1(`${numero} > small`, 'font-size'), fontWeight: v(`${numero} > small`, 'font-weight'), espaco: em1(`${numero} > small`, 'letter-spacing'), conta: VALOR(/moeda\.simbolo\.length \* ([\d.]+)/, 'a largura do símbolo')[0] },
+    muda: { ...mov(`${numero}[data-mexeu] > span > i`, 'ob-valor-sobe', 'animation'), de: acha(FOLHA, /@keyframes ob-valor-sobe \{ from \{ translate: 0 (\d+)%/, 'o número que sobe')[0] / 100 },
+    marca: { largura: 2 * acha(v(marcaDoCampo, 'inset-inline'), /^calc\(50% - (\d+)px\)$/, 'a marca do AmountField')[0], altura: n(marcaDoCampo, 'height'), baixo: n(marcaDoCampo, 'bottom'), abre: mov(marcaDoCampo, 'scale') },
+    saldo: { ...texto('.ob-valor__saldo'), entre: n('.ob-valor__saldo', 'gap'), linha: vaoDaLinhaDoSaldo, vao: vaoDoSaldo, forte: v('.ob-valor__saldo b', 'font-weight'), barra: n('.ob-barra__trilho', 'height') },
+    atalhos: { linha: atalhosLinha, vao: atalhosVao, altura: n('.ob.ob-touch .ob-valor__atalhos > button', 'height'), largura: n(atalho, 'min-width'), lados: acha(v(atalho, 'padding'), /^0 (\d+)px$/, 'a folga do atalho')[0], letra: { ...texto(atalho), lineHeight: casas(texto(atalho).fontSize * linhaBase) }, desligado: Number(v(`${atalho}:disabled`, 'opacity')), aperta: mov(atalho, 'box-shadow') },
+  };
+
+  // PersonPicker
+  const PESSOA = doCodigo('pessoa');
+  const pessoa = '.ob-rostos button';
+  const moeda = '.ob-rostos__moeda';
+  fundo(moeda, 'raised-sm', 'PersonPicker');
+  fundo(`${pessoa}:active > ${moeda}`, 'inset-sm', 'PersonPicker');
+  fundo('.ob-rostos__lista > .ob-sulco::after', 'inset', 'PersonPicker');
+  pinta(pessoa, 'muted', 'PersonPicker');
+  pinta(`${pessoa}[aria-checked="true"]`, 'accent', 'PersonPicker');
+  const PersonPicker = {
+    folga: n('.ob-rostos', 'padding'), vao: n('.ob-rostos', 'gap'), largura: acha(v(pessoa, 'flex'), /^1 0 (\d+)px$/, 'a largura de cada pessoa')[0], entre: n(pessoa, 'gap'), raio: um(v(pessoa, 'border-radius')), baixo: recheio(pessoa).baixo, desligado: Number(v(`${pessoa}:disabled`, 'opacity')),
+    moeda: n(moeda, 'width'), rosto: PESSOA(/seed=\{p\.seed\} size=\{(\d+)\}/, 'o rosto')[0], icone: PESSOA(/nome="plus" size=\{(\d+)\}/, 'o ícone de outra pessoa')[0], aperta: mov(moeda, 'box-shadow'), nome: texto(pessoa), forte: v(`${pessoa}[aria-checked="true"]`, 'font-weight'), mostra: PESSOA(/folga = (\d+)/, 'a folga da rolagem')[0],
+  };
+
+  // Receipt. O papel é um retângulo com uma fileira de dentes embaixo.
+  const RECIBO = doCodigo('recibo');
+  const papelDoRecibo = '.ob-recibo__papel';
+  const folhaDoRecibo = `${papelDoRecibo} > div`;
+  const altoDoRecibo = '.ob-recibo__alto';
+  const doDado = '.ob-recibo dl > div';
+  fundo('.ob-recibo__fenda::before', 'inset', 'Receipt');
+  pinta(folhaDoRecibo, 'overlay', 'Receipt', 'background');
+  usa('.ob-recibo', '--tom', 'var(--color-success)', 'Receipt');
+  usa('.ob-recibo[data-estado="pending"]', '--tom', 'var(--color-warning)', 'Receipt');
+  usa('.ob-recibo[data-estado="failed"]', '--tom', 'var(--color-danger)', 'Receipt');
+  pinta(`.ob ${altoDoRecibo} > p, ${altoDoRecibo} > p`, 'muted', 'Receipt');
+  pinta('.ob-recibo dt', 'muted', 'Receipt');
+  const [sombraX, sombraY, borrao] = acha(v(papelDoRecibo, 'filter'), /^drop-shadow\((\d+)px (\d+)px (\d+)px var\(--color-relief-shade\)\)$/, 'a sombra do papel');
+  const dentes = [...v(folhaDoRecibo, 'clip-path').matchAll(/([\d.]+)% calc\(100% - (\d+)px\)/g)];
+  const altoDoDente = Math.max(...dentes.map((d) => Number(d[2])));
+  if (!altoDoDente || dentes.length < 10) falha('O picote do Receipt mudou de forma.');
+  const saiDoRecibo = recheio('.ob-recibo__sai');
+  const foraDoRecibo = -acha(v('.ob-recibo__sai', 'margin'), /^0 (-\d+)px$/, 'a folga do papel')[0];
+  const [linhaDoDado, vaoDoDado] = v(doDado, 'gap').split(' ').map(px);
+  const Receipt = {
+    vao: n('.ob-recibo', 'gap'), fenda: { altura: n('.ob-recibo__fenda::before', 'height'), raio: n('.ob-recibo__fenda::before', 'border-radius'), cima: n('.ob-recibo__fenda', 'padding-top') },
+    sai: { ...mov(papelDoRecibo, 'ob-recibo-sai', 'animation'), de: acha(FOLHA, /@keyframes ob-recibo-sai \{ from \{ translate: 0 (-\d+)%/, 'o papel que sai')[0] / 100, fora: foraDoRecibo, lados: saiDoRecibo.fim, baixo: saiDoRecibo.baixo },
+    // A sombra do filtro é medida pelo desvio, que é metade do borrão de uma caixa.
+    papel: { ...recheio(folhaDoRecibo), vao: n(folhaDoRecibo, 'gap'), dente: altoDoDente, quantos: dentes.length - 1, sombra: porTema((c) => `${sombraX}px ${sombraY}px ${2 * borrao}px ${c.reliefShade}`) },
+    alto: { vao: n(altoDoRecibo, 'gap'), estado: texto(`${altoDoRecibo} > span`), titulo: texto(`${altoDoRecibo} > strong`), detalhe: texto(`.ob ${altoDoRecibo} > p, ${altoDoRecibo} > p`) },
+    dado: { ...texto('.ob-recibo dl'), altura: n(doDado, 'min-height'), linha: linhaDoDado, vao: vaoDoDado, forte: v('.ob-recibo dd', 'font-weight') },
+    pe: { vao: n('.ob-recibo__pe', 'gap') }, copiou: RECIBO(/setDito\(""\); \}, (\d+)\)/, 'o tempo de "Copiado"')[0],
+  };
+
+  // SendFlight
+  const VIAGEM = doCodigo('viagem');
+  usa('.ob-viagem__fio', 'stroke', 'var(--color-primary)', 'SendFlight');
+  const [liga, recolhe] = VIAGEM(/const LIGA = (\d+), RECOLHE = (\d+);/, 'os tempos do SendFlight');
+  const [pulso, meioDoPulso, duraPulso] = VIAGEM(/scale: ([\d.]+), offset: ([\d.]+) \}, \{ scale: 1 \}\], \{ duration: (\d+)/, 'o pulso do SendFlight');
+  const curvaDoFio = curva((/VAI = "([^"]+)"/.exec(le('src/viagem.jsx')) ?? falha('A curva do fio mudou.'))[1]);
+  const SendFlight = {
+    folga: VIAGEM(/FOLGA = (\d+)/, 'a folga do fio')[0], grosso: Number(v('.ob-viagem__fio', 'stroke-width')), liga: { duracao: liga, curva: curvaDoFio }, recolhe: { duracao: recolhe, curva: curvaDoFio }, some: { duracao: liga, curva: curva('cubic-bezier(0.42, 0, 1, 1)') },
+    pulso: { escala: pulso, sobe: { duracao: casas(duraPulso * meioDoPulso), curva: curva('ease-out') }, desce: { duracao: casas(duraPulso * (1 - meioDoPulso)), curva: curva('ease-out') } },
+  };
+  return { Apps, DockBar, RowActions, DayList, CallPanel, TimedRequest, TimeRange, ReorderList, PostCard, CodeScanner, WalletCard, ShareChart, FlowChart, ColorPicker, HoldButton, AmountField, PersonPicker, Receipt, SendFlight };
 }
 /** "20px auto calc(…)" vira números; o que não é medida solta conta como 0. */
 const lista = (valor) => valor.replace(/calc\([^()]*(?:\([^()]*\)[^()]*)*\)/g, 'auto').split(/\s+/).map((x) => (x === 'auto' ? 0 : px(x)));

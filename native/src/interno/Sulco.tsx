@@ -35,10 +35,12 @@ type Props = {
   fundo?: Quanto;
   cor?: NomeDaCor;
   movimento?: Movimento;
+  /** A sombra do sulco sempre fundo. */
+  sombra?: 'insetSm' | 'inset';
 };
 
 /** A escolha desliza: um sulco só, que vai da opção antiga à nova. Fica antes das opções, na mesma caixa. */
-export function Sulco({ alvo, raio, fundo, cor = 'page', movimento = P.sulco }: Props) {
+export function Sulco({ alvo, raio, fundo, cor = 'page', movimento = P.sulco, sombra = 'insetSm' }: Props) {
   const { quieto } = useTema();
   const x = useSharedValue(0);
   const y = useSharedValue(0);
@@ -64,7 +66,7 @@ export function Sulco({ alvo, raio, fundo, cor = 'page', movimento = P.sulco }: 
   const corre = useAnimatedStyle(() => ({ opacity: ve.get(), width: largura.get(), height: altura.get(), transform: [{ translateX: x.get() }, { translateY: y.get() }] }));
   return (
     <Animated.View pointerEvents="none" style={[estilos.sulco, corre]}>
-      <Relevo sombra={fundo ? 'raisedSm' : 'insetSm'} outra={fundo ? 'insetSm' : undefined} quanto={fundo} fundo={cor} raio={raio} style={StyleSheet.absoluteFill} />
+      <Relevo sombra={fundo ? 'raisedSm' : sombra} outra={fundo ? 'insetSm' : undefined} quanto={fundo} fundo={cor} raio={raio} style={StyleSheet.absoluteFill} />
     </Animated.View>
   );
 }

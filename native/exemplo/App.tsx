@@ -19,8 +19,8 @@ const IDIOMAS = [
 ] as const;
 const LETRAS = [{ value: 1, label: '100%' }, { value: 1.3, label: '130%' }, { value: 2, label: '200%' }] as const;
 const TELAS = ['acoes', 'campos', 'escolhas', 'assistente', 'apps'];
-/** `apps` e `dados` são duas partes da mesma aba. `lista` e `ficha` são telas inteiras, com o topo da biblioteca. */
-type Tela = 'acoes' | 'campos' | 'escolhas' | 'assistente' | 'apps' | 'dados' | 'lista' | 'ficha';
+/** `apps`, `dados` e `envio` são três partes da mesma aba. `lista` e `ficha` são telas inteiras, com o topo da biblioteca. */
+type Tela = 'acoes' | 'campos' | 'escolhas' | 'assistente' | 'apps' | 'dados' | 'envio' | 'lista' | 'ficha';
 
 // Aqui um app de verdade zeraria o tempo parado e copiaria com prazo.
 const funcoes: FuncoesDoApp = { aoUsar: () => {}, copiar: () => {} };
@@ -57,7 +57,7 @@ export default function App() {
 function Conteudo({ idioma, setIdioma }: { idioma: string; setIdioma: (idioma: string) => void }) {
   const { tema, preferencia, muda } = useTema();
   const [tela, setTela] = useState<Tela>('acoes');
-  const aba = Math.max(0, TELAS.indexOf(tela === 'dados' ? 'apps' : tela));
+  const aba = Math.max(0, TELAS.indexOf(tela === 'dados' || tela === 'envio' ? 'apps' : tela));
   const [letra, setLetra] = useState(1);
   const [etapa, setEtapa] = useState<'fechada' | 'aberta' | 'saindo'>('fechada');
   const [folha, setFolha] = useState(false);
@@ -83,7 +83,7 @@ function Conteudo({ idioma, setIdioma }: { idioma: string; setIdioma: (idioma: s
       {tela === 'lista' ? <Lista abreFicha={() => setTela('ficha')} abreFolha={() => setFolha(true)} volta={() => setTela('acoes')} /> : tela === 'ficha' ? <Ficha volta={() => setTela('lista')} /> : (
       <Abas current={aba}>
         <Paginas current={aba}>
-          {[<Acoes key="acoes" />, <Campos key="campos" />, <Escolhas key="escolhas" />, <Assistente key="assistente" />, <Apps key="apps" parte={tela === 'dados' ? 'dados' : 'apps'} onParte={setTela} />].map((pagina, i) => (
+          {[<Acoes key="acoes" />, <Campos key="campos" />, <Escolhas key="escolhas" />, <Assistente key="assistente" />, <Apps key="apps" parte={tela === 'dados' || tela === 'envio' ? tela : 'apps'} onParte={setTela} />].map((pagina, i) => (
             <Rolagem key={pagina.key} ref={i === aba ? rolagem : undefined}>
               <View style={estilos.topo}>
                 <Texto medidas={{ fontSize: 24, lineHeight: 30, fontWeight: '700' }} accessibilityRole="header" style={estilos.titulo}>Blipen UI</Texto>
@@ -104,7 +104,7 @@ function Conteudo({ idioma, setIdioma }: { idioma: string; setIdioma: (idioma: s
           <TabItem icon="note" label="Campos" current={tela === 'campos'} badge={3} onClick={() => setTela('campos')} />
           <TabItem icon="settings" label="Escolhas" current={tela === 'escolhas'} onClick={() => setTela('escolhas')} />
           <TabItem icon="mic" label="Assistente" current={tela === 'assistente'} onClick={() => setTela('assistente')} />
-          <TabItem icon="device" label="Apps" current={tela === 'apps' || tela === 'dados'} onClick={() => setTela('apps')} />
+          <TabItem icon="device" label="Apps" current={tela === 'apps' || tela === 'dados' || tela === 'envio'} onClick={() => setTela('apps')} />
         </TabBar>
       </Abas>
       )}

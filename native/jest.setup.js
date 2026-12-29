@@ -6,8 +6,11 @@ jest.mock('react-native-reanimated', () => {
     const v = { value: inicial, get: () => v.value, set: (novo) => { v.value = novo; } };
     return v;
   };
+  // O último quadro pedido: o teste chama `quadros.passa(ms)` para o tempo correr, se ele estiver ligado.
+  const quadros = { faz: null, ligado: false, passa: (ms) => quadros.ligado && quadros.faz({ timeSincePreviousFrame: ms }) };
   return {
     __esModule: true,
+    quadros,
     default: { Text, View, createAnimatedComponent: (componente) => componente },
     Easing: { bezier: () => Object.assign((x) => x, { factory: () => (x) => x }) },
     ReduceMotion: { Never: 'never' },
@@ -20,7 +23,10 @@ jest.mock('react-native-reanimated', () => {
     useAnimatedStyle: (faz) => faz(),
     useDerivedValue: (faz) => valor(faz()),
     useReducedMotion: () => false,
-    useFrameCallback: () => ({ setActive: () => {} }),
+    useFrameCallback: (faz) => {
+      quadros.faz = faz;
+      return useRef({ setActive: (sim) => { quadros.ligado = sim; } }).current;
+    },
     useSharedValue: (inicial) => {
       const guarda = useRef(null);
       guarda.current ??= valor(inicial);

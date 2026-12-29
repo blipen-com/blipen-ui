@@ -3,7 +3,7 @@
 As peças da Blipen UI para os apps de celular. Têm o mesmo nome, as mesmas propriedades e o mesmo desenho da versão React.
 As cores, as medidas, as sombras, os ícones e os textos vêm dos mesmos arquivos dela, por script.
 
-Hoje há 50 das 96 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
+Hoje há 55 das 96 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
 
 - [Pôr em um app](#pôr-em-um-app)
 - [Usar](#usar): tema, idiomas, funções do app
@@ -170,6 +170,7 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | Peça | Diferença |
 |---|---|
 | `ActionButton` | `children`, `busyLabel` e `doneLabel` são texto. O Desfazer se abre pela largura dele. Com letra grande e o Desfazer ao lado, a letra cresce até onde a palavra mais longa ainda cabe inteira |
+| `AmountField` | O teclado é o de números do aparelho. O cursor não aparece: quem mostra que o campo está em uso é a marca laranja, como na versão React. Não há `name`, `id` nem `ref` |
 | `Avatar` | `color` pinta o desenho do agente |
 | `Calendar` | A data e a agenda entram só com opacidade e deslocamento, sem o borrão. Não há as setas do teclado para andar pelos dias: cada dia é um botão. Com letra maior que 130%, um compromisso quebra linha em vez de ser cortado; o número grande não cresce, e os dias crescem até caber no disco |
 | `CallPanel` | A chamada, o som e o microfone são do app: a peça mostra a fase e avisa o toque |
@@ -184,6 +185,7 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `Button` | `aria-expanded` diz ao leitor de tela se está aberto o que o botão abre |
 | `FeatureGrid` | Os azulejos viram uma lista onde três não cabem, e com letra grande isso chega antes. No iPhone uma palavra longa não recebe hífen |
 | `FormField` | `children` é um controle só, que recebe o nome e `disabled`, ou uma função que os recebe: `{(controle) => <Grupo {...controle} />}`. O asterisco de `required` só aparece: o React Native não tem como dizer "obrigatório" ao leitor de tela |
+| `HoldButton` | `children`, `busyLabel` e `doneLabel` são texto. Segura-se com o dedo; com o leitor de tela ou um teclado físico, o primeiro toque pergunta e o segundo faz. Se o app for para trás de outro, ele solta |
 | `IconButton` | `color` muda a cor do ícone. `espelhado` vira só o ícone, para um lado usar o desenho do outro |
 | `ItemMark` | `parada`: em uma lista longa, sem cor animada. `color`: a cor do ícone ou da inicial |
 | `NavItem` | Cada linha é uma peça solta, como na versão React no celular, e o sulco não desliza de uma para outra. Ponha as linhas dentro de `Acoes`. `count` aceita um texto. Com letra maior que a comum, o que não cabe quebra |
@@ -191,13 +193,16 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `LoadMore` | O botão tem sempre a altura de toque. Os avisos são falados pela peça, no iPhone e no Android. Em uma lista longa (`FlatList`, `FlashList`), ponha-a no rodapé: `ListFooterComponent` |
 | `Notice` | `children` e `note` são texto. No iPhone o aviso é anunciado pela peça, quando aparece ou quando a frase muda. Um hífen opcional (`\u00AD`) diz onde uma palavra longa pode ser partida, também no Android. Lá, o texto que traz um pode ter outra palavra partida com hífen; os outros, não |
 | `OtpInput` | Uma caixa de texto só por trás das casas. O código que chega por SMS é sugerido pelo teclado |
+| `PersonPicker` | `onChange` recebe um `id` de texto. Com letra maior, cada pessoa fica mais larga e a fila rola antes |
 | `PostCard` | O botão do link só aparece com `funcoes.copiar`. Um arquivo com `href` abre pelo sistema; sem ele, chama `onOpenFile`. A foto aberta fica por cima do app inteiro. A tela em volta precisa rolar o campo para cima do teclado: a `Tela` com `escreve` já faz isso |
 | `QrCode` | Em um espaço mais estreito que ele, o código não encolhe sozinho: passe um `size` menor |
+| `Receipt` | O botão de copiar só aparece com `funcoes.copiar`. Ao trocar a tela por ele, leve o foco do leitor de tela até o `ref`, que é o alto do papel. Não há `aria-label` |
 | `ReorderList` | Arrasta-se pela alça. No leitor de tela, ela sobe e desce a linha, um lugar por vez |
 | `RowActions` | Deslizar é com o dedo. No leitor de tela, as ações ficam no menu de ações da linha |
 | `ScrollSelect` | Gira só com o dedo ou pelo leitor de tela, um passo por vez: não há roda do mouse nem setas. O dedo que começa dentro do círculo não rola a tela. A sombra da borda serrilhada é a de um círculo. Não há `name`, `id` nem `ref` |
 | `SegmentedControl` | Os três `size` têm a mesma altura, como na versão React em tela de toque. Não há `aria-labelledby`: use `aria-label` |
 | `Select` | Abre por cima de tudo, inclusive da `TabBar`. O botão voltar do Android fecha. Não há `name`, `required`, `id` nem `ref` |
+| `SendFlight` | Não há `data-flight`: o `AmountField` e o `PersonPicker` já são as pontas, e `FlightPoint` faz de qualquer conteúdo do app uma delas. Veja abaixo |
 | `Separator` | É sempre decorativo: não há `decorative` |
 | `StepDialog` | Na versão React é só CSS. Aqui é um componente: veja abaixo |
 | `TabItem` | Fica dentro de `TabBar`, que na versão React é só CSS. Para a página deslizar de lado ao trocar de aba, use `Paginas` ou, com o `expo-router`, `useAbasDeLado`: veja abaixo |
@@ -208,6 +213,25 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `TimeRange` | Anda com o dedo ou pelo leitor de tela, um passo por vez: não há setas do teclado |
 | `VoiceDial`, `VoiceBar` | As palavras entram uma a uma só com opacidade, sem o borrão. Quem ouve, fala e pede o microfone é o app; `level` como função é lida a cada quadro, sem refazer a tela |
 | `WalletCard` | O cartão não se inclina com o mouse. `brand` é o desenho que o app der: a biblioteca não traz logotipo de bandeira |
+
+**`SendFlight`**: o fio que liga o valor a quem o recebe
+
+```tsx
+<SendFlight active={enviado} onEnd={() => setTela('comprovante')} style={{ gap: 24 }}>
+  <PersonPicker … />
+  <AmountField … />
+  <HoldButton onConfirm={async () => { await envia(); setEnviado(true); }}>Segurar para enviar</HoldButton>
+</SendFlight>
+```
+
+Só ponha `active` depois que o envio deu certo. Se no lugar das duas peças houver outra coisa, diga quais são as pontas:
+
+```tsx
+<FlightPoint side="to"><MeuContato /></FlightPoint>
+<FlightPoint side="from"><Texto>R$ 260,00</Texto></FlightPoint>
+```
+
+Sem uma das pontas, ou com menos movimento, `onArrive` e `onEnd` são chamados na hora.
 
 **`StepDialog`**
 
@@ -373,12 +397,12 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 |---|---|---|---|
 | ActionButton | **Pronta** | NotificationStack | Falta |
 | AlertDialog | Falta | NumberInput | Falta |
-| AmountField | Falta | OtpInput | **Pronta** |
+| AmountField | **Pronta** | OtpInput | **Pronta** |
 | ArcSlider | Falta | PeriodPicker | Falta |
 | AskBar | Falta | PermissionDial | Falta |
 | Avatar | **Pronta** | PermissionFlow | Falta |
 | AvatarGroup | Falta | PermissionRow | Falta |
-| Badge | **Pronta** | PersonPicker | Falta |
+| Badge | **Pronta** | PersonPicker | **Pronta** |
 | BlipenMark | **Pronta** | Popover | Falta |
 | Breadcrumb | Falta | PostCard | **Pronta** |
 | Button | **Pronta** | PricingTable | Falta |
@@ -386,7 +410,7 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 | CallPanel | **Pronta** | ProgressTracker | Falta |
 | Card | Falta | QrCode | **Pronta** |
 | CardContent | Falta | RankBars | Falta |
-| CardFooter | Falta | Receipt | Falta |
+| CardFooter | Falta | Receipt | **Pronta** |
 | CardHeader | Falta | ReliefText | Falta |
 | Checkbox | **Pronta** | ReorderList | **Pronta** |
 | CodeBlock | Falta | RowActions | **Pronta** |
@@ -394,7 +418,7 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 | ColorPicker | **Pronta** | ScrollSelect | **Pronta** |
 | Conversation | **Pronta** | SegmentedControl | **Pronta** |
 | DayList | **Pronta** | Select | **Pronta** |
-| DayStrip | **Pronta** | SendFlight | Falta |
+| DayStrip | **Pronta** | SendFlight | **Pronta** |
 | Dial | **Pronta** | Separator | **Pronta** |
 | Dialog | Falta | ShareChart | **Pronta** |
 | DockBar | **Pronta** | Skeleton | Falta |
@@ -407,7 +431,7 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 | FlowChart | **Pronta** | TabItem | **Pronta** |
 | FormField | **Pronta** | TagInput | **Pronta** |
 | GoalGauge | Falta | TextArea | **Pronta** |
-| HoldButton | Falta | TextField | **Pronta** |
+| HoldButton | **Pronta** | TextField | **Pronta** |
 | Icon | **Pronta** | ThemeSwitch | **Pronta** |
 | IconButton | **Pronta** | TimedRequest | **Pronta** |
 | ItemMark | **Pronta** | TimeRange | **Pronta** |

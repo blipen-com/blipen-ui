@@ -4,18 +4,19 @@ import { StyleSheet, View } from 'react-native';
 import {
   Button, CallPanel, CodeScanner, ColorPicker, DayList, DockBar, FlowChart, PostCard, ReorderList, RowActions, SegmentedControl, ShareChart, TimedRequest, TimeRange, WalletCard, type CallPanelProps, type CodeScannerProps, type PostCardComment,
 } from '../src/blipen-ui';
+import { Envio } from './Envio';
 import { Quadro } from './Quadro';
 
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const reais = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 const curto = (n: number) => `${(n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`;
 
-type Parte = 'apps' | 'dados';
+type Parte = 'apps' | 'dados' | 'envio';
 export function Apps({ parte, onParte }: { parte: string; onParte: (parte: Parte) => void }) {
   return (
     <>
-      <SegmentedControl aria-label="Parte" variant="tray" fullWidth value={parte as Parte} onChange={onParte} options={[{ value: 'apps', label: 'Dia a dia' }, { value: 'dados', label: 'Números' }]} />
-      {parte === 'dados' ? <Dados /> : <DiaADia />}
+      <SegmentedControl aria-label="Parte" variant="tray" fullWidth value={parte as Parte} onChange={onParte} options={[{ value: 'apps', label: 'Dia a dia' }, { value: 'dados', label: 'Números' }, { value: 'envio', label: 'Envio' }]} />
+      {parte === 'dados' ? <Dados /> : parte === 'envio' ? <Envio /> : <DiaADia />}
     </>
   );
 }
