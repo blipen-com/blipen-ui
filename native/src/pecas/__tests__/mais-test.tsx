@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Dimensions, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { BlipenUI, LoadMore, type LoadMoreProps } from '../../index';
@@ -105,5 +105,27 @@ describe('LoadMore', () => {
     await toca('De novo');
     await termina('certo');
     expect(ditos()).toEqual(['Falhou: rede', '6 registros']);
+  });
+
+  // Aqui não há medida de tela: o teste confere o pedido feito ao layout. O botão só desce quando a base da frase não cabe.
+  it('falhou: a frase cede a largura até a palavra mais longa, que cresce com a letra, e o botão fica à direita', async () => {
+    const deFabrica = Dimensions.get('window');
+    const base = async (fontScale: number) => {
+      Dimensions.set({ window: { ...deFabrica, fontScale } });
+      const tela = await render(<Lista total={156} />);
+      await toca('Ver mais');
+      await termina('falha');
+      const frase = StyleSheet.flatten(screen.getByLabelText('Não deu para buscar o resto.').props.style);
+      expect(frase).toMatchObject({ flexGrow: 1, flexShrink: 1 });
+      expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Tentar de novo' }).props.style)).toMatchObject({ marginStart: 'auto' });
+      await tela.unmount();
+      return frase.flexBasis as number;
+    };
+    const comum = await base(1);
+    // 320 de tela, 24 de margem de cada lado, 12 de vão e 134 do botão: a frase precisa caber no que sobra.
+    expect(comum).toBeLessThanOrEqual(320 - 48 - 12 - 134);
+    // Com a letra em 200%, o botão passa de 210, e ela não cabe mais ao lado.
+    expect(await base(2)).toBeGreaterThan(320 - 48 - 12 - 210);
+    Dimensions.set({ window: deFabrica });
   });
 });

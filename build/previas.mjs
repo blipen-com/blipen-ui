@@ -260,9 +260,9 @@ P.Notice = [560, T`mount(<div ${LARGO}>
   <Notice tone="danger" action={<><Button variant="secondary">Tentar de novo</Button><Button variant="secondary">Ver detalhes</Button></>}>Não deu para enviar. Confira a conexão e tente de novo.</Notice>
 </div>);`];
 P.LoadMore = [560, T`const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
-function Demo({ titulo, total, comConta = true, falhas = 0 }) {
+function Demo({ titulo, total, comConta = true, falhas = 0, largura }) {
   const [n, setN] = React.useState(3), faltam = React.useRef(falhas);
-  return <section>
+  return <section style={{ maxWidth: largura }}>
     <p className="ob-muted" style={{ margin: "0 0 12px", fontSize: 13 }}>{titulo}</p>
     <div className="ob-card ob-card--well" style={{ padding: "4px 20px", marginBottom: 20 }}>{Array.from({ length: n }, (_, i) => <div key={i} style={{ padding: "12px 0", borderTop: i ? "1px solid var(--color-border)" : 0 }}>{"Arquivo " + (i + 1)}</div>)}</div>
     <LoadMore count={n} total={comConta ? total : undefined} hasMore={n < total} onMore={async () => {
@@ -272,7 +272,7 @@ function Demo({ titulo, total, comConta = true, falhas = 0 }) {
     }} />
   </section>;
 }
-mount(<div ${LARGO}><Demo titulo="Com a conta" total={8} /><Demo titulo="Sem total conhecido" total={8} comConta={false} /><Demo titulo="A primeira busca falha" total={8} falhas={1} /><Demo titulo="Acabou" total={3} /></div>);`];
+mount(<div ${LARGO}><Demo titulo="Com a conta" total={8} /><Demo titulo="Sem total conhecido" total={8} comConta={false} /><Demo titulo="A primeira busca falha" total={8} falhas={1} /><Demo titulo="Acabou" total={3} /><Demo titulo="Falha em pouco espaço" total={8} falhas={1} largura={272} /></div>);`];
 P.HoldButton = [300, T`const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const Demo = ({ titulo, children }) => <section><p className="ob-muted" style={{ margin: "0 0 12px", fontSize: 13 }}>{titulo}</p>{children}</section>;
 mount(<div ${LARGO}>

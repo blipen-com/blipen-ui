@@ -23,15 +23,15 @@ function mount(el) {
   ReactDOM.createRoot(document.getElementById("root")).render(el);
 }
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
-function Demo({ titulo, total, comConta = true, falhas = 0 }) {
+function Demo({ titulo, total, comConta = true, falhas = 0, largura }) {
   const [n, setN] = React.useState(3), faltam = React.useRef(falhas);
-  return /* @__PURE__ */ h("section", null, /* @__PURE__ */ h("p", { className: "ob-muted", style: { margin: "0 0 12px", fontSize: 13 } }, titulo), /* @__PURE__ */ h("div", { className: "ob-card ob-card--well", style: { padding: "4px 20px", marginBottom: 20 } }, Array.from({ length: n }, (_, i) => /* @__PURE__ */ h("div", { key: i, style: { padding: "12px 0", borderTop: i ? "1px solid var(--color-border)" : 0 } }, "Arquivo " + (i + 1)))), /* @__PURE__ */ h(LoadMore, { count: n, total: comConta ? total : void 0, hasMore: n < total, onMore: async () => {
+  return /* @__PURE__ */ h("section", { style: { maxWidth: largura } }, /* @__PURE__ */ h("p", { className: "ob-muted", style: { margin: "0 0 12px", fontSize: 13 } }, titulo), /* @__PURE__ */ h("div", { className: "ob-card ob-card--well", style: { padding: "4px 20px", marginBottom: 20 } }, Array.from({ length: n }, (_, i) => /* @__PURE__ */ h("div", { key: i, style: { padding: "12px 0", borderTop: i ? "1px solid var(--color-border)" : 0 } }, "Arquivo " + (i + 1)))), /* @__PURE__ */ h(LoadMore, { count: n, total: comConta ? total : void 0, hasMore: n < total, onMore: async () => {
     await espera(900);
     if (faltam.current-- > 0) throw new Error("sem conex\xE3o");
     setN((x) => Math.min(total, x + 3));
   } }));
 }
-mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(Demo, { titulo: "Com a conta", total: 8 }), /* @__PURE__ */ h(Demo, { titulo: "Sem total conhecido", total: 8, comConta: false }), /* @__PURE__ */ h(Demo, { titulo: "A primeira busca falha", total: 8, falhas: 1 }), /* @__PURE__ */ h(Demo, { titulo: "Acabou", total: 3 })));
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(Demo, { titulo: "Com a conta", total: 8 }), /* @__PURE__ */ h(Demo, { titulo: "Sem total conhecido", total: 8, comConta: false }), /* @__PURE__ */ h(Demo, { titulo: "A primeira busca falha", total: 8, falhas: 1 }), /* @__PURE__ */ h(Demo, { titulo: "Acabou", total: 3 }), /* @__PURE__ */ h(Demo, { titulo: "Falha em pouco espa\xE7o", total: 8, falhas: 1, largura: 272 })));
 </script>
 </body>
 </html>

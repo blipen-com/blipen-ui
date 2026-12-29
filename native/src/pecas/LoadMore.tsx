@@ -3,7 +3,7 @@ import { AccessibilityInfo, StyleSheet, useWindowDimensions, View, type StylePro
 
 import { pecas } from '../base/pecas';
 import { useTextos } from '../idiomas/i18n';
-import { Texto } from '../interno/Texto';
+import { LARGURA_DA_PALAVRA, palavraMaisLonga, Texto } from '../interno/Texto';
 import { Button } from './Button';
 import { Icon } from './Icon';
 
@@ -35,6 +35,9 @@ export type LoadMoreProps = {
 
 // Na vez dela: a fala não corta a do botão que a pessoa acabou de tocar, nem a do foco que mudou de lugar.
 const diz = (frase: string) => AccessibilityInfo.announceForAccessibilityWithOptions(frase, { queue: true });
+
+// O ícone e a palavra mais longa. A frase cede o espaço e quebra até aqui; se nem isso cabe ao lado do botão, ele desce.
+const larguraMinima = (frase: string, fontScale: number) => P.icone + P.vaoDoIcone + Math.ceil(palavraMaisLonga(frase).length * LARGURA_DA_PALAVRA * P.fontSize * fontScale);
 
 /** O fim de uma lista que vem do servidor em partes: a conta e o botão que busca o resto. As linhas são do app. */
 export function LoadMore({ onMore, hasMore, count, total, label, retryLabel, errorText, countText, addedText, endText, style }: LoadMoreProps) {
@@ -94,7 +97,7 @@ export function LoadMore({ onMore, hasMore, count, total, label, retryLabel, err
   return (
     <View style={[estilos.base, !erro && conta === null && estilos.so, style]}>
       {erro ? (
-        <View accessible accessibilityLabel={frase(erro.erro)} style={estilos.falha}>
+        <View accessible accessibilityLabel={frase(erro.erro)} style={[estilos.falha, { flexBasis: larguraMinima(frase(erro.erro), fontScale) }]}>
           <View style={[estilos.icone, { height: P.lineHeight * fontScale }]}>
             <Icon name="alert" size={P.icone} color="danger" />
           </View>
@@ -112,7 +115,7 @@ export function LoadMore({ onMore, hasMore, count, total, label, retryLabel, err
         </View>
       ) : null}
       {hasMore ? (
-        <Button variant="secondary" size="lg" loading={buscando} onClick={() => void busca()}>
+        <Button variant="secondary" size="lg" loading={buscando} onClick={() => void busca()} style={erro ? estilos.aDireita : undefined}>
           {erro ? (retryLabel ?? t('aui.action.retry')) : (label ?? t('aui.more.show'))}
         </Button>
       ) : null}
@@ -123,7 +126,9 @@ export function LoadMore({ onMore, hasMore, count, total, label, retryLabel, err
 const estilos = StyleSheet.create({
   base: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: P.vao },
   so: { justifyContent: 'flex-end' },
-  falha: { flexDirection: 'row', alignItems: 'flex-start', gap: P.vaoDoIcone, maxWidth: '100%' },
+  falha: { flexDirection: 'row', alignItems: 'flex-start', gap: P.vaoDoIcone, flexGrow: 1, flexShrink: 1, maxWidth: '100%' },
+  // Quando desce, o botão continua do lado em que estava.
+  aDireita: { marginStart: 'auto' },
   icone: { justifyContent: 'center' },
   frase: { flexShrink: 1 },
   // Só o leitor de tela o encontra. Sem tamanho nenhum, ele também não o acharia.

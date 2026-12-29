@@ -15,7 +15,7 @@ Você fornece as linhas, a busca e a conta. A peça fica logo depois da lista, t
 
 - **Parada:** a conta à esquerda e o botão à direita. Sem `total`, só o botão.
 - **Buscando:** o botão espera, e as linhas não saem do lugar. A peça faz um pedido por vez, mesmo com dois toques seguidos.
-- **Falhou:** quando a promessa é recusada, a frase com o ícone de alerta toma o lugar da conta, e o botão vira "Tentar de novo". A frase fica até a próxima resposta. Se o seu código trata o erro, lance-o de novo: uma promessa que termina bem quer dizer que deu certo.
+- **Falhou:** quando a promessa é recusada, a frase com o ícone de alerta toma o lugar da conta, e o botão vira "Tentar de novo". A frase fica até a próxima resposta. Se as duas não cabem na mesma linha, a frase quebra e o botão fica no lugar, à direita. Com letra muito grande, quando nem uma palavra inteira cabe ao lado dele, o botão desce, do mesmo lado. Se o seu código trata o erro, lance-o de novo: uma promessa que termina bem quer dizer que deu certo.
 - **Acabou:** com `hasMore` em `false`, o botão some e a conta fica. Não tire a peça da tela nessa hora: é ela que segura o foco.
 - **Linha repetida é com o produto,** porque só ele conhece as linhas. Se algo entra na lista entre uma parte e outra, a mesma linha pode vir duas vezes: tire as repetidas pelo `id`, como no exemplo.
 - **Outra busca, outro filtro, outra lista:** troque a `key`. A peça recomeça, sem a falha nem a espera da lista anterior. A resposta atrasada da lista anterior é o produto que descarta.

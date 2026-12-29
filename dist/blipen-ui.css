@@ -1938,9 +1938,11 @@ html:not([data-ponteiro]) .ob-arco__campo:focus-visible + .ob-arco__disco .ob-ar
 .ob-mais[data-so] { justify-content: flex-end; } /* sem conta, o botão fica no mesmo lado */
 .ob-mais > p { margin: 0; }
 .ob-mais__conta { border-radius: var(--radius-sm); color: var(--color-muted); }
-.ob-mais__falha { display: flex; align-items: flex-start; gap: 8px; min-width: 0; color: var(--color-danger); }
+/* a frase cede o espaço e quebra; o botão só desce quando nem a palavra mais longa cabe ao lado dele (letra muito grande) */
+.ob-mais__falha { flex: 1 1 min-content; display: flex; align-items: flex-start; gap: 8px; min-width: 0; color: var(--color-danger); }
 .ob-mais__falha > svg { flex: none; margin-top: 2px; }
-.ob-mais__falha > span { min-width: 0; overflow-wrap: anywhere; }
+.ob-mais__falha > span { min-width: 0; overflow-wrap: break-word; }
+.ob-mais__falha + .ui-buttonc { margin-inline-start: auto; } /* embaixo, ele continua à direita */
 /* para o dedo, o botão cresce: ninguém precisa escolher o tamanho */
 @media (pointer: coarse) { .ob.ob .ob-mais > .ui-buttonc.ui-buttonc, .ob-mais > .ui-buttonc.ui-buttonc { --h: var(--control-lg); --px: 20px; } }
 .ob.ob-touch .ob-mais > .ui-buttonc.ui-buttonc.ui-buttonc { --h: 52px; --px: 20px; }

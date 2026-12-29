@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { biscoitos, hidratada } from "./comum";
 // LoadMore na página de prévia: com a conta, sem total, com uma falha antes, e já no fim.
-const abre = async (page: Page, tema: "light" | "dark" = "light") => { await biscoitos(page, { tema, idioma: "pt-BR" }); await page.goto("/pecas/LoadMore"); await hidratada(page); };
+const abre = async (page: Page, tema: "light" | "dark" = "light", idioma = "pt-BR") => { await biscoitos(page, { tema, idioma }); await page.goto("/pecas/LoadMore"); await hidratada(page); };
 const lista = (page: Page, i: number) => { const s = page.locator("section").nth(i); return { linhas: s.locator(".ob-card > div"), mais: s.locator(".ob-mais"), botao: s.locator(".ob-mais button"), diz: s.locator(".ob-mais [role=status]") }; };
 
 test("busca em partes: um pedido por vez, linhas paradas, aviso uma vez e foco no fim", async ({ page }) => {
@@ -43,5 +43,27 @@ test("a 320px nada passa da tela, também na falha e com o dedo", async ({ brows
   expect((await botao.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await botao.click(); await expect(mais.getByRole("alert")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await contexto.close();
+});
+// Onde estão a frase da falha e o botão, e se alguma palavra foi partida: cada palavra tem de caber em uma linha só.
+const mede = (page: Page) => page.locator(".ob-mais").nth(2).evaluate((e) => {
+  const frase = e.querySelector(".ob-mais__falha > span")!, no = frase.firstChild as Text, r = document.createRange(), f = frase.getBoundingClientRect(), b = e.querySelector("button")!.getBoundingClientRect(), c = e.getBoundingClientRect();
+  const topos = (de: number, ate: number) => { r.setStart(no, de); r.setEnd(no, ate); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; };
+  const partidas = [...no.data.matchAll(/\S+/g)].filter((m) => topos(m.index, m.index + m[0].length) > 1).map((m) => m[0]);
+  return { linhas: topos(0, no.length), partidas, aoLado: b.left >= f.right && b.top < f.bottom, embaixo: b.top >= f.bottom, sobraDireita: Math.abs(c.right - b.right), passa: document.documentElement.scrollWidth - innerWidth };
+});
+for (const idioma of ["pt-BR", "en", "es", "fr", "de", "it"]) test(`falha em tela estreita, ${idioma}: o botão fica à direita e a frase quebra; com letra de 200%, ele desce só se uma palavra não couber`, async ({ browser }) => {
+  const contexto = await browser.newContext({ viewport: { width: 320, height: 800 }, hasTouch: true, isMobile: true }), page = await contexto.newPage();
+  await abre(page, "light", idioma); const { mais, botao } = lista(page, 2); await botao.click(); await expect(mais.getByRole("alert")).toBeVisible(); await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 }); const m = await mede(page);
+    expect(m).toMatchObject({ aoLado: true, partidas: [], passa: 0 }); expect(m.sobraDireita).toBeLessThan(1); if (width === 320) expect(m.linhas).toBeGreaterThan(1);
+  }
+  await page.addStyleTag({ content: ".ob .ob-mais.ob-mais { font-size: 28px; line-height: 40px; } .ob .ob-mais .ui-buttonc.ui-buttonc.ui-buttonc.ui-buttonc { font-size: 26px; }" });
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 }); const m = await mede(page);
+    expect(m).toMatchObject({ partidas: [], passa: 0 }); expect(m.aoLado || m.embaixo).toBe(true); expect(m.sobraDireita).toBeLessThan(1);
+    if (idioma === "de") expect(m.embaixo).toBe(true);
+  }
   await contexto.close();
 });
