@@ -5,7 +5,9 @@ export const PECAS = readdirSync(join(UI, "components")).filter((n) => /^[A-Z]/.
 /** Guarda tudo o que o navegador reclama: erro, aviso, erro de hidratação e o que a política de segurança barrou. */
 export function ouve(page: Page) {
   const queixas: string[] = [];
-  page.on("console", (m) => { if (["error", "warning"].includes(m.type())) queixas.push(m.text().slice(0, 1500)); });
+  // o Chromium sem janela lê de volta o que o WebGL desenhou, para montar a tela, e avisa que isso é lento. A peça não lê nada (não há readPixels em src/)
+  const doChromium = /GL Driver Message .*GPU stall due to ReadPixels/;
+  page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !doChromium.test(m.text())) queixas.push(m.text().slice(0, 1500)); });
   page.on("pageerror", (e) => queixas.push(String(e).slice(0, 1500)));
   return queixas;
 }

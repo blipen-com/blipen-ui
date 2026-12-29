@@ -1,4 +1,4 @@
-// Confere os tipos das 93 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
+// Confere os tipos das 96 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
 // Cada @ts-expect-error é um uso errado que os tipos têm de recusar.
 import { createRef, type ReactNode } from "react";
 import * as UI from "../dist/blipen-ui.mjs";
@@ -72,6 +72,9 @@ export const PECAS: Record<string, ReactNode> = {
   Receipt: <><UI.Receipt title="R$ 1,00" /><UI.Receipt status="failed" statusLabel="Não pago" title="R$ 1,00" detail="para Nina" rows={[{ label: "Data", value: "Hoje" }]} copyable={false} onRetry={async () => {}} actions={<UI.Button>Ver</UI.Button>} tabIndex={-1} ref={createRef<HTMLElement>()} /></>,
   SendFlight: <UI.SendFlight active onArrive={nada} onEnd={nada} ref={createRef<HTMLDivElement>()}><i data-flight="from" /><i data-flight="to" /></UI.SendFlight>,
   LoadMore: <><UI.LoadMore onMore={async () => {}} hasMore count={50} /><UI.LoadMore onMore={() => Promise.reject(new Error("rede"))} hasMore={false} count={50} total={56} label="Ver mais antigas" retryLabel="De novo" errorText={(e) => String(e)} countText={(n, total) => `${n.toFixed()}/${total.toFixed()}`} addedText={(n) => `${n} novas`} endText="É só isso" className="m" id="fim" /></>,
+  WaterSurface: <><UI.WaterSurface /><UI.WaterSurface center={[0.7, 0.5]} size={0.4} strength={0} fade={20} interactive={false} paused ref={createRef<HTMLDivElement>()}><p>Oi</p></UI.WaterSurface><UI.WaterSurface center={(w, h) => [w.toFixed() ? 0.6 : 0.5, h / 1000]} /></>,
+  ReliefText: <UI.ReliefText maxSize={120} className="r" ref={createRef<HTMLDivElement>()}>blipen ui</UI.ReliefText>,
+  LitText: <><UI.LitText>Uma frase</UI.LitText><UI.LitText as="h2" progress={0.5} id="frase" ref={createRef<HTMLHeadingElement>()}>Uma frase</UI.LitText></>,
   QrCode: <UI.QrCode value="https://exemplo.com" label="Código para abrir o site" size={120} className="q" />,
   RankBars: <UI.RankBars label="Unidades" items={[{ id: 1, label: "Norte", value: 3 }, { id: "b", label: "Sul" }]} format={(n) => n + " mil"} />,
   ReorderList: <UI.ReorderList items={[{ id: 1, label: "Um" }]} onChange={(ids) => ids.map((n) => n.toFixed())} />,

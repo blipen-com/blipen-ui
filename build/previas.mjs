@@ -409,6 +409,15 @@ P.FlowChart = [600, T`const MESES = [["Ago", "agosto", 5200, 4100], ["Set", "set
 const reais = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }), curto = (n) => (n / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil";
 mount(<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", gap: 28 }}>{["pairs", "mirror", "bridge"].map((v) => <FlowChart key={v} variant={v} label="Entradas e saídas" periods={MESES} opening={2300} format={reais} formatShort={curto} />)}</div>);`];
 P.ColorPicker = [380, T`${TRACO}mount(<div ${LARGO}><div style={{ maxWidth: 260 }}><ColorPicker label="Cor da categoria" icon={${COMIDA}} /></div><div style={{ maxWidth: 260 }}><ColorPicker label="Cor da conta" icon={${CASA}} defaultValue="#3654D9" /></div></div>);`];
+/* ---------- As peças para sites ---------- */
+P.WaterSurface = [520, T`mount(<WaterSurface center={(largura) => (largura < 560 ? [0.6, 0.8] : [0.72, 0.55])} strength={0.075} fade={70} style={{ display: "grid", alignContent: "center", gap: 18, minHeight: 470 }}>
+  <h2 className="text-heading" style={{ maxWidth: 300, margin: 0, fontSize: 40, lineHeight: 1.05 }}>Tudo sai da mesma superfície.</h2>
+  <p className="ob-muted" style={{ maxWidth: 280, margin: 0, fontSize: 15, lineHeight: 1.55 }}>Passe o ponteiro ou toque em qualquer lugar.</p>
+  <div><Button>Começar</Button></div>
+</WaterSurface>);`];
+P.ReliefText = [360, T`mount(<div className="col" style={{ gap: 28 }}><ReliefText>blipen ui</ReliefText><div style={{ width: 260 }}><ReliefText>até logo</ReliefText></div></div>);`];
+P.LitText = [420, T`const FRASE = "O botão sobe, porque se aperta. O campo afunda, porque guarda um valor. O menu flutua, porque passa por cima.";
+mount(<div role="group" tabIndex={0} aria-label="Role para acender a frase" style={{ height: 372, overflowY: "auto", borderRadius: 28, boxShadow: "var(--shadow-inset-sm)" }}><div style={{ padding: "150px 28px 220px" }}><LitText style={{ fontSize: 32 }}>{FRASE}</LitText></div></div>);`];
 const modelo = fs.readFileSync(path.join(raiz, "components/Button/preview.html"), "utf8"), ini = modelo.indexOf("var h = React.createElement");
 for (const [nome, [altura, fonte]] of Object.entries(P)) {
   const usa = [...new Set([...fonte.matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]))].filter((n) => n !== "Demo" && n !== "Fragment").concat(nome === "LocaleRoot" ? ["useLocale", "setLocale"] : []);

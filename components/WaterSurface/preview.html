@@ -1,0 +1,28 @@
+<!-- @dsCard group="Blipen UI" height=520 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>WaterSurface — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { WaterSurface, Button } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+mount(/* @__PURE__ */ h(WaterSurface, { center: (largura) => largura < 560 ? [0.6, 0.8] : [0.72, 0.55], strength: 0.075, fade: 70, style: { display: "grid", alignContent: "center", gap: 18, minHeight: 470 } }, /* @__PURE__ */ h("h2", { className: "text-heading", style: { maxWidth: 300, margin: 0, fontSize: 40, lineHeight: 1.05 } }, "Tudo sai da mesma superf\xEDcie."), /* @__PURE__ */ h("p", { className: "ob-muted", style: { maxWidth: 280, margin: 0, fontSize: 15, lineHeight: 1.55 } }, "Passe o ponteiro ou toque em qualquer lugar."), /* @__PURE__ */ h("div", null, /* @__PURE__ */ h(Button, null, "Come\xE7ar"))));
+</script>
+</body>
+</html>

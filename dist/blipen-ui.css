@@ -2050,6 +2050,22 @@ html:not([data-ponteiro]) .ob-arco__campo:focus-visible + .ob-arco__disco .ob-ar
 .ob-viagem[data-foi] [data-flight="from"] { visibility: hidden; }
 .ob-viagem__fio { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--color-primary); stroke-width: 4; stroke-linecap: round; }
 
+/* ---------- WaterSurface: a base ondula, atrás do conteúdo ---------- */
+.ob-agua { position: relative; isolation: isolate; min-width: 0; }
+.ob-agua__tela { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; border: 0 solid var(--color-relief-shade); border-radius: inherit; color: var(--color-relief-light); pointer-events: none; } /* o desenho lê estas duas cores */
+
+/* ---------- ReliefText: o nome que sobe da base ---------- */
+/* a letra não é caixa: a sombra vem das duas cores do relevo, e cresce com a letra */
+.ob-letras { container-type: inline-size; min-width: 0; line-height: 1; text-align: center; user-select: none; -webkit-user-select: none; }
+.ob-letras > span { display: inline-block; color: var(--color-page); font-size: min(var(--maior), 98cqi / var(--larga)); font-weight: 700; letter-spacing: -0.055em; white-space: nowrap; text-shadow: calc(-1 * max(1.5px, 0.0103em)) calc(-1 * max(1.5px, 0.0103em)) max(3px, 0.0205em) var(--color-relief-light), max(2px, 0.0137em) max(2px, 0.0137em) max(4.5px, 0.031em) var(--color-relief-shade); }
+
+/* ---------- LitText: a frase que acende com a rolagem ---------- */
+/* a palavra apagada também passa de 4,5:1: quem não rola lê tudo */
+.ob .ob-acende { margin: 0; color: var(--color-ink); font-size: clamp(28px, 3.6vw, 46px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.2; text-wrap: pretty; }
+.ob-acende > span { color: var(--color-placeholder); transition: color var(--duration-slow) var(--ease-out); }
+.ob-acende > span[data-on] { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .ob-acende > span { color: inherit; transition: none; } }
+
 /* ---------- QrCode: a placa clara no sulco ---------- */
 /* A cor é do objeto, e não do tema: um código claro sobre escuro muita câmera não lê. */
 .ob-qr { --placa: #f3f1ed; --tinta: #24262b; box-sizing: border-box; width: fit-content; max-width: 100%; padding: 12px; border-radius: var(--radius-2xl); box-shadow: var(--shadow-inset); }

@@ -12,8 +12,8 @@ test("tipos: cada nome exportado tem tipo, e cada tipo tem um nome exportado", (
   assert.deepEqual([...le("types/apoio.d.ts").matchAll(/declare function (\w+)/g)].map((m) => m[1]).sort(), Object.keys(apoio).sort());
 });
 test("tipos: IconName é igual ao conjunto de ícones", () => { assert.deepEqual([.../type IconName = ([^;]*);/.exec(tipos)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort(), [...UI.iconNames].sort()); });
-test("as 93 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
-  assert.equal(PECAS.length, 93);
+test("as 96 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
+  assert.equal(PECAS.length, 96);
   const usos = le("testes/tipos.tsx");
   for (const n of PECAS.filter((x) => x !== "StepDialog")) {
     assert.ok(UI[n], n); assert.match(usos, new RegExp(`^  ${n}: `, "m"));
@@ -336,4 +336,20 @@ test("QrCode: quatro módulos de margem, e o conteúdo não aparece no HTML nem 
   const html = desenha("QrCode", { value: "exemplo-que-nao-se-mostra", label: "Código do convite" });
   assert.match(html, /viewBox="-4 -4 33 33" width="217"/); assert.match(html, /role="img" aria-label="Código do convite"/); assert.doesNotMatch(html, /exemplo-que/);
   assert.throws(() => desenhaQr("segredo".repeat(400)), (e) => e instanceof RangeError && !/segredo/.test(e.message));
+});
+test("WaterSurface e ReliefText: enfeite que o leitor de tela pula, e o conteúdo continua lá", () => {
+  const agua = desenha("WaterSurface", { id: "topo", className: "a", children: h("h1", null, "Oi") });
+  assert.match(agua, /<div id="topo" class="ob-agua a"><canvas class="ob-agua__tela" aria-hidden="true"><\/canvas><h1>Oi<\/h1><\/div>/);
+  const letras = desenha("ReliefText", { children: "blipen ui", maxSize: 120 });
+  assert.match(letras, /aria-hidden="true"/); assert.match(letras, /--maior:120px;--larga:4\.14/); assert.match(letras, /<span>blipen ui<\/span>/);
+});
+test("LitText: o servidor manda a frase inteira, e a última palavra sempre pode acender", async () => {
+  const puro = (html) => html.replace(/<[^>]+>/g, ""), acesas = (html) => html.split("data-on").length - 1;
+  const de = (props) => desenha("LitText", { children: "Um  dois três quatro", ...props });
+  assert.ok(puro(de({})).includes("Um dois três quatro")); assert.equal(acesas(de({})), 0); assert.match(de({ as: "h2" }), /<h2 class="ob-acende">/);
+  for (const [p, n] of [[-1, 0], [0.5, 2], [1, 4], [7, 4]]) assert.equal(acesas(de({ progress: p })), n, String(p));
+  const { quanto } = await import("../dist/interno/acende.mjs");
+  assert.equal(quanto(1000, 1000, 5000), 0); assert.equal(quanto(860, 1000, 5000), 0); assert.equal(quanto(360, 1000, 5000), 1); assert.ok(Math.abs(quanto(610, 1000, 5000) - 0.5) < 1e-9);
+  // no fim da página: com 100px para rolar, o alto da frase só chega a 600, e é ali que tudo está aceso
+  assert.ok(quanto(700, 1000, 100) < 1); assert.equal(quanto(600, 1000, 0), 1); assert.equal(quanto(950, 1000, 0), 1);
 });

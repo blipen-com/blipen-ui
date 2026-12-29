@@ -2,7 +2,7 @@
 
 [English](components.md) · **Português**
 
-**Em uma frase:** As 93 peças. O foco, o erro e o progresso são iguais em todas.
+**Em uma frase:** As 96 peças. O foco, o erro e o progresso são iguais em todas.
 
 <!-- table:components -->
 | Para | Peças |
@@ -17,6 +17,7 @@
 | Navegação | [`NavItem`](../components/NavItem/), [`TabItem`](../components/TabItem/), [`DockBar`](../components/DockBar/), [`TreeView`](../components/TreeView/), [`Breadcrumb`](../components/Breadcrumb/) |
 | Estrutura | [`Card`](../components/Card/), [`CardHeader`](../components/CardHeader/), [`CardContent`](../components/CardContent/), [`CardFooter`](../components/CardFooter/), [`PostCard`](../components/PostCard/), [`RowActions`](../components/RowActions/), [`DayList`](../components/DayList/), [`LoadMore`](../components/LoadMore/), [`Separator`](../components/Separator/), [`ScrollArea`](../components/ScrollArea/), [`Avatar`](../components/Avatar/), [`AvatarGroup`](../components/AvatarGroup/), [`Kbd`](../components/Kbd/), [`CodeBlock`](../components/CodeBlock/), [`QrCode`](../components/QrCode/) |
 | Permissões | [`PermissionDial`](../components/PermissionDial/), [`PermissionRow`](../components/PermissionRow/), [`PermissionFlow`](../components/PermissionFlow/) |
+| Site | [`WaterSurface`](../components/WaterSurface/), [`ReliefText`](../components/ReliefText/), [`LitText`](../components/LitText/) |
 | Base | [`Icon`](../components/Icon/), [`ItemMark`](../components/ItemMark/), [`BlipenMark`](../components/BlipenMark/), [`LocaleRoot`](../components/LocaleRoot/) |
 <!-- /table -->
 
@@ -41,6 +42,9 @@ Cada pasta tem a documentação e a prévia da peça.
 - **O valor diz quanto sobra** (`AmountField`). O número é o maior texto da tela, o traço mostra a parte do saldo que ele usa, e a frase embaixo diz quanto fica.
 - **O comprovante é um papel** (`Receipt`). Sai da fenda uma vez, com o estado escrito na cor dele. É a única peça picotada e a única com a cor do que flutua sem flutuar.
 - **O fio leva o valor** (`SendFlight`). É o traço laranja fora do sulco, e só existe enquanto anda: liga o valor a quem recebe e se recolhe. Só depois que o envio deu certo.
+- **Em um site, a própria base se mexe** (`WaterSurface`). As ondas são só luz e sombra, sem cor, e o texto fica longe do centro delas. Uma por vista, na abertura ou no fim da página, e nunca em tela de trabalho.
+- **O nome em relevo fecha a página** (`ReliefText`). Tem a cor da base, e só a luz o mostra: é enfeite, e o nome está escrito também em texto comum.
+- **A frase acende com a rolagem** (`LitText`). Uma por página. A palavra apagada também passa de 4,5:1.
 - **O que só se mostra fica no fundo, ou solto na base** (`FeatureGrid`, `DayStrip`). Relevo é só para o que se toca.
 - **Onde se solta, só o sulco.** A área que recebe arquivos é um sulco, como um campo, sem linha tracejada nem borda. Com um arquivo por perto ela afunda mais um pouco (`shadow-inset-focus`) e o ícone do botão redondo fica laranja; com ele em cima, o texto também muda.
 - **A barra cresce** (`DockBar`). O que o botão + oferece nasce dentro da barra de abas, na mesma superfície, e não em um menu ao lado. O sulco desliza até a opção tocada antes de a barra se recolher.

@@ -2,7 +2,7 @@
 
 **English** · [Português](components.pt-BR.md)
 
-**In one sentence:** The 93 components. Focus, errors and progress work the same in all of them.
+**In one sentence:** The 96 components. Focus, errors and progress work the same in all of them.
 
 <!-- table:components -->
 | For | Components |
@@ -17,6 +17,7 @@
 | Navigation | [`NavItem`](../components/NavItem/), [`TabItem`](../components/TabItem/), [`DockBar`](../components/DockBar/), [`TreeView`](../components/TreeView/), [`Breadcrumb`](../components/Breadcrumb/) |
 | Structure | [`Card`](../components/Card/), [`CardHeader`](../components/CardHeader/), [`CardContent`](../components/CardContent/), [`CardFooter`](../components/CardFooter/), [`PostCard`](../components/PostCard/), [`RowActions`](../components/RowActions/), [`DayList`](../components/DayList/), [`LoadMore`](../components/LoadMore/), [`Separator`](../components/Separator/), [`ScrollArea`](../components/ScrollArea/), [`Avatar`](../components/Avatar/), [`AvatarGroup`](../components/AvatarGroup/), [`Kbd`](../components/Kbd/), [`CodeBlock`](../components/CodeBlock/), [`QrCode`](../components/QrCode/) |
 | Permissions | [`PermissionDial`](../components/PermissionDial/), [`PermissionRow`](../components/PermissionRow/), [`PermissionFlow`](../components/PermissionFlow/) |
+| Sites | [`WaterSurface`](../components/WaterSurface/), [`ReliefText`](../components/ReliefText/), [`LitText`](../components/LitText/) |
 | Base | [`Icon`](../components/Icon/), [`ItemMark`](../components/ItemMark/), [`BlipenMark`](../components/BlipenMark/), [`LocaleRoot`](../components/LocaleRoot/) |
 <!-- /table -->
 
@@ -41,6 +42,9 @@ Each folder has the documentation, in Portuguese for now, and the preview of the
 - **The amount says how much is left** (`AmountField`). The number is the largest text on the screen, the line shows the part of the balance it uses, and the sentence below says what remains.
 - **The receipt is a slip of paper** (`Receipt`). It comes out of the slot once, with the status written in its own color. It is the only component with a perforated edge, and the only one with the color of what floats without floating.
 - **The thread takes the amount** (`SendFlight`). It is the orange line outside the groove, and it exists only while it moves: it links the amount to whoever receives it and winds back. Only after the sending has worked.
+- **On a site, the base itself moves** (`WaterSurface`). The waves are only light and shade, with no color, and the text stays away from their center. One per view, at the opening or at the end of the page, and never on a work screen.
+- **The name in relief closes the page** (`ReliefText`). It has the color of the base, and only the light shows it: it is decoration, and the name is also written in plain text.
+- **The sentence lights up as the page scrolls** (`LitText`). One per page. An unlit word is also above 4.5:1.
 - **What is only shown sits in the groove, or loose on the base** (`FeatureGrid`, `DayStrip`). Relief is only for what you touch.
 - **Where you drop, only the groove.** The area that receives files is a groove, like a field, with no dashed line and no border. With a file nearby it sinks a little more (`shadow-inset-focus`) and the icon of the round button turns orange; with the file over it, the text changes too.
 - **The bar grows** (`DockBar`). What the + button offers opens inside the tab bar, on the same surface, not in a menu next to it. The groove slides to the tapped option before the bar closes.

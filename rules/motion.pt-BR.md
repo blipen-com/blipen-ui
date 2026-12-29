@@ -12,6 +12,7 @@
 - **Trocar de aba leva a página de lado.** No celular, a página nova entra pelo lado da aba tocada e a anterior sai pelo outro, no mesmo tempo e na mesma curva do sulco da barra, que fica parada no lugar.
 - **Abrir uma página a traz da direita; voltar a leva de volta.** No celular, a nova cobre a anterior, que recua 30% da largura e escurece. Voltar faz o contrário: a de cima sai pela direita e descobre a de baixo. `duration-slow` e `ease-out`. A barra de abas que só existe na página de baixo é coberta junto com ela.
 - **Trocar o tema é um círculo que cresce de onde a pessoa tocou,** com o tema novo, até cobrir a tela: `duration-theme` e `ease-theme`. É igual no site, no app web, no computador e no celular. Se quem troca é o sistema, os dois temas se fundem.
+- Nada se mexe sem parar, fora o que ainda está acontecendo (carregando, ouvindo) e a água de um site (`WaterSurface`): devagar, só luz e sombra, parada quando ninguém vê e com `prefers-reduced-motion`.
 - Um movimento chamativo por componente. Com `prefers-reduced-motion`, só a mudança de estado.
 - **Apertar é afundar:** o botão troca a sombra de fora pela de dentro. O mostrador gira enquanto lê e fecha o círculo ao terminar.
 

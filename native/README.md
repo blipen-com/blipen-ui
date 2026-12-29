@@ -3,7 +3,7 @@
 As peças da Blipen UI para os apps de celular. Têm o mesmo nome, as mesmas propriedades e o mesmo desenho da versão React.
 As cores, as medidas, as sombras, os ícones e os textos vêm dos mesmos arquivos dela, por script.
 
-Hoje há 50 das 93 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
+Hoje há 50 das 96 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
 
 - [Pôr em um app](#pôr-em-um-app)
 - [Usar](#usar): tema, idiomas, funções do app
@@ -387,34 +387,35 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 | Card | Falta | QrCode | **Pronta** |
 | CardContent | Falta | RankBars | Falta |
 | CardFooter | Falta | Receipt | Falta |
-| CardHeader | Falta | ReorderList | **Pronta** |
-| Checkbox | **Pronta** | RowActions | **Pronta** |
-| CodeBlock | Falta | ScrollArea | Falta |
-| CodeScanner | **Pronta** | ScrollSelect | **Pronta** |
-| ColorPicker | **Pronta** | SegmentedControl | **Pronta** |
-| Conversation | **Pronta** | Select | **Pronta** |
-| DayList | **Pronta** | SendFlight | Falta |
-| DayStrip | **Pronta** | Separator | **Pronta** |
-| Dial | **Pronta** | ShareChart | **Pronta** |
-| Dialog | Falta | Skeleton | Falta |
-| DockBar | **Pronta** | Spinner | **Pronta** |
-| DropdownMenu | Falta | StageFunnel | Falta |
-| Dropzone | Falta | StatCard | Falta |
-| EmptyState | **Pronta** | StepDialog | **Pronta** |
-| FeatureGrid | **Pronta** | StepDots | Falta |
-| FileItem | Falta | Switch | **Pronta** |
-| FileUpload | Falta | TabItem | **Pronta** |
-| FlowChart | **Pronta** | TagInput | **Pronta** |
-| FormField | **Pronta** | TextArea | **Pronta** |
-| GoalGauge | Falta | TextField | **Pronta** |
-| HoldButton | Falta | ThemeSwitch | **Pronta** |
-| Icon | **Pronta** | TimedRequest | **Pronta** |
-| IconButton | **Pronta** | TimeRange | **Pronta** |
-| ItemMark | **Pronta** | ToggleGroup | Falta |
-| Kbd | Falta | Tooltip | Falta |
-| Keypad | Falta | TreeView | Falta |
+| CardHeader | Falta | ReliefText | Falta |
+| Checkbox | **Pronta** | ReorderList | **Pronta** |
+| CodeBlock | Falta | RowActions | **Pronta** |
+| CodeScanner | **Pronta** | ScrollArea | Falta |
+| ColorPicker | **Pronta** | ScrollSelect | **Pronta** |
+| Conversation | **Pronta** | SegmentedControl | **Pronta** |
+| DayList | **Pronta** | Select | **Pronta** |
+| DayStrip | **Pronta** | SendFlight | Falta |
+| Dial | **Pronta** | Separator | **Pronta** |
+| Dialog | Falta | ShareChart | **Pronta** |
+| DockBar | **Pronta** | Skeleton | Falta |
+| DropdownMenu | Falta | Spinner | **Pronta** |
+| Dropzone | Falta | StageFunnel | Falta |
+| EmptyState | **Pronta** | StatCard | Falta |
+| FeatureGrid | **Pronta** | StepDialog | **Pronta** |
+| FileItem | Falta | StepDots | Falta |
+| FileUpload | Falta | Switch | **Pronta** |
+| FlowChart | **Pronta** | TabItem | **Pronta** |
+| FormField | **Pronta** | TagInput | **Pronta** |
+| GoalGauge | Falta | TextArea | **Pronta** |
+| HoldButton | Falta | TextField | **Pronta** |
+| Icon | **Pronta** | ThemeSwitch | **Pronta** |
+| IconButton | **Pronta** | TimedRequest | **Pronta** |
+| ItemMark | **Pronta** | TimeRange | **Pronta** |
+| Kbd | Falta | ToggleGroup | Falta |
+| Keypad | Falta | Tooltip | Falta |
+| LitText | Falta | TreeView | Falta |
 | Loading | Falta | TrendChart | Falta |
 | LoadMore | **Pronta** | VoiceBar | **Pronta** |
 | LocaleRoot | **Pronta** | VoiceDial | **Pronta** |
 | NavItem | **Pronta** | WalletCard | **Pronta** |
-| Notice | **Pronta** |  |  |
+| Notice | **Pronta** | WaterSurface | Falta |

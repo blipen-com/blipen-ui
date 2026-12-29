@@ -1165,6 +1165,44 @@ export type SendFlightProps = ComponentPropsWithRef<"div"> & {
 };
 export declare function SendFlight(props: SendFlightProps): JSX.Element;
 
+// ---- WaterSurface
+export type WaterSurfaceProps = ComponentPropsWithRef<"div"> & {
+    /** De onde as ondas saem, de 0 a 1, da esquerda e do alto. Ou uma função da largura e da altura da caixa, em px. Padrão: [0.5, 0.5] */
+    center?: readonly [number, number] | ((width: number, height: number) => readonly [number, number]);
+    /** O tamanho das ondas, em relação à caixa. Padrão: 0.5 */
+    size?: number;
+    /** A força das ondas que andam sozinhas. 0 deixa só as do ponteiro. Padrão: 0.055 */
+    strength?: number;
+    /** A faixa, em px, em que a água some antes da borda. Padrão: 60 */
+    fade?: number;
+    /** O ponteiro deixa um rastro, e o toque faz uma onda. Padrão: true */
+    interactive?: boolean;
+    /** Para as ondas onde estão. Com movimento reduzido ou fora da tela elas já param */
+    paused?: boolean;
+};
+export declare function WaterSurface(props: WaterSurfaceProps): JSX.Element;
+
+// ---- ReliefText
+export type ReliefTextProps = Omit<ComponentPropsWithRef<"div">, "children" | "aria-hidden"> & {
+    /** Uma ou duas palavras. É só enfeite: escreva o nome também em texto comum */
+    children: string;
+    /** O maior tamanho da letra, em px. Abaixo dele, o nome ocupa a largura de onde está. Padrão: 292 */
+    maxSize?: number;
+};
+export declare function ReliefText(props: ReliefTextProps): JSX.Element;
+
+// ---- LitText
+export type LitTextProps = Omit<ComponentPropsWithRef<"p">, "children" | "ref"> & {
+    /** A frase, sem outras etiquetas dentro */
+    children: string;
+    /** A etiqueta. Padrão: "p" */
+    as?: "p" | "h1" | "h2" | "h3" | "blockquote" | "div" | "span";
+    /** De 0 a 1: quanto da frase está aceso. Sem ele, quem acende é a rolagem */
+    progress?: number;
+    ref?: Ref<HTMLElement>;
+};
+export declare function LitText(props: LitTextProps): JSX.Element;
+
 // ---- QrCode
 export type QrCodeProps = Omit<ComponentPropsWithoutRef<"div">, "children" | "aria-label"> & {
     /** O que a câmera lê. Até 2331 bytes. Não sai do aparelho */

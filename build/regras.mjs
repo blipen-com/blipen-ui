@@ -17,6 +17,7 @@ const PECAS = [
   ["Navigation", "Navegação", "NavItem TabItem DockBar TreeView Breadcrumb"],
   ["Structure", "Estrutura", "Card CardHeader CardContent CardFooter PostCard RowActions DayList LoadMore Separator ScrollArea Avatar AvatarGroup Kbd CodeBlock QrCode"],
   ["Permissions", "Permissões", "PermissionDial PermissionRow PermissionFlow"],
+  ["Sites", "Site", "WaterSurface ReliefText LitText"],
   ["Base", "Base", "Icon ItemMark BlipenMark LocaleRoot"],
 ];
 const naTabela = PECAS.flatMap((g) => g[2].split(" ")), naPasta = fs.readdirSync(path.join(raiz, "components")).filter((n) => /^[A-Z]/.test(n));
