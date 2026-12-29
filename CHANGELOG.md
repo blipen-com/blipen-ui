@@ -2,6 +2,10 @@
 
 Toda versão publicada tem uma entrada aqui. Números no formato [semver](https://semver.org/lang/pt-BR/): antes da 1.0.0, uma mudança que quebra algo sobe o número do meio.
 
+## 0.1.20
+
+- Peças novas: HoldButton, AmountField, PersonPicker, Receipt e SendFlight, para enviar dinheiro
+
 ## 0.1.19
 
 - Peça nova: LoadMore, a conta e o botão no fim de uma lista que vem do servidor em partes
