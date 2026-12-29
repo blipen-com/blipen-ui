@@ -2,6 +2,10 @@
 
 Toda versão publicada tem uma entrada aqui. Números no formato [semver](https://semver.org/lang/pt-BR/): antes da 1.0.0, uma mudança que quebra algo sobe o número do meio.
 
+## 0.1.27
+
+- LoadMore: no React Native, o botão desce com letra grande
+
 ## 0.1.26
 
 - Peça nova: BlipenUiMark, o logo da Blipen UI
