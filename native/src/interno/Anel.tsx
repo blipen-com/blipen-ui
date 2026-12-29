@@ -1,7 +1,8 @@
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { StyleSheet } from 'react-native';
-import Animated, { useAnimatedProps, useFrameCallback, useSharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedProps, useFrameCallback, useSharedValue, type FrameCallback } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { pecas } from '../base/pecas';
 import { useTema } from '../base/tema';
@@ -29,6 +30,13 @@ export function Anel({ destino, size, raio, grosso, chapado = false, prende = fa
   const comp = useSharedValue(0);
   const brilho = useSharedValue(0);
 
+  // Quem diz que o arco chegou é ele mesmo, como na barra reta. Parado pelo relógio, em um aparelho lento ele ficava no meio do caminho.
+  const vez = useSharedValue(0);
+  const ultimaVez = useRef(0);
+  const laco = useRef<FrameCallback | null>(null);
+  const para = (qual: number) => {
+    if (qual === ultimaVez.current) laco.current?.setActive(false);
+  };
   const quadro = useFrameCallback(({ timeSincePreviousFrame }) => {
     const e = estado.value;
     const opcoes = { chapado, prende, ritmo };
@@ -37,19 +45,20 @@ export function Anel({ destino, size, raio, grosso, chapado = false, prende = fa
     ini.value = e.ini;
     comp.value = e.comp;
     brilho.value = e.brilho;
+    // Em repouso ou esperando, o arco anda sem parar: só para de pedir quadros o que fechou ou se recolheu.
+    if (!e.plano && e.giro === 0 && e.mexe === 0 && e.brilho === 0) scheduleOnRN(para, vez.value);
   }, false);
 
   useEffect(() => {
+    laco.current = quadro;
+    // O destino vai antes da vez: um quadro no meio dos dois não encerra o pedido novo.
     pedido.set(destino);
     // Movimento reduzido ligado no meio do caminho: o arco volta ao alto, sem parar onde estava.
     if (quieto) estado.set(tracoParado());
+    ultimaVez.current += 1;
+    vez.set(ultimaVez.current);
     quadro.setActive(true);
-    const anda = !quieto && (destino === 'repouso' || destino === 'espera');
-    if (anda) return;
-    // Fechou ou se recolheu: depois do último movimento, para de pedir quadros.
-    const id = setTimeout(() => quadro.setActive(false), 1500);
-    return () => clearTimeout(id);
-  }, [destino, estado, pedido, quadro, quieto]);
+  }, [destino, estado, pedido, quadro, quieto, vez]);
 
   const arco = useAnimatedProps(() => ({ d: caminho(ini.value, comp.value, centro, raio) }));
   // O traço liso por cima do degradê: juntos dão a mesma opacidade do original em cada ponto.
