@@ -35,6 +35,11 @@ test("ReliefText: enche a largura, até o limite, sem passar dela", async ({ pag
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(largura);
   }
 });
+test("ReliefText: a medida da letra é a mesma, em qualquer largura em que a página abra", async ({ page }) => {
+  const medidas = new Set<string>();
+  for (const largura of [1600, 900, 480, 320]) { await page.setViewportSize({ width: largura, height: 700 }); await abre(page, "ReliefText"); medidas.add((await page.locator(".ob-letras").evaluateAll((l) => l.map((e) => (e as HTMLElement).style.getPropertyValue("--larga")))).join(" ")); }
+  expect([...medidas]).toHaveLength(1);
+});
 test("LitText: acende ao rolar, apaga ao voltar, e a palavra apagada passa de 4,5:1", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   for (const tema of ["light", "dark"] as const) {

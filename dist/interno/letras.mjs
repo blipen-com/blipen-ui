@@ -6,13 +6,18 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { classes } from "../interno/gesto.mjs";
 import { junta } from "../interno/miudos.mjs";
 const LETRA = 0.46;
+const REGUA = 100;
 export function ReliefText({ maxSize = 292, className, style, children, ref, ...rest }) {
   const letras = useRef(null), texto = [children].flat().join(""), [larga, setLarga] = useState(null);
   useLayoutEffect(() => {
     let vale = true;
     const mede = () => {
-      const n = letras.current, em = n && n.offsetWidth / parseFloat(getComputedStyle(n).fontSize);
-      if (vale && em > 0) setLarga(Math.ceil(em * 100) / 100);
+      const n = letras.current;
+      if (!vale || !n) return;
+      n.style.fontSize = REGUA + "px";
+      const em = Math.ceil(n.offsetWidth / REGUA * 100) / 100;
+      n.style.fontSize = "";
+      if (em > 0) setLarga(em);
     };
     mede();
     document.fonts?.ready.then(mede);
