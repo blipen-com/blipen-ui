@@ -2,7 +2,7 @@
 
 [English](components.md) · **Português**
 
-**Em uma frase:** As 97 peças. O foco, o erro e o progresso são iguais em todas.
+**Em uma frase:** As 96 peças. O foco, o erro e o progresso são iguais em todas.
 
 <!-- table:components -->
 | Para | Peças |
@@ -18,7 +18,7 @@
 | Estrutura | [`Card`](../components/Card/), [`CardHeader`](../components/CardHeader/), [`CardContent`](../components/CardContent/), [`CardFooter`](../components/CardFooter/), [`PostCard`](../components/PostCard/), [`RowActions`](../components/RowActions/), [`DayList`](../components/DayList/), [`LoadMore`](../components/LoadMore/), [`Separator`](../components/Separator/), [`ScrollArea`](../components/ScrollArea/), [`Avatar`](../components/Avatar/), [`AvatarGroup`](../components/AvatarGroup/), [`Kbd`](../components/Kbd/), [`CodeBlock`](../components/CodeBlock/), [`QrCode`](../components/QrCode/) |
 | Permissões | [`PermissionDial`](../components/PermissionDial/), [`PermissionRow`](../components/PermissionRow/), [`PermissionFlow`](../components/PermissionFlow/) |
 | Site | [`WaterSurface`](../components/WaterSurface/), [`ReliefText`](../components/ReliefText/), [`LitText`](../components/LitText/) |
-| Base | [`Icon`](../components/Icon/), [`ItemMark`](../components/ItemMark/), [`BlipenMark`](../components/BlipenMark/), [`BlipenUiMark`](../components/BlipenUiMark/), [`LocaleRoot`](../components/LocaleRoot/) |
+| Base | [`Icon`](../components/Icon/), [`ItemMark`](../components/ItemMark/), [`BlipenMark`](../components/BlipenMark/), [`LocaleRoot`](../components/LocaleRoot/) |
 <!-- /table -->
 
 Cada pasta tem a documentação e a prévia da peça.

@@ -6,7 +6,7 @@ export function avisoDe(arquivo) {
   if (!/\.(m?js|css|ts|mts)$/.test(arquivo)) return null;
   const linhas = [casa];
   if (arquivo.startsWith("itens/") || ["blipen-ui.js", "index.d.ts", "blipen-ui.d.mts"].includes(arquivo)) linhas.push(terceiros);
-  if (["pecas/BlipenMark.mjs", "pecas/BlipenUiMark.mjs", "blipen-ui.js"].includes(arquivo)) linhas.push(marca);
+  if (["pecas/BlipenMark.mjs", "blipen-ui.js"].includes(arquivo)) linhas.push(marca);
   return linhas.length === 1 ? `/*! ${casa} */\n` : `/*!\n${linhas.map((l) => " * " + l).join("\n")}\n */\n`;
 }
 export function comAviso(arquivo, conteudo) {

@@ -2,7 +2,7 @@
 
 **English** · [Português](components.pt-BR.md)
 
-**In one sentence:** The 97 components. Focus, errors and progress work the same in all of them.
+**In one sentence:** The 96 components. Focus, errors and progress work the same in all of them.
 
 <!-- table:components -->
 | For | Components |
@@ -18,7 +18,7 @@
 | Structure | [`Card`](../components/Card/), [`CardHeader`](../components/CardHeader/), [`CardContent`](../components/CardContent/), [`CardFooter`](../components/CardFooter/), [`PostCard`](../components/PostCard/), [`RowActions`](../components/RowActions/), [`DayList`](../components/DayList/), [`LoadMore`](../components/LoadMore/), [`Separator`](../components/Separator/), [`ScrollArea`](../components/ScrollArea/), [`Avatar`](../components/Avatar/), [`AvatarGroup`](../components/AvatarGroup/), [`Kbd`](../components/Kbd/), [`CodeBlock`](../components/CodeBlock/), [`QrCode`](../components/QrCode/) |
 | Permissions | [`PermissionDial`](../components/PermissionDial/), [`PermissionRow`](../components/PermissionRow/), [`PermissionFlow`](../components/PermissionFlow/) |
 | Sites | [`WaterSurface`](../components/WaterSurface/), [`ReliefText`](../components/ReliefText/), [`LitText`](../components/LitText/) |
-| Base | [`Icon`](../components/Icon/), [`ItemMark`](../components/ItemMark/), [`BlipenMark`](../components/BlipenMark/), [`BlipenUiMark`](../components/BlipenUiMark/), [`LocaleRoot`](../components/LocaleRoot/) |
+| Base | [`Icon`](../components/Icon/), [`ItemMark`](../components/ItemMark/), [`BlipenMark`](../components/BlipenMark/), [`LocaleRoot`](../components/LocaleRoot/) |
 <!-- /table -->
 
 Each folder has the documentation, in Portuguese for now, and the preview of the component.

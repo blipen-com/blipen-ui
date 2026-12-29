@@ -26,7 +26,7 @@ export * from "@ui/text-area-clean";
 export * from "@ui/text-field-clean";
 export * from "@ui/tooltip-clean";
 export * from "@ui/tree-view-clean";
-export { Icon, iconNames, Button, IconButton, Badge, Tooltip, EmptyState, TextField, TextArea, Select, NumberInput, TagInput, FormField, Checkbox, BlipenMark, BlipenUiMark, ItemMark, Dial, NextButton, PermissionDial, PermissionRow, StepDots, PermissionFlow, ThemeSwitch, ToggleGroup, TreeView, NavItem, TabItem, ProgressBar, ProgressTracker, Spinner, t, setLocale, getLocale, getLocales, addMessages, matchLocale, isRtl, formatNumber, useLocale, LocaleRoot } from "./pecas.jsx";
+export { Icon, iconNames, Button, IconButton, Badge, Tooltip, EmptyState, TextField, TextArea, Select, NumberInput, TagInput, FormField, Checkbox, BlipenMark, ItemMark, Dial, NextButton, PermissionDial, PermissionRow, StepDots, PermissionFlow, ThemeSwitch, ToggleGroup, TreeView, NavItem, TabItem, ProgressBar, ProgressTracker, Spinner, t, setLocale, getLocale, getLocales, addMessages, matchLocale, isRtl, formatNumber, useLocale, LocaleRoot } from "./pecas.jsx";
 export { SegmentedControl } from "./filtros.jsx";
 export { PricingTable } from "./preco.jsx";
 export { StatCard } from "./indicador.jsx";

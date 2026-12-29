@@ -9,7 +9,6 @@ export { Avatar } from "./pecas/Avatar.mjs";
 export { AvatarGroup } from "./pecas/AvatarGroup.mjs";
 export { Badge } from "./pecas/Badge.mjs";
 export { BlipenMark } from "./pecas/BlipenMark.mjs";
-export { BlipenUiMark } from "./pecas/BlipenUiMark.mjs";
 export { Breadcrumb } from "./pecas/Breadcrumb.mjs";
 export { Button } from "./pecas/Button.mjs";
 export { Calendar } from "./pecas/Calendar.mjs";

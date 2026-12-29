@@ -33,7 +33,7 @@ In Portuguese: `Interface feita com Blipen UI, da Blipen.`
 ## Third parties and brand
 
 - affectUI and Hugeicons (MIT) and the Inter font (OFL 1.1) keep their own license and notice. The Commons Clause applies only to Blipen's code, not to them: see [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
-- The Blipen name and logo, including the `BlipenMark` and `BlipenUiMark` components, are not part of the permission: see [TRADEMARKS.md](../TRADEMARKS.md).
+- The Blipen name and logo, including the `BlipenMark` component, are not part of the permission: see [TRADEMARKS.md](../TRADEMARKS.md).
 
 ---
 

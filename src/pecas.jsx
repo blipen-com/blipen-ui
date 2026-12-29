@@ -150,22 +150,6 @@ export function BlipenMark({ size = 16, ...rest }) {
   );
 }
 
-// As três peças do BlipenMark, das quais só se vê a sombra. O segundo desenho, com a sombra mais larga, é para até 24px.
-const SOMBRAS = [
-  ["12 10 31.5 36", "M12 42H17C18.66 42 20 40.66 20 39V10C21.66 10 23 11.34 23 13V43C23 44.66 21.66 46 20 46H15C13.34 46 12 44.66 12 43ZM27 22H30C34.42 22 38 18.42 38 14C38 12.83 37.75 11.71 37.29 10.71C40.07 11.96 42 14.76 42 18C42 22.11 38.9 25.5 34.91 25.95C33.74 25.34 32.41 25 31 25H27.27C27.1 24.71 27 24.36 27 24Z", "M27 42H31C35.69 42 39.5 38.19 39.5 33.5C39.5 32.19 39.2 30.94 38.67 29.83C41.53 31.2 43.5 34.12 43.5 37.5C43.5 42.19 39.69 46 35 46H29C27.9 46 27 45.1 27 44V42Z"],
-  ["13 11 31.5 36", "M13 42H17C18.66 42 20 40.66 20 39V11C21.66 11 23 12.34 23 14V44C23 45.66 21.66 47 20 47H16C14.34 47 13 45.66 13 44ZM28 22H30C34.42 22 38 18.42 38 14C38 13.1 37.85 12.23 37.58 11.42C40.73 12.5 43 15.48 43 19C43 22.96 40.12 26.25 36.34 26.89C34.88 25.71 33.02 25 31 25H28Z", "M28 42H31C35.69 42 39.5 38.19 39.5 33.5C39.5 32.46 39.31 31.46 38.97 30.53C42.2 31.74 44.5 34.85 44.5 38.5C44.5 43.19 40.69 47 36 47H30C28.9 47 28 46.1 28 45V42Z"],
-];
-/** O logo da Blipen UI: o B da marca, da cor do fundo, visto só pela sombra. A tinta é a cor do texto. */
-export function BlipenUiMark({ size = 16, ...rest }) {
-  const [caixa, tinta, arco] = SOMBRAS[size > 24 ? 0 : 1];
-  return (
-    <svg viewBox={caixa} width={(size * 31.5) / 36} height={size} fill="currentColor" role="img" aria-label="Blipen UI" {...rest} style={{ display: "block", flex: "none", ...rest.style }}>
-      <path d={tinta} />
-      <path d={arco} style={{ fill: "var(--color-primary)" }} />
-    </svg>
-  );
-}
-
 /** A marca de um item: o ícone do site (`src`), o ícone da categoria (`icon`) ou a inicial. */
 export function ItemMark({ initial, icon, src, size = "md" }) {
   const px = size === "lg" ? 30 : size === "sm" ? 18 : 22;

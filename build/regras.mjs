@@ -18,7 +18,7 @@ const PECAS = [
   ["Structure", "Estrutura", "Card CardHeader CardContent CardFooter PostCard RowActions DayList LoadMore Separator ScrollArea Avatar AvatarGroup Kbd CodeBlock QrCode"],
   ["Permissions", "Permissões", "PermissionDial PermissionRow PermissionFlow"],
   ["Sites", "Site", "WaterSurface ReliefText LitText"],
-  ["Base", "Base", "Icon ItemMark BlipenMark BlipenUiMark LocaleRoot"],
+  ["Base", "Base", "Icon ItemMark BlipenMark LocaleRoot"],
 ];
 const naTabela = PECAS.flatMap((g) => g[2].split(" ")), naPasta = fs.readdirSync(path.join(raiz, "components")).filter((n) => /^[A-Z]/.test(n));
 const erros = [...naPasta.filter((n) => !naTabela.includes(n)).map((n) => `${n} não está em nenhum grupo de PECAS, em build/regras.mjs`), ...naTabela.filter((n, i) => !naPasta.includes(n) || naTabela.indexOf(n) !== i).map((n) => `${n} sobra ou se repete em PECAS, em build/regras.mjs`)];

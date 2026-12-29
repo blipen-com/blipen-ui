@@ -33,7 +33,7 @@ Em inglês: `Built with Blipen UI, by Blipen.`
 ## Terceiros e marca
 
 - affectUI e Hugeicons (MIT) e a fonte Inter (OFL 1.1) mantêm a própria licença e o próprio aviso. A Commons Clause vale só para o código da Blipen, não para elas: ver [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
-- O nome Blipen e o logotipo, incluindo os componentes `BlipenMark` e `BlipenUiMark`, não fazem parte da permissão: ver [TRADEMARKS.md](../TRADEMARKS.md).
+- O nome Blipen e o logotipo, incluindo o componente `BlipenMark`, não fazem parte da permissão: ver [TRADEMARKS.md](../TRADEMARKS.md).
 
 
 ---

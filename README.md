@@ -62,7 +62,7 @@ For iPhone and Android apps built with Expo, there is a React Native version in 
 | [Duration and easing](rules/motion.md) | Pressing is sinking. What animates in also animates out. |
 | [Icons](rules/icons.md) | 1.9px lines on a 24 grid, in the text color. |
 | [Writing and languages](rules/writing.md) | Short sentences, verbs on buttons, six languages. |
-| [Components](rules/components.md) | The 97 components. Focus, errors and progress work the same in all of them. |
+| [Components](rules/components.md) | The 96 components. Focus, errors and progress work the same in all of them. |
 
 Each page has the rule and, next to it, the table with the values. The tables are generated from [`tokens/tokens.json`](tokens/tokens.json).
 
