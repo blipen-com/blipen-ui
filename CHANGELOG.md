@@ -2,6 +2,13 @@
 
 Toda versão publicada tem uma entrada aqui. Números no formato [semver](https://semver.org/lang/pt-BR/): antes da 1.0.0, uma mudança que quebra algo sobe o número do meio.
 
+## 0.1.21
+
+- Peças novas: WaterSurface, ReliefText e LitText, para a página de um site
+- React Native: o Notice usa o hífen opcional também no Android
+- ReliefText: a largura das letras é medida sempre no mesmo tamanho
+- LoadMore: na falha, o botão fica no lugar e a frase quebra
+
 ## 0.1.20
 
 - Peças novas: HoldButton, AmountField, PersonPicker, Receipt e SendFlight, para enviar dinheiro
