@@ -7,10 +7,10 @@ async function abre(page: Page) {
   await page.goto("/pecas/ScrollRuler"); await hidratada(page);
   const regua = page.getByRole("slider", { name: "Rolar a lista" }), lista = page.getByRole("group", { name: "Itens" });
   await expect(regua).toBeVisible();
-  return { regua, lista, caixa: (await regua.boundingBox())!, aceso: regua.locator("[data-aqui]"), dica: regua.locator(".ob-regua__dica"), parte: () => lista.evaluate((e) => e.scrollTop / (e.scrollHeight - e.clientHeight)) };
+  return { regua, lista, caixa: (await regua.boundingBox())!, aceso: regua.locator("[data-aqui]"), dica: regua.locator(".ob-rolagem__dica"), parte: () => lista.evaluate((e) => e.scrollTop / (e.scrollHeight - e.clientHeight)) };
 }
 test("a lista leva o risco: um só aceso, os de trás sobem", async ({ page }) => {
-  const { regua, lista, aceso } = await abre(page), todos = await regua.locator(".ob-regua__risco").count();
+  const { regua, lista, aceso } = await abre(page), todos = await regua.locator(".ob-rolagem__risco").count();
   expect(todos).toBe(Math.floor((500 - 28) / 11) + 1);
   await expect(aceso).toHaveCount(1); await expect(regua.locator("[data-cheio]")).toHaveCount(0);
   await lista.evaluate((e) => e.scrollTo(0, (e.scrollHeight - e.clientHeight) / 2));
@@ -39,6 +39,6 @@ test("teclado e roda", async ({ page }) => {
 test("lista curta não tem régua, e ela volta quando a lista cresce", async ({ page }) => {
   const { regua, lista } = await abre(page);
   await lista.evaluate((e) => { e.firstElementChild!.setAttribute("data-antes", ""); (e.firstElementChild as HTMLElement).style.cssText += ";height:300px;overflow:hidden"; });
-  await expect(regua).toBeHidden(); expect((await page.locator(".ob-regua").boundingBox())!.width).toBe(40);
+  await expect(regua).toBeHidden(); expect((await page.locator(".ob-rolagem").boundingBox())!.width).toBe(40);
   await lista.evaluate((e) => { (e.firstElementChild as HTMLElement).style.height = "auto"; }); await expect(regua).toBeVisible();
 });

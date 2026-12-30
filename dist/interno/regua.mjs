@@ -21,7 +21,7 @@ export function ScrollRuler({ target, label, tip, className, style, ref, ...rest
     regua.setAttribute("aria-valuetext", texto || Math.round(parte * 100) + "%");
     regua.style.setProperty("--aqui", (FOLGA + aqui * alto / ultimo).toFixed(2) + "px");
     if (dica.current && dica.current.textContent !== texto) dica.current.textContent = texto;
-    regua.querySelectorAll(".ob-regua__risco").forEach((r, i) => {
+    regua.querySelectorAll(".ob-rolagem__risco").forEach((r, i) => {
       r.toggleAttribute("data-cheio", i < aqui);
       r.toggleAttribute("data-aqui", i === aqui);
     });
@@ -88,7 +88,7 @@ export function ScrollRuler({ target, label, tip, className, style, ref, ...rest
     {
       ...resto,
       ref: no,
-      className: ["ob-regua", className].filter(Boolean).join(" "),
+      className: ["ob-rolagem", className].filter(Boolean).join(" "),
       style,
       role: "slider",
       tabIndex: 0,
@@ -111,8 +111,8 @@ export function ScrollRuler({ target, label, tip, className, style, ref, ...rest
       onPointerCancel: larga,
       onLostPointerCapture: larga,
       children: [
-        Array.from({ length: quantos }, (_, i) => /* @__PURE__ */ jsx("i", { className: "ob-regua__risco", style: { top: FOLGA + i * alto / ultimo }, children: /* @__PURE__ */ jsx("b", {}) }, i)),
-        tip && /* @__PURE__ */ jsx("span", { ref: dica, className: "ob-regua__dica", "aria-hidden": "true" })
+        Array.from({ length: quantos }, (_, i) => /* @__PURE__ */ jsx("i", { className: "ob-rolagem__risco", style: { top: FOLGA + i * alto / ultimo }, children: /* @__PURE__ */ jsx("b", {}) }, i)),
+        tip && /* @__PURE__ */ jsx("span", { ref: dica, className: "ob-rolagem__dica", "aria-hidden": "true" })
       ]
     }
   );

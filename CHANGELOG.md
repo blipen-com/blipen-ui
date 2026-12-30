@@ -13,7 +13,7 @@ Toda versão publicada tem uma entrada aqui. Números no formato [semver](https:
 ## 0.1.33
 
 - Regra: peça nova é escrita do zero, sem partir da affectUI [skip ci]
-- ScrollRuler: a régua de rolagem de uma lista longa Uma coluna de riscos ao lado da lista, os mesmos do ScrollSelect: o laranja diz em que ponto a pessoa está, e arrastar a régua leva a lista, com a letra do item ao lado do dedo. Com menos de duas telas de conteúdo, ela some. Na web, também com o teclado e com a roda do mouse.
+- ScrollRuler: a régua de rolagem de uma lista longa
 
 ## 0.1.32
 

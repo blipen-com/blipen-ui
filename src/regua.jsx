@@ -23,7 +23,7 @@ export function ScrollRuler({ target, label, tip, className, style, ref, ...rest
     regua.setAttribute("aria-valuetext", texto || Math.round(parte * 100) + "%");
     regua.style.setProperty("--aqui", (FOLGA + (aqui * alto) / ultimo).toFixed(2) + "px");
     if (dica.current && dica.current.textContent !== texto) dica.current.textContent = texto;
-    regua.querySelectorAll(".ob-regua__risco").forEach((r, i) => { r.toggleAttribute("data-cheio", i < aqui); r.toggleAttribute("data-aqui", i === aqui); });
+    regua.querySelectorAll(".ob-rolagem__risco").forEach((r, i) => { r.toggleAttribute("data-cheio", i < aqui); r.toggleAttribute("data-aqui", i === aqui); });
   };
   const agora = useRef(desenha);
   useLayoutEffect(() => { agora.current = desenha; desenha(); });
@@ -53,13 +53,13 @@ export function ScrollRuler({ target, label, tip, className, style, ref, ...rest
   };
   return (
     <div
-      {...resto} ref={no} className={["ob-regua", className].filter(Boolean).join(" ")} style={style} role="slider" tabIndex={0} aria-label={label} aria-orientation="vertical"
+      {...resto} ref={no} className={["ob-rolagem", className].filter(Boolean).join(" ")} style={style} role="slider" tabIndex={0} aria-label={label} aria-orientation="vertical"
       aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} data-curta="" onKeyDown={tecla}
       onPointerDown={(e) => { if (e.button || !alto) return; e.currentTarget.setPointerCapture(e.pointerId); mao.current = true; e.currentTarget.setAttribute("data-pega", ""); segue(e); }}
       onPointerMove={(e) => mao.current && segue(e)} onPointerUp={larga} onPointerCancel={larga} onLostPointerCapture={larga}
     >
-      {Array.from({ length: quantos }, (_, i) => <i key={i} className="ob-regua__risco" style={{ top: FOLGA + (i * alto) / ultimo }}><b /></i>)}
-      {tip && <span ref={dica} className="ob-regua__dica" aria-hidden="true" />}
+      {Array.from({ length: quantos }, (_, i) => <i key={i} className="ob-rolagem__risco" style={{ top: FOLGA + (i * alto) / ultimo }}><b /></i>)}
+      {tip && <span ref={dica} className="ob-rolagem__dica" aria-hidden="true" />}
     </div>
   );
 }

@@ -9,6 +9,8 @@ test("PricingTable: escolhe o período, as pessoas e o plano", async ({ page }) 
   // em fileira, todos se usam; no carrossel, só o da frente, e isso só depois que a peça mede a própria largura: por isso a espera
   const parados = (t: typeof fileira) => t.locator(".ob-preco").evaluateAll((l) => l.map((e) => (e as HTMLElement).inert));
   await expect.poll(() => parados(carrossel)).toEqual([true, false, true]); expect(await parados(fileira)).toEqual([false, false, false]);
+  // a barra das pessoas ocupa a largura do cartão: o nome de classe dela já foi usado por outra peça, que a encolheu para 40 px
+  for (const barra of await page.locator(".ob-regua").all()) expect(await barra.evaluate((e) => (e as HTMLElement).offsetWidth / (e.parentElement as HTMLElement).clientWidth)).toBeGreaterThan(0.6);
   await fileira.getByText("Anual", { exact: true }).click();
   await expect(fileira.getByText("Cobrança anual · economia de R$ 24")).toBeVisible();
   await frente.getByRole("slider").focus(); for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");

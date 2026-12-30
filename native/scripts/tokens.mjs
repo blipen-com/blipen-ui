@@ -609,7 +609,7 @@ pecas.IconButton = {
 {
   // A régua de rolagem. Os riscos dela não giram: a luz vem escrita em px.
   const luz = (seletor, padrao, oQue) => (([desloca, borrao]) => ({ desloca, borrao }))(acha(v(seletor, 'box-shadow'), padrao, oQue));
-  const [r, dica] = ['.ob-regua__risco', '.ob-regua__dica'];
+  const [r, dica] = ['.ob-rolagem__risco', '.ob-rolagem__dica'];
   usa(`${r}::before`, 'background', 'var(--color-overlay)', 'ScrollRuler');
   usa(`${r} > b`, 'background', 'var(--color-primary)', 'ScrollRuler');
   usa(dica, 'background', 'var(--color-overlay)', 'ScrollRuler');
@@ -619,7 +619,7 @@ pecas.IconButton = {
   const [telas] = acha(REGUA, /const TELAS = (\d+);/, 'o tamanho da lista com régua');
   const letraDaDica = n(dica, 'font-size');
   pecas.ScrollRuler = {
-    largura: n('.ob-regua', 'width'), toque: tokens.medida.touchTarget, passo, folga, telas,
+    largura: n('.ob-rolagem', 'width'), toque: tokens.medida.touchTarget, passo, folga, telas,
     risco: { largura: n(r, 'width'), altura: n(r, 'height'), fim: n(r, 'inset-inline-end'), passa: n(`${r} > b`, 'inset-inline-start') },
     luz: {
       sulco: luz(r, /^inset ([\d.]+)px [\d.]+px ([\d.]+)px var\(--color-relief-shade\)/, 'o sulco do risco da régua'),
