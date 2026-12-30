@@ -985,6 +985,58 @@ export const pecas = {
     },
     desligado: 0.55,
   },
+  ScrollRuler: {
+    largura: 40,
+    toque: 44,
+    passo: 11,
+    folga: 14,
+    telas: 2,
+    risco: {
+      largura: 13,
+      altura: 5,
+      fim: 11,
+      passa: -7,
+    },
+    luz: {
+      sulco: {
+        desloca: 1,
+        borrao: 2,
+      },
+      clara: {
+        desloca: 1,
+        borrao: 2,
+      },
+      escura: {
+        desloca: 1.5,
+        borrao: 3,
+      },
+    },
+    apaga: {
+      duracao: 220,
+      curva: [0.25, 0.1, 0.25, 1],
+    },
+    dica: {
+      altura: 64,
+      lados: 18,
+      fim: 52,
+      escala: 0.8,
+      texto: {
+        fontSize: 28,
+        lineHeight: 34.16,
+        fontWeight: '700',
+        letterSpacing: -0.98,
+      },
+      cresceAte: 1.349,
+      cresce: {
+        duracao: 220,
+        curva: [0.22, 1, 0.36, 1],
+      },
+      some: {
+        duracao: 160,
+        curva: [0.25, 0.1, 0.25, 1],
+      },
+    },
+  },
   TabItem: {
     lados: 16,
     baixo: 10,

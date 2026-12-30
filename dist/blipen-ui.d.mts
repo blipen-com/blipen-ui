@@ -1586,6 +1586,17 @@ export type ScrollSelectProps = Omit<ComponentPropsWithRef<"input">, "type" | "s
 };
 export declare function ScrollSelect(props: ScrollSelectProps): JSX.Element;
 
+// ---- ScrollRuler
+export type ScrollRulerProps = Omit<ComponentPropsWithRef<"div">, "children" | "role"> & {
+    /** A área que rola. A régua vai ao lado dela, com a mesma altura */
+    target: RefObject<HTMLElement | null>;
+    /** O que ela rola, para o leitor de tela: "Rolar a lista" */
+    label: string;
+    /** O que se lê ao lado do dedo, como a letra do item: recebe o ponto da lista, de 0 a 1 */
+    tip?: (part: number) => string;
+};
+export declare function ScrollRuler(props: ScrollRulerProps): JSX.Element;
+
 // ---- ArcSlider
 export type ArcSliderProps = Omit<ComponentPropsWithRef<"input">, "type" | "size" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step"> & {
     /** O valor. Com ele, passe também `onChange` */

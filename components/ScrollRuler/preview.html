@@ -1,0 +1,34 @@
+<!-- @dsCard group="Blipen UI" height=560 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ScrollRuler — prévia</title>
+<style>
+html, body { margin: 0; height: 100%; }
+#root { box-sizing: border-box; min-height: 100%; padding: 24px; background: var(--color-page); color: var(--color-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.col { display: grid; gap: 12px; }
+.cap { margin: 0 0 8px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+
+</style>
+</head>
+<body class="ob">
+<script>(function (r) { var m = r.getAttribute("data-mode"); if (m !== "light" && m !== "dark") return; r.setAttribute("data-theme", m); r.classList.remove("light", "dark"); r.classList.add(m); })(document.documentElement);</script>
+<div id="root"></div>
+<script>
+var h = React.createElement, Fragment = React.Fragment;
+var { ScrollRuler } = window.BlipenUI;
+function mount(el) {
+  ReactDOM.createRoot(document.getElementById("root")).render(el);
+}
+const NOMES = "Academia,Agenda,Aluguel,Ateli\xEA,Banco,Bazar,Biblioteca,Caf\xE9,Cinema,Cl\xEDnica,Correio,Dentista,Di\xE1rio,Editora,Energia,Escola,Farm\xE1cia,Feira,Fotos,Galeria,Gr\xE1fica,Horta,Hotel,Idiomas,Internet,Jardim,Jornal,Livraria,Loja,Mapas,Mercado,Museu,Nata\xE7\xE3o,Notas,Oficina,Padaria,Parque,Quitanda,R\xE1dio,Receitas,Revista,Sa\xFAde,Seguro,Teatro,Trilhas,Viagens,Vinhos,Xadrez,Zool\xF3gico".split(",");
+const ITENS = NOMES.flatMap((n) => [n, n + " \xB7 casa", n + " \xB7 trabalho"]);
+function Demo() {
+  const lista = React.useRef(null);
+  return /* @__PURE__ */ h("div", { style: { position: "relative", width: 380, height: 500, borderRadius: 40, overflow: "hidden", boxShadow: "var(--shadow-raised-lg)" } }, /* @__PURE__ */ h("div", { ref: lista, tabIndex: 0, role: "group", "aria-label": "Itens", style: { height: "100%", overflowY: "auto", scrollbarWidth: "none" } }, /* @__PURE__ */ h("div", { className: "col", style: { gap: 10, padding: "18px 40px 18px 18px" } }, ITENS.map((n) => /* @__PURE__ */ h("div", { key: n, className: "row", style: { minHeight: 60, padding: "0 16px", borderRadius: 22, boxShadow: "var(--shadow-raised-sm)" } }, /* @__PURE__ */ h("strong", { style: { width: 20 } }, n[0]), /* @__PURE__ */ h("span", null, n))))), /* @__PURE__ */ h(ScrollRuler, { target: lista, label: "Rolar a lista", style: { position: "absolute", inset: "0 0 0 auto" }, tip: (p) => ITENS[Math.round(p * (ITENS.length - 1))][0] }));
+}
+mount(/* @__PURE__ */ h(Demo, null));
+</script>
+</body>
+</html>

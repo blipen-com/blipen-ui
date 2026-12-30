@@ -10,7 +10,7 @@ jest.mock('expo', () => ({
     nome === 'BlipenToque' ? { toca: (qual: string) => void mockBatidas.push(qual), prepara: () => mockPrepara() } : null,
 }));
 
-const { ActionButton, BlipenUI, Button, Checkbox, HoldButton, IconButton, NavItem, PersonPicker, SegmentedControl, Switch, TabBar, TabItem } =
+const { ActionButton, BlipenUI, Button, Checkbox, HoldButton, IconButton, NavItem, PersonPicker, ScrollRuler, SegmentedControl, Switch, TabBar, TabItem, useScrollRuler } =
   require('../../index') as typeof import('../../index');
 
 const TELA = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, bottom: 0, left: 0, right: 0 } };
@@ -209,5 +209,100 @@ describe('a fileira do SegmentedControl', () => {
     await espera(100);
     await aperta(screen.getByRole('radio', { name: 'Identidades' }));
     expect(mockBatidas).toEqual(['escolhe']);
+  });
+});
+
+describe('a régua e a lista dela', () => {
+  const { gestos } = jest.requireMock<{ gestos: { pan: { enabled: boolean; onBegin: (e: object) => void; onUpdate: (e: object) => void; onFinalize: () => void } } }>('react-native-gesture-handler');
+  // 45 riscos: 28 de folga e 44 vãos de 11.
+  const ALTO = 28 + 44 * 11;
+  let regua: ReturnType<typeof useScrollRuler>;
+  const foi = jest.fn();
+  function Tela() {
+    regua = useScrollRuler();
+    return <ScrollRuler link={regua} label="Rolar a lista" tip={(p) => 'ABCDE'[Math.round(p * 4)]!} onScrollTo={foi} />;
+  }
+  const faz = (passo: () => void) => act(async () => passo());
+  /** A lista tem 5.400 de conteúdo e 1.000 de janela: rola 4.400, cem por risco. */
+  const rola = (y: number, altura = 5400) => faz(() => regua.list.onScroll({ nativeEvent: { contentOffset: { x: 0, y }, contentSize: { width: 390, height: altura }, layoutMeasurement: { width: 390, height: 1000 } } } as never));
+  const abre = async () => {
+    foi.mockClear();
+    await poe(<Tela />);
+    await fireEvent(screen.getByLabelText('Rolar a lista', { includeHiddenElements: true }), 'layout', { nativeEvent: { layout: { height: ALTO } } });
+    await rola(0);
+  };
+  const diz = () => screen.getByLabelText('Rolar a lista').props.accessibilityValue.text;
+
+  it('rolar a lista com o dedo bate a cada risco, também no embalo', async () => {
+    await abre();
+    await faz(() => regua.list.onScrollBeginDrag());
+    await rola(40);
+    expect(mockBatidas).toEqual([]);
+    await rola(100);
+    await espera(50);
+    await rola(200);
+    expect(mockBatidas).toEqual(['passo', 'passo']);
+    await faz(() => regua.list.onScrollEndDrag());
+    await faz(() => regua.list.onMomentumScrollBegin());
+    await espera(300);
+    await rola(300);
+    expect(mockBatidas).toHaveLength(3);
+    await faz(() => regua.list.onMomentumScrollEnd());
+    await espera(50);
+    await rola(0);
+    expect(mockBatidas).toHaveLength(3);
+  });
+
+  it('a lista que anda sozinha, a que passa da ponta e a curta não batem', async () => {
+    await abre();
+    await rola(2000);
+    await faz(() => regua.list.onScrollBeginDrag());
+    await espera(50);
+    await rola(4400);
+    mockBatidas.length = 0;
+    await espera(50);
+    await rola(4600);
+    expect(mockBatidas).toEqual([]);
+    await rola(500, 1900);
+    expect(mockBatidas).toEqual([]);
+    expect(screen.queryByLabelText('Rolar a lista')).toBeNull();
+    expect(gestos.pan.enabled).toBe(false);
+  });
+
+  it('parou o dedo sem embalo: o que rolar depois não bate', async () => {
+    await abre();
+    await faz(() => regua.list.onScrollBeginDrag());
+    await faz(() => regua.list.onScrollEndDrag());
+    await espera(200);
+    await rola(1000);
+    expect(mockBatidas).toEqual([]);
+  });
+
+  it('arrastar a régua leva a lista e bate uma vez por risco, sem contar em dobro o que a lista rola', async () => {
+    await abre();
+    await faz(() => gestos.pan.onBegin({ y: 14 }));
+    expect(mockBatidas).toEqual([]);
+    await faz(() => gestos.pan.onUpdate({ y: 14 + 22 * 11 }));
+    expect(foi).toHaveBeenLastCalledWith(2200);
+    expect(diz()).toBe('C');
+    await espera(50);
+    await rola(2200);
+    expect(mockBatidas).toEqual(['passo']);
+    await faz(() => gestos.pan.onUpdate({ y: 9999 }));
+    expect(foi).toHaveBeenLastCalledWith(4400);
+    await rola(4400);
+    await faz(() => gestos.pan.onFinalize());
+    expect(diz()).toBe('E');
+    expect(mockBatidas).toHaveLength(2);
+  });
+
+  it('o leitor de tela anda um risco por vez', async () => {
+    await abre();
+    const acao = (actionName: string) => fireEvent(screen.getByLabelText('Rolar a lista'), 'accessibilityAction', { nativeEvent: { actionName } });
+    await acao('increment');
+    expect(foi).toHaveBeenLastCalledWith(100);
+    await rola(100);
+    await acao('decrement');
+    expect(foi).toHaveBeenLastCalledWith(0);
   });
 });

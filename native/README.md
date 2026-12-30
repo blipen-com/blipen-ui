@@ -3,7 +3,7 @@
 As peças da Blipen UI para os apps de celular. Têm o mesmo nome, as mesmas propriedades e o mesmo desenho da versão React.
 As cores, as medidas, as sombras, os ícones e os textos vêm dos mesmos arquivos dela, por script.
 
-Hoje há 55 das 96 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
+Hoje há 56 das 97 peças. A [tabela](#a-situação-de-cada-peça) diz a situação de cada uma.
 
 - [Pôr em um app](#pôr-em-um-app)
 - [Usar](#usar): tema, idiomas, funções do app
@@ -158,11 +158,15 @@ depois do toque bate **uma vez só**.
 | O que fica selecionado: `Switch`, `Checkbox`, `ThemeSwitch`, `SegmentedControl`, `Select`, `Calendar`, `PersonPicker`, `WalletCard`, `FlowChart`, `ShareChart`, `ActionButton`, os botões da `CallPanel`, o de curtir e o de comentários do `PostCard`, e `Button` com `aria-pressed` ou `IconButton` com `pressed` | Uma batida, quando o toque vale |
 | `NavItem`, `TabItem`, linhas e menus | Uma batida leve, ao soltar |
 | Arrastar de um passo a outro: `ScrollSelect`, `TimeRange`, `ReorderList`, `RowActions`, `WalletCard`, `FlowChart` e `SegmentedControl` | Uma batida pequena a cada passo |
+| Uma lista com `ScrollRuler` | Uma batida pequena a cada risco: ao arrastar a régua e ao rolar a lista, com o dedo e no embalo |
 | `HoldButton` | Cresce enquanto se segura, e no fim diz se deu certo |
 | Uma ação que falhou, em `ActionButton` e `HoldButton` | A batida de erro do aparelho |
 
 As opções soltas do `SegmentedControl` (`buttons`), quando rolam, batem a cada opção que avança, com o dedo e no embalo. A fileira
 que anda sozinha, porque a pessoa tocou em uma opção, não bate, nem ao puxar além da ponta.
+
+A lista com régua não bate quando anda sozinha, como ao voltar ao começo, nem ao puxar além da ponta. A curta, que não mostra a régua,
+também não. Nas outras listas, rolar não bate.
 
 Rolar a tela com o dedo em cima de um botão não bate, e uma peça desligada ou ocupada também não. Acionado pelo leitor de tela ou
 pelo teclado, sem o dedo, o botão dá só a batida de afundar. O `ColorPicker` não bate,
@@ -230,6 +234,7 @@ O simulador do iPhone não vibra: confira em um aparelho.
 | `Receipt` | O botão de copiar só aparece com `funcoes.copiar`. Ao trocar a tela por ele, leve o foco do leitor de tela até o `ref`, que é o alto do papel. Não há `aria-label` |
 | `ReorderList` | Arrasta-se pela alça. No leitor de tela, ela sobe e desce a linha, um lugar por vez |
 | `RowActions` | Deslizar é com o dedo. No leitor de tela, as ações ficam no menu de ações da linha |
+| `ScrollRuler` | Não há `target`: `useScrollRuler()` liga a lista à régua. Ponha `{...regua.list}` na lista (`FlatList`, `FlashList` ou `ScrollView`), `link={regua}` na régua e, em `onScrollTo`, a rolagem na hora. Se a tela já usa um desses avisos, chame o de `regua.list` dentro do seu. A régua não tem altura própria: dê `top` e `bottom`, ou uma altura. Com o leitor de tela, cada passo é um risco |
 | `ScrollSelect` | Gira só com o dedo ou pelo leitor de tela, um passo por vez: não há roda do mouse nem setas. O dedo que começa dentro do círculo não rola a tela. A sombra da borda serrilhada é a de um círculo. Não há `name`, `id` nem `ref` |
 | `SegmentedControl` | Os três `size` têm a mesma altura, como na versão React em tela de toque. Não há `aria-labelledby`: use `aria-label` |
 | `Select` | Abre por cima de tudo, inclusive da `TabBar`. O botão voltar do Android fecha. Não há `name`, `required`, `id` nem `ref` |
@@ -426,26 +431,26 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 
 | Peça | Situação | Peça | Situação |
 |---|---|---|---|
-| ActionButton | **Pronta** | NotificationStack | Falta |
-| AlertDialog | Falta | NumberInput | Falta |
-| AmountField | **Pronta** | OtpInput | **Pronta** |
-| ArcSlider | Falta | PeriodPicker | Falta |
-| AskBar | Falta | PermissionDial | Falta |
-| Avatar | **Pronta** | PermissionFlow | Falta |
-| AvatarGroup | Falta | PermissionRow | Falta |
-| Badge | **Pronta** | PersonPicker | **Pronta** |
-| BlipenMark | **Pronta** | Popover | Falta |
-| Breadcrumb | Falta | PostCard | **Pronta** |
-| Button | **Pronta** | PricingTable | Falta |
-| Calendar | **Pronta** | ProgressBar | **Pronta** |
-| CallPanel | **Pronta** | ProgressTracker | Falta |
-| Card | Falta | QrCode | **Pronta** |
-| CardContent | Falta | RankBars | Falta |
-| CardFooter | Falta | Receipt | **Pronta** |
-| CardHeader | Falta | ReliefText | Falta |
-| Checkbox | **Pronta** | ReorderList | **Pronta** |
-| CodeBlock | Falta | RowActions | **Pronta** |
-| CodeScanner | **Pronta** | ScrollArea | Falta |
+| ActionButton | **Pronta** | NumberInput | Falta |
+| AlertDialog | Falta | OtpInput | **Pronta** |
+| AmountField | **Pronta** | PeriodPicker | Falta |
+| ArcSlider | Falta | PermissionDial | Falta |
+| AskBar | Falta | PermissionFlow | Falta |
+| Avatar | **Pronta** | PermissionRow | Falta |
+| AvatarGroup | Falta | PersonPicker | **Pronta** |
+| Badge | **Pronta** | Popover | Falta |
+| BlipenMark | **Pronta** | PostCard | **Pronta** |
+| Breadcrumb | Falta | PricingTable | Falta |
+| Button | **Pronta** | ProgressBar | **Pronta** |
+| Calendar | **Pronta** | ProgressTracker | Falta |
+| CallPanel | **Pronta** | QrCode | **Pronta** |
+| Card | Falta | RankBars | Falta |
+| CardContent | Falta | Receipt | **Pronta** |
+| CardFooter | Falta | ReliefText | Falta |
+| CardHeader | Falta | ReorderList | **Pronta** |
+| Checkbox | **Pronta** | RowActions | **Pronta** |
+| CodeBlock | Falta | ScrollArea | Falta |
+| CodeScanner | **Pronta** | ScrollRuler | **Pronta** |
 | ColorPicker | **Pronta** | ScrollSelect | **Pronta** |
 | Conversation | **Pronta** | SegmentedControl | **Pronta** |
 | DayList | **Pronta** | Select | **Pronta** |
@@ -474,3 +479,4 @@ com a letra antiga. Se isso acontecer, abra o app de novo.
 | LocaleRoot | **Pronta** | VoiceDial | **Pronta** |
 | NavItem | **Pronta** | WalletCard | **Pronta** |
 | Notice | **Pronta** | WaterSurface | Falta |
+| NotificationStack | Falta |  |  |

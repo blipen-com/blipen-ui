@@ -60,6 +60,7 @@ export { QrCode, type QrCodeProps } from './pecas/QrCode';
 export { Receipt, type ReceiptProps, type ReceiptRow } from './pecas/Receipt';
 export { ReorderList, type ReorderListItem, type ReorderListProps } from './pecas/ReorderList';
 export { RowActions, type RowActionsAction, type RowActionsItem, type RowActionsProps } from './pecas/RowActions';
+export { ScrollRuler, useScrollRuler, type ScrollRulerLink, type ScrollRulerProps } from './pecas/ScrollRuler';
 export { ScrollSelect, type ScrollSelectProps } from './pecas/ScrollSelect';
 export { SegmentedControl, type SegmentedControlProps, type SegmentedOption } from './pecas/SegmentedControl';
 export { Select, type SelectOption, type SelectProps } from './pecas/Select';

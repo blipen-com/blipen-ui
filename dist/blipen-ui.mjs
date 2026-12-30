@@ -69,6 +69,7 @@ export { ReliefText } from "./pecas/ReliefText.mjs";
 export { ReorderList } from "./pecas/ReorderList.mjs";
 export { RowActions } from "./pecas/RowActions.mjs";
 export { ScrollArea } from "./pecas/ScrollArea.mjs";
+export { ScrollRuler } from "./pecas/ScrollRuler.mjs";
 export { ScrollSelect } from "./pecas/ScrollSelect.mjs";
 export { SegmentedControl } from "./pecas/SegmentedControl.mjs";
 export { Select } from "./pecas/Select.mjs";

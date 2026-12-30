@@ -1159,6 +1159,24 @@ html:not([data-ponteiro]) .ob-roda__campo:focus-visible + .ob-roda__disco .ob-ro
 .ob-roda__campo:disabled + .ob-roda__disco .ob-roda__aro { box-shadow: var(--shadow-raised-sm); }
 @media (prefers-reduced-motion: reduce) { .ob-roda__risco::before, .ob-roda__borda, .ob-roda__aro { transition: none; } }
 
+/* ---------- ScrollRuler ---------- */
+/* A régua de rolagem: uma coluna de riscos, os mesmos do ScrollSelect, deitados. O laranja é mais comprido que os outros. */
+.ob-regua { position: relative; flex: none; box-sizing: border-box; width: 40px; height: 100%; color: var(--color-ink); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.ob-regua[data-pega] { cursor: grabbing; }
+.ob-regua[data-curta] { visibility: hidden; }
+.ob-regua > * { pointer-events: none; }
+.ob-regua__risco { position: absolute; inset-inline-end: 11px; width: 13px; height: 5px; margin-top: -2.5px; border-radius: 999px; box-shadow: inset 1px 1px 2px var(--color-relief-shade), inset -1px -1px 2px var(--color-relief-light); }
+.ob-regua__risco::before, .ob-regua__risco > b { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity var(--duration-standard) ease; }
+.ob-regua__risco::before { background: var(--color-overlay); box-shadow: -1px -1px 2px var(--color-relief-light), 1.5px 1.5px 3px var(--color-relief-shade); }
+.ob-regua__risco[data-cheio]::before { opacity: 1; }
+.ob-regua__risco > b { inset-inline-start: -7px; background: var(--color-primary); box-shadow: 1.5px 1.5px 3px var(--color-relief-shade); }
+.ob-regua__risco[data-aqui] > b { opacity: 1; transition-duration: 0ms; }
+.ob-regua__dica { position: absolute; z-index: 1; top: var(--aqui, 0); inset-inline-end: 52px; display: grid; place-items: center; box-sizing: border-box; min-width: 64px; height: 64px; margin-top: -32px; padding: 0 18px; border-radius: 999px; background: var(--color-overlay); box-shadow: var(--shadow-popover); font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: -0.035em; white-space: nowrap; opacity: 0; transform: scale(0.8); transition: opacity var(--duration-quick) ease, transform var(--duration-standard) var(--ease-out); }
+.ob-regua[data-pega] .ob-regua__dica:not(:empty) { opacity: 1; transform: none; }
+.ob-regua:focus { outline: none; }
+html:not([data-ponteiro]) .ob-regua:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: -2px; border-radius: 20px; }
+@media (prefers-reduced-motion: reduce) { .ob-regua__risco::before, .ob-regua__risco > b, .ob-regua__dica { transition: none; } }
+
 /* ---------- ArcSlider ---------- */
 /* Um prato que sobe, um sulco em volta do meio e o traço laranja que o enche até a bolinha. Tudo é parte de --arco, o tamanho
    da peça. A bolinha anda em volta sem girar: a luz continua em cima, à esquerda. Os riscos acesos são os mesmos, em laranja,

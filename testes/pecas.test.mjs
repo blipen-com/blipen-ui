@@ -12,8 +12,8 @@ test("tipos: cada nome exportado tem tipo, e cada tipo tem um nome exportado", (
   assert.deepEqual([...le("types/apoio.d.ts").matchAll(/declare function (\w+)/g)].map((m) => m[1]).sort(), Object.keys(apoio).sort());
 });
 test("tipos: IconName é igual ao conjunto de ícones", () => { assert.deepEqual([.../type IconName = ([^;]*);/.exec(tipos)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort(), [...UI.iconNames].sort()); });
-test("as 96 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
-  assert.equal(PECAS.length, 96);
+test("as 97 peças: cada uma tem o seu arquivo, com tipos e no teste de tipos", () => {
+  assert.equal(PECAS.length, 97);
   const usos = le("testes/tipos.tsx");
   for (const n of PECAS.filter((x) => x !== "StepDialog")) {
     assert.ok(UI[n], n); assert.match(usos, new RegExp(`^  ${n}: `, "m"));

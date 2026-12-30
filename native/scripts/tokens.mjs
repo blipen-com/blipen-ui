@@ -74,6 +74,7 @@ const MOVIMENTO = le('src/movimento.js');
 const CALENDARIO = le('src/calendario.jsx');
 const RODA = le('src/roda.jsx');
 const GIRO = le('src/giro.js');
+const REGUA = le('src/regua.jsx');
 const v = (seletor, prop, em) => valorDe(CSS, seletor, prop, em);
 const n = (seletor, prop, em) => px(v(seletor, prop, em));
 const variavel = new Map([...T.duration.tokens, ...T.ease.tokens].map((t) => [t.name, t.value]));
@@ -601,6 +602,36 @@ pecas.IconButton = {
     // De onde o toque vale: nos riscos ele leva a marca até ali; perto do meio, o ângulo salta e não conta.
     toque: { riscos: acha(RODA, /salta: ([\d.]+)/, 'o toque nos riscos')[0], meio: acha(GIRO, /if \(p\.d < ([\d.]+)\)/, 'o meio da roda')[0], sobra: arredonda(1 / acha(GIRO, /-1 \/ (\d+), 4 \/ 3\)/, 'a sobra do giro')[0]) },
     desligado: Number(v('.ob-roda__campo:disabled + .ob-roda__disco', 'opacity')),
+  };
+}
+{
+  // A régua de rolagem. Os riscos dela não giram: a luz vem escrita em px.
+  const luz = (seletor, padrao, oQue) => (([desloca, borrao]) => ({ desloca, borrao }))(acha(v(seletor, 'box-shadow'), padrao, oQue));
+  const [r, dica] = ['.ob-regua__risco', '.ob-regua__dica'];
+  usa(`${r}::before`, 'background', 'var(--color-overlay)', 'ScrollRuler');
+  usa(`${r} > b`, 'background', 'var(--color-primary)', 'ScrollRuler');
+  usa(dica, 'background', 'var(--color-overlay)', 'ScrollRuler');
+  usa(dica, 'box-shadow', 'var(--shadow-popover)', 'ScrollRuler');
+  const [passo] = acha(REGUA, /const PASSO = (\d+);/, 'o passo da régua');
+  const [folga] = acha(REGUA, /const FOLGA = (\d+);/, 'a folga da régua');
+  const [telas] = acha(REGUA, /const TELAS = (\d+);/, 'o tamanho da lista com régua');
+  const letraDaDica = n(dica, 'font-size');
+  pecas.ScrollRuler = {
+    largura: n('.ob-regua', 'width'), toque: tokens.medida.touchTarget, passo, folga, telas,
+    risco: { largura: n(r, 'width'), altura: n(r, 'height'), fim: n(r, 'inset-inline-end'), passa: n(`${r} > b`, 'inset-inline-start') },
+    luz: {
+      sulco: luz(r, /^inset ([\d.]+)px [\d.]+px ([\d.]+)px var\(--color-relief-shade\)/, 'o sulco do risco da régua'),
+      clara: luz(`${r}::before`, /^-([\d.]+)px -[\d.]+px ([\d.]+)px var\(--color-relief-light\)/, 'a luz do risco da régua'),
+      escura: luz(`${r}::before`, /, ([\d.]+)px [\d.]+px ([\d.]+)px var\(--color-relief-shade\)$/, 'a sombra do risco da régua'),
+    },
+    apaga: mov(`${r}::before, ${r} > b`, 'opacity'),
+    dica: {
+      altura: n(dica, 'height'), lados: px(v(dica, 'padding').split(' ')[1]), fim: n(dica, 'inset-inline-end'), escala: escala(v(dica, 'transform'), 'a dica da régua'),
+      texto: { ...letra(letraDaDica, letraDaDica * 1.22, v(dica, 'font-weight')), letterSpacing: arredonda(parseFloat(v(dica, 'letter-spacing')) * letraDaDica) },
+      // A letra do aparelho a aumenta até onde ela ainda cabe no disco.
+      cresceAte: arredonda((n(dica, 'height') * 0.72) / (letraDaDica * 1.22)),
+      cresce: mov(dica, 'transform'), some: mov(dica, 'opacity'),
+    },
   };
 }
 {

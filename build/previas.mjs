@@ -41,6 +41,18 @@ mount(<div className="row" style={{ alignItems: "flex-start", gap: 40 }}>
   <Calendar defaultValue="2026-12-25" today="2026-12-22" events={AGENDA} onAdd={() => {}} style={{ width: 360 }} />
   <Calendar defaultValue="2026-12-23" defaultView="month" today="2026-12-22" events={AGENDA} onAdd={() => {}} style={{ width: 360 }} />
 </div>);`];
+P.ScrollRuler = [560, T`const NOMES = "Academia,Agenda,Aluguel,Ateliê,Banco,Bazar,Biblioteca,Café,Cinema,Clínica,Correio,Dentista,Diário,Editora,Energia,Escola,Farmácia,Feira,Fotos,Galeria,Gráfica,Horta,Hotel,Idiomas,Internet,Jardim,Jornal,Livraria,Loja,Mapas,Mercado,Museu,Natação,Notas,Oficina,Padaria,Parque,Quitanda,Rádio,Receitas,Revista,Saúde,Seguro,Teatro,Trilhas,Viagens,Vinhos,Xadrez,Zoológico".split(",");
+const ITENS = NOMES.flatMap((n) => [n, n + " · casa", n + " · trabalho"]);
+function Demo() {
+  const lista = React.useRef(null);
+  return <div style={{ position: "relative", width: 380, height: 500, borderRadius: 40, overflow: "hidden", boxShadow: "var(--shadow-raised-lg)" }}>
+    <div ref={lista} tabIndex={0} role="group" aria-label="Itens" style={{ height: "100%", overflowY: "auto", scrollbarWidth: "none" }}><div className="col" style={{ gap: 10, padding: "18px 40px 18px 18px" }}>
+      {ITENS.map((n) => <div key={n} className="row" style={{ minHeight: 60, padding: "0 16px", borderRadius: 22, boxShadow: "var(--shadow-raised-sm)" }}><strong style={{ width: 20 }}>{n[0]}</strong><span>{n}</span></div>)}
+    </div></div>
+    <ScrollRuler target={lista} label="Rolar a lista" style={{ position: "absolute", inset: "0 0 0 auto" }} tip={(p) => ITENS[Math.round(p * (ITENS.length - 1))][0]} />
+  </div>;
+}
+mount(<Demo />);`];
 P.ScrollSelect = [740, T`function Demo() {
   const [qual, setQual] = React.useState("raio"), [v, setV] = React.useState({ raio: 30, sombra: 60, tamanho: 40 });
   const nome = { raio: "Raio", sombra: "Sombra", tamanho: "Tamanho" }, lado = 64 + v.tamanho * 0.5, s = v.sombra / 100;

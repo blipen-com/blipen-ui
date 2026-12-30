@@ -66,6 +66,7 @@ export { ShareChart } from "./partes.jsx";
 export { FlowChart } from "./fluxo.jsx";
 export { ColorPicker } from "./cor.jsx";
 export { ScrollSelect } from "./roda.jsx";
+export { ScrollRuler } from "./regua.jsx";
 export { ArcSlider } from "./arco.jsx";
 export { Keypad } from "./teclado.jsx";
 export { Calendar } from "./calendario.jsx";

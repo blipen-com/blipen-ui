@@ -1,4 +1,4 @@
-// Confere os tipos das 96 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
+// Confere os tipos das 97 peças com TypeScript estrito (npm test). Não roda: só precisa compilar.
 // Cada @ts-expect-error é um uso errado que os tipos têm de recusar.
 import { createRef, type ReactNode } from "react";
 import * as UI from "../dist/blipen-ui.mjs";
@@ -80,6 +80,7 @@ export const PECAS: Record<string, ReactNode> = {
   ReorderList: <UI.ReorderList items={[{ id: 1, label: "Um" }]} onChange={(ids) => ids.map((n) => n.toFixed())} />,
   RowActions: <UI.RowActions variant="hold" items={[{ id: 1, title: "Um", preco: 3 }]} onOpen={(x) => x.preco.toFixed()} actions={[{ id: "a", label: "Apagar", icon: "trash", danger: true, doneLabel: (x) => x.title, onSelect: (x) => x.preco }]} />,
   ScrollArea: <UI.ScrollArea fade maxHeight={200} aria-label="Lista" />,
+  ScrollRuler: <UI.ScrollRuler target={{ current: null }} label="Rolar a lista" tip={(p) => p.toFixed()} className="x" />,
   ScrollSelect: <UI.ScrollSelect ref={campo} label="Raio" value={24} max={60} step={2} format={(n) => n + " px"} onChange={(n) => n.toFixed()} size="sm" name="raio" />,
   SegmentedControl: <SegmentedControl<"a" | "b"> aria-label="Ver" options={[{ value: "a" }, { value: "b", count: 2 }]} onChange={(v: "a" | "b") => v} />,
   Select: <UI.Select ref={botao} options={[{ value: "a", label: "A" }]} onChange={(v, o) => v + o.label} />,

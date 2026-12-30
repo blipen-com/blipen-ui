@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
-import { Button, Calendar, ScrollSelect, SegmentedControl, type CalendarEvent } from '../src/blipen-ui';
+import { Button, Calendar, RelevoParado, ScrollRuler, ScrollSelect, SegmentedControl, Texto, useScrollRuler, type CalendarEvent } from '../src/blipen-ui';
 import { Quadro } from './Quadro';
 
 const FILTROS = [
@@ -54,6 +54,9 @@ export function Escolhas() {
       <Quadro nome="Calendar: hoje, sem compromissos nem botão">
         <Calendar />
       </Quadro>
+      <Quadro nome="ScrollRuler: ao lado de uma lista longa">
+        <ListaComRegua />
+      </Quadro>
       <Quadro nome="ScrollSelect: por fora, a marca vai sozinha">
         <DeFora />
       </Quadro>
@@ -78,4 +81,37 @@ function DeFora() {
   );
 }
 
-const estilos = StyleSheet.create({ meio: { alignSelf: 'center' } });
+const NOMES = 'Academia Agenda Aluguel Banco Bazar Café Cinema Correio Dentista Diário Escola Energia Farmácia Feira Galeria Horta Hotel Idiomas Internet Jornal Livraria Loja Mercado Museu Notas Oficina Padaria Parque Rádio Receitas Saúde Seguro Teatro Trilhas Viagens Vinhos Xadrez Zoológico'.split(' ');
+const LINHAS = NOMES.flatMap((nome) => [nome, `${nome} · casa`, `${nome} · trabalho`, `${nome} · antigo`]);
+
+function ListaComRegua() {
+  const lista = useRef<ScrollViewInstance>(null);
+  const regua = useScrollRuler();
+  return (
+    <View style={estilos.quadro}>
+      <ScrollView ref={lista} {...regua.list} nestedScrollEnabled scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={estilos.respiro}>
+        {LINHAS.map((nome) => (
+          <View key={nome} style={estilos.linha}>
+            <RelevoParado sombra="raisedSm" raio={22} altura={64} />
+            <Texto medidas={{ fontSize: 16, lineHeight: 22, fontWeight: '600' }}>{nome}</Texto>
+          </View>
+        ))}
+      </ScrollView>
+      <ScrollRuler
+        link={regua}
+        label="Rolar a lista"
+        tip={(p) => LINHAS[Math.round(p * (LINHAS.length - 1))]![0]!}
+        onScrollTo={(offset) => lista.current?.scrollTo({ y: offset, animated: false })}
+        style={estilos.regua}
+      />
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  meio: { alignSelf: 'center' },
+  quadro: { height: 520, marginHorizontal: -18 },
+  respiro: { paddingStart: 18, paddingEnd: 40 },
+  linha: { height: 64, marginBottom: 10, paddingHorizontal: 18, justifyContent: 'center' },
+  regua: { position: 'absolute', top: 0, bottom: 0, end: 0 },
+});
