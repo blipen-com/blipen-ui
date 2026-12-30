@@ -18,16 +18,24 @@
 
 ## affectUI items
 
-Every component starts from the free affectUI item, in the clean variant. Paid items do not go into the library. What does not exist among the free ones is written here. Color and radius reach the items through the `--aui-*` tokens, which `blipen-ui.css` points to the tokens here; the relief comes from the "Relevo" section of the same file, which dresses each item inside an `.ob` element. The fixed English text of the items is replaced during the build by `build/i18n-patch.mjs`.
+**A new component is written here, from scratch.** It does not start from an affectUI item, not even a free one, and no new item from there goes into the library.
+
+The components in the table below still use a free affectUI item, in the clean variant, and stay that way. One of them is only rewritten when there is a reason: a defect, a look that does not fit or too much weight. In that case:
+
+- Write it from a description of what the component does, without consulting the item's code. Editing that code is not enough: the component would still be theirs.
+- Keep the name, the props, the keyboard, the focus and the screen reader behavior.
+- In the same change, delete the file in `src/itens/`, its name in the table and its line in `THIRD_PARTY_NOTICES.md`.
+
+Color and radius reach the items through the `--aui-*` tokens, which `blipen-ui.css` points to the tokens here; the relief comes from the "Relevo" section of the same file, which dresses each item inside an `.ob` element. The fixed English text of the items is replaced during the build by `build/i18n-patch.mjs`.
 
 | For | affectUI item |
 | --- | --- |
 | Buttons | `button`, `icon-button` |
 | Fields | `text-field`, `form-field`, `text-area`, `number-input`, `otp-input`, `tag-input` |
-| Choices | `checkbox`, `switch`, `segmented-control`, `select`, `toggle-group` |
-| Status | `badge`, `spinner`, `skeleton`, `empty-state`, `notification-stack` |
+| Choices | `checkbox`, `switch`, `segmented-control`, `toggle-group` |
+| Status | `badge`, `skeleton`, `empty-state`, `notification-stack`, `progress-tracker` |
 | Overlays | `dialog`, `dropdown-menu`, `popover`, `tooltip` |
-| Structure | `card`, `separator`, `scroll-area`, `tree-view`, `breadcrumb`, `kbd`, `avatar` |
+| Structure | `card`, `separator`, `scroll-area`, `tree-view`, `breadcrumb`, `kbd`, `avatar`, `code-block` |
 
 ## Publishing a version
 

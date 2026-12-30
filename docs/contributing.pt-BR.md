@@ -18,16 +18,24 @@
 
 ## Itens da affectUI
 
-Toda peça começa pelo item gratuito da affectUI, na variante clean. Item pago não entra na biblioteca. O que não existe entre os gratuitos é escrito aqui. A cor e o raio chegam nos itens pelos tokens `--aui-*`, que `blipen-ui.css` aponta para os tokens daqui; o relevo, pela seção "Relevo" do mesmo arquivo, que veste cada item dentro de um elemento `.ob`. Os textos fixos em inglês dos itens são trocados na montagem por `build/i18n-patch.mjs`.
+**Peça nova é escrita aqui, do zero.** Não parte de um item da affectUI, nem dos gratuitos, e nenhum item novo de lá entra na biblioteca.
+
+As peças da tabela abaixo ainda usam um item gratuito da affectUI, na variante clean, e continuam assim. Uma delas só é refeita quando houver motivo: um defeito, um visual que não encaixa ou peso demais. Nesse caso:
+
+- Escreva a partir de uma descrição do que a peça faz, sem consultar o código do item. Editar o código dele não basta: a peça continuaria sendo dele.
+- Mantenha o nome, as propriedades, o teclado, o foco e o leitor de tela.
+- Na mesma entrega, apague o arquivo de `src/itens/`, o nome dela na tabela e a linha dela em `THIRD_PARTY_NOTICES.md`.
+
+A cor e o raio chegam nos itens pelos tokens `--aui-*`, que `blipen-ui.css` aponta para os tokens daqui; o relevo, pela seção "Relevo" do mesmo arquivo, que veste cada item dentro de um elemento `.ob`. Os textos fixos em inglês dos itens são trocados na montagem por `build/i18n-patch.mjs`.
 
 | Para | Item affectUI |
 | --- | --- |
 | Botões | `button`, `icon-button` |
 | Campos | `text-field`, `form-field`, `text-area`, `number-input`, `otp-input`, `tag-input` |
-| Escolhas | `checkbox`, `switch`, `segmented-control`, `select`, `toggle-group` |
-| Estado | `badge`, `spinner`, `skeleton`, `empty-state`, `notification-stack` |
+| Escolhas | `checkbox`, `switch`, `segmented-control`, `toggle-group` |
+| Estado | `badge`, `skeleton`, `empty-state`, `notification-stack`, `progress-tracker` |
 | Sobreposição | `dialog`, `dropdown-menu`, `popover`, `tooltip` |
-| Estrutura | `card`, `separator`, `scroll-area`, `tree-view`, `breadcrumb`, `kbd`, `avatar` |
+| Estrutura | `card`, `separator`, `scroll-area`, `tree-view`, `breadcrumb`, `kbd`, `avatar`, `code-block` |
 
 ## Publicar uma versão
 
