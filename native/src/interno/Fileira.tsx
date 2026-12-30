@@ -8,6 +8,7 @@ import { useFuncoes } from '../base/funcoes';
 import { anima } from '../base/movimento';
 import { pecas } from '../base/pecas';
 import { useTema } from '../base/tema';
+import { useBate } from '../base/toque';
 import { lugar, naFileira, paradas, paraMostrar, proximas, type Lugar } from './contasDaFileira';
 import { Conteudo, larguraDoNome, nomeDa, paraOLeitor, TETO, useLeitorDeTela, type Opcao, type PropsDasOpcoes } from './opcoes';
 import { Relevo } from './Relevo';
@@ -103,6 +104,11 @@ export function Fileira({ nome, opcoes, valor, aoEscolher, abas, desligado }: Pr
   const passos = useMemo(() => todas.map(({ i, sobra }) => naFileira(textos[i] ?? 0) + sobra + P.folga), [textos, todas]);
   const de = useSharedValue(0);
   const perto = useSharedValue(comeco);
+  const bate = useBate();
+  const passou = useCallback((i: number) => {
+    bate('passo');
+    setCentro(i);
+  }, [bate, setCentro]);
   const pegou = useCallback(() => {
     mexida.current = true;
     aoUsar?.();
@@ -132,7 +138,7 @@ export function Fileira({ nome, opcoes, valor, aoEscolher, abas, desligado }: Pr
       const aqui = Math.round(p.get());
       if (Math.abs(aqui - perto.get()) < LONGE) return;
       perto.set(aqui);
-      scheduleOnRN(setCentro, aqui);
+      scheduleOnRN(passou, aqui);
     },
     onDeactivate: ({ canceled, velocityX }) => {
       'worklet';
@@ -147,8 +153,10 @@ export function Fileira({ nome, opcoes, valor, aoEscolher, abas, desligado }: Pr
     mexida.current = true;
     const { i, n } = todas[Math.min(ultima, Math.max(0, Math.round(alvo.current)))]!;
     // Tocar na bolinha traz as próximas; não escolhe uma opção que ainda não se leu.
-    if (!leitor && (j < i || j >= i + n)) return vai(proximas(j, alvo.current, todas));
+    const traz = !leitor && (j < i || j >= i + n);
     const opcao = opcoes[j]!;
+    if (traz || !opcao.disabled) bate('escolhe');
+    if (traz) return vai(proximas(j, alvo.current, todas));
     if (opcao.disabled) return;
     if (opcao.value === valor) vai(paraMostrar(j, alvo.current, todas));
     else aoEscolher(opcao.value);

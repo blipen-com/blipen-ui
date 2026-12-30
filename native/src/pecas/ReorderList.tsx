@@ -8,6 +8,7 @@ import { useFuncoes } from '../base/funcoes';
 import { anima } from '../base/movimento';
 import { pecas } from '../base/pecas';
 import { useTema } from '../base/tema';
+import { useBate } from '../base/toque';
 import { useTextos } from '../idiomas/i18n';
 import { lugar, muda } from '../interno/contasDosApps';
 import { Relevo } from '../interno/Relevo';
@@ -35,6 +36,7 @@ export type ReorderListProps<T extends ReorderListItem = ReorderListItem> = {
 export function ReorderList<T extends ReorderListItem>({ items, onChange, label, disabled = false, style }: ReorderListProps<T>) {
   const { t } = useTextos();
   const { aoUsar } = useFuncoes();
+  const bate = useBate();
   const [alturas, setAlturas] = useState<Readonly<Record<string, number>>>({});
   const [pega, setPega] = useState<{ id: T['id']; alvo: number } | null>(null);
   // Em um arrasto rápido o dedo solta antes de a tela ser refeita: o lugar escolhido fica também aqui.
@@ -81,11 +83,13 @@ export function ReorderList<T extends ReorderListItem>({ items, onChange, label,
             onMede={(h) => setAlturas((l) => (l[x.id] === h ? l : { ...l, [x.id]: h }))}
             onPega={() => {
               aoUsar?.();
+              bate('escolhe');
               alvo.current = i;
               setPega({ id: x.id, alvo: i });
             }}
             onLeva={(dy) => {
               const novo = lugar(agora, i, dy);
+              if (novo !== alvo.current) bate('passo');
               alvo.current = novo;
               setPega((p) => (p && p.id === x.id && p.alvo !== novo ? { ...p, alvo: novo } : p));
             }}

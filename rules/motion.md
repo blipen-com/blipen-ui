@@ -15,6 +15,7 @@
 - Nothing moves without stopping, except what is still happening (loading, listening) and the water of a site (`WaterSurface`): slow, only light and shade, still when nobody sees it and with `prefers-reduced-motion`.
 - One showy movement per component. With `prefers-reduced-motion`, only the change of state.
 - **Pressing is sinking:** the button swaps its outer shadow for the inner one. The dial spins while it reads and closes the circle when it finishes.
+- **On the phone, sinking is also felt in the hand.** A button is a key: one tap going down and another, lighter, coming up. What stays selected after the touch taps only once; rows and tabs, once and lightly. Success and error use the device's own patterns. Scrolling does not tap, the person can turn it off, and nothing is said by the tap alone. There is none on the web: the iPhone browser does not let a button vibrate without changing what the screen reader calls it.
 
 <!-- table:duration -->
 | Token | Time | What it is for |

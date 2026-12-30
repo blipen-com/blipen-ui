@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue, type Share
 
 import { pecas } from '../base/pecas';
 import { useTema } from '../base/tema';
+import { useBate } from '../base/toque';
 import { useTextos } from '../idiomas/i18n';
 import { Desenho, type Desenhavel } from '../interno/Desenho';
 import { CamadaDoEstado, Gaveta, gavetaDaPeca } from '../interno/Gaveta';
@@ -44,6 +45,7 @@ export type ActionButtonProps = {
 export function ActionButton({ children, icon = 'plus', onAction, onUndo, busyLabel, doneLabel, errorText, defaultDone = false, disabled = false, style }: ActionButtonProps) {
   const { quieto } = useTema();
   const { t } = useTextos();
+  const bate = useBate();
   const [fase, setFase] = useState<'livre' | 'faz' | 'feito' | 'desfaz'>(defaultDone ? 'feito' : 'livre');
   const [erro, setErro] = useState<string | null>(null);
   const [mexeu, setMexeu] = useState(false);
@@ -60,6 +62,7 @@ export function ActionButton({ children, icon = 'plus', onAction, onUndo, busyLa
       await acao?.();
       setFase(depois);
     } catch (e) {
+      bate('erro');
       setErro((typeof errorText === 'function' ? errorText(e) : errorText) ?? t('aui.ask.failed'));
       setFase(indo === 'faz' ? 'livre' : 'feito');
     } finally {
@@ -86,6 +89,8 @@ export function ActionButton({ children, icon = 'plus', onAction, onUndo, busyLa
             <View collapsable={false} style={estilos.caixa}>
               {/* Feito, continua o mesmo elemento: o leitor de tela não perde o lugar. */}
               <Toque
+                // Feito, ele fica afundado: uma batida só. Quem bate de novo é a falha.
+                papel="escolha"
                 aperta={P.aperta}
                 raio={P.raio}
                 afasta={pecas.foco.grosso}

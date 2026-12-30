@@ -9,6 +9,7 @@ import { useFuncoes } from '../base/funcoes';
 import { anima } from '../base/movimento';
 import { pecas } from '../base/pecas';
 import { Base, FLUTUA, useBase, useTema } from '../base/tema';
+import { useBate } from '../base/toque';
 import { useTextos } from '../idiomas/i18n';
 import { Desenho, type Desenhavel } from '../interno/Desenho';
 import { Linhao } from '../interno/Linhao';
@@ -84,7 +85,12 @@ function Desliza<T extends RowActionsItem>({ item, actions, aberta, outra, onAbr
   useEffect(() => {
     x.set(anima(aberta ? vao : 0, A.calmo, quieto));
   }, [aberta, quieto, vao, x]);
+  const bate = useBate();
   const usou = () => aoUsar?.();
+  const trava = (sim: boolean) => {
+    bate('passo');
+    onAbre(sim);
+  };
   const gesto = usePanGesture({
     activeOffsetX: [-FOLGA, FOLGA],
     failOffsetY: [-FOLGA, FOLGA],
@@ -104,7 +110,7 @@ function Desliza<T extends RowActionsItem>({ item, actions, aberta, outra, onAbr
       'worklet';
       const abre = x.get() > vao * (aberta ? P.solta : P.puxa);
       x.set(anima(abre ? vao : 0, A.calmo, quieto));
-      if (abre !== aberta) scheduleOnRN(onAbre, abre);
+      if (abre !== aberta) scheduleOnRN(trava, abre);
     },
   });
   const anda = useAnimatedStyle(() => ({ transform: [{ translateX: LADO * x.get() }] }));
@@ -129,6 +135,7 @@ function Desliza<T extends RowActionsItem>({ item, actions, aberta, outra, onAbr
       <GestureDetector gesture={gesto}>
         <Animated.View collapsable={false} style={anda}>
           <Toque
+            papel="linha"
             aperta={A.aperta}
             raio={A.linhao.raio}
             {...paraOLeitor(actions, onFaz)}
@@ -188,11 +195,16 @@ function Segura<T extends RowActionsItem>({ item, actions, outra, onAbre, onFaz,
       setLugar({ x, y, largura, altura });
       onAbre(true);
     });
+  const bate = useBate();
+  const segurou = () => {
+    bate('escolhe');
+    abre();
+  };
   const apaga = useAnda(outra ? P.some : 1, A.padrao, quieto);
   const fraca = useAnimatedStyle(() => ({ opacity: apaga.get() }));
   return (
     <Animated.View style={fraca}>
-      <Toque ref={linha} aperta={A.aperta} raio={A.linhao.raio} {...paraOLeitor(actions, onFaz)} delayLongPress={P.segura} onLongPress={abre} onPress={() => (onToca ? onToca() : abre())}>
+      <Toque ref={linha} papel="linha" aperta={A.aperta} raio={A.linhao.raio} {...paraOLeitor(actions, onFaz)} delayLongPress={P.segura} onLongPress={segurou} onPress={() => (onToca ? onToca() : abre())}>
         {(apertada) => <Linhao icon={item.icon} title={item.title} detail={item.detail} apertada={apertada} />}
       </Toque>
     </Animated.View>
@@ -253,7 +265,7 @@ function Menu({ actions, nome, fechar, lugar, onSai, onSaiu }: PropsDoMenu) {
         <Base cor={FLUTUA}>
           <Relevo sombra="popover" fundo="overlay" raio={M.raio} style={StyleSheet.absoluteFill} />
           {actions.map((a) => (
-            <Toque key={a.id} aperta={A.aperta} raio={M.item.raio} accessibilityRole={PAPEL} onPress={() => sai(a)}>
+            <Toque key={a.id} papel="linha" aperta={A.aperta} raio={M.item.raio} accessibilityRole={PAPEL} onPress={() => sai(a)}>
               {(apertada) => (
                 <>
                   <Relevo outra="insetSm" quanto={apertada} raio={M.item.raio} style={StyleSheet.absoluteFill} />

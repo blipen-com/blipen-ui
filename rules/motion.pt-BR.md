@@ -15,6 +15,7 @@
 - Nada se mexe sem parar, fora o que ainda está acontecendo (carregando, ouvindo) e a água de um site (`WaterSurface`): devagar, só luz e sombra, parada quando ninguém vê e com `prefers-reduced-motion`.
 - Um movimento chamativo por componente. Com `prefers-reduced-motion`, só a mudança de estado.
 - **Apertar é afundar:** o botão troca a sombra de fora pela de dentro. O mostrador gira enquanto lê e fecha o círculo ao terminar.
+- **No celular, afundar também se sente na mão.** O botão é uma tecla: uma batida ao descer e outra, mais leve, ao subir. O que fica selecionado depois do toque bate uma vez só; linhas e abas, uma vez, de leve. Certo e erro usam as batidas do aparelho. Rolar a tela não bate, a pessoa pode desligar, e nada é dito só pela batida. Na web não há: o navegador do iPhone não deixa um botão vibrar sem mudar o que o leitor de tela diz dele.
 
 <!-- table:duration -->
 | Token | Tempo | Para que serve |

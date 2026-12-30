@@ -10,6 +10,7 @@ import { anima } from '../base/movimento';
 import { pecas } from '../base/pecas';
 import { useBase, useCorAnimada, useTema } from '../base/tema';
 import { tokens, type Tema } from '../base/tokens';
+import { useBate } from '../base/toque';
 import { useTextos } from '../idiomas/i18n';
 import { andou, avancaRoda, escalaDe, onde, prende, rodaChegou, rodaParada, type Roda } from '../interno/contasDaRoda';
 import { Relevo } from '../interno/Relevo';
@@ -70,6 +71,7 @@ export function ScrollSelect({ value, defaultValue, onChange, min = 0, max = 100
   const { quieto } = useTema();
   const { formatNumber } = useTextos();
   const { aoUsar } = useFuncoes();
+  const bate = useBate();
   const roda = P.tamanhos[size];
   const escala = escalaDe(min, max, step);
   const escreve = format ?? ((n: number) => formatNumber(n, escala.casas));
@@ -133,6 +135,7 @@ export function ScrollSelect({ value, defaultValue, onChange, min = 0, max = 100
     ritmo.set(comRitmo);
     if (novo === dito.current) return;
     dito.current = novo;
+    bate('passo');
     guarda(novo);
   };
 

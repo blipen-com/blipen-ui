@@ -8,6 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useFuncoes } from '../base/funcoes';
 import { pecas } from '../base/pecas';
 import { useCorAnimada, useTema } from '../base/tema';
+import { useBate } from '../base/toque';
 import { useTextos } from '../idiomas/i18n';
 import { limita } from '../interno/contasDosApps';
 import { Relevo, type Quanto } from '../interno/Relevo';
@@ -221,7 +222,12 @@ function Fila({ cards, i, escolhe, painel, largura }: PropsDoConjunto) {
     pos.set(quieto ? k : withSpring(k, MOLA));
     chega(k);
   };
+  const bate = useBate();
   const usou = () => aoUsar?.();
+  const soltou = (k: number) => {
+    if (k !== alvo.current) bate('passo');
+    chega(k);
+  };
   const passo = larga * F.passo * LADO;
   const gesto = usePanGesture({
     activeOffsetX: [-FOLGA, FOLGA],
@@ -245,7 +251,7 @@ function Fila({ cards, i, escolhe, painel, largura }: PropsDoConjunto) {
       const x = pos.get();
       const k = Math.min(fim, Math.max(0, v < -F.depressa ? Math.ceil(x) : v > F.depressa ? Math.floor(x) : Math.round(x)));
       pos.set(quieto ? k : withSpring(k, { ...MOLA, velocity: -velocityX / passo }));
-      scheduleOnRN(chega, k);
+      scheduleOnRN(soltou, k);
     },
   });
   return (
@@ -262,7 +268,7 @@ function Fila({ cards, i, escolhe, painel, largura }: PropsDoConjunto) {
       {fim > 0 ? (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={estilos.pontos}>
           {cards.map((c, k) => (
-            <Pressable key={c.id} accessible={false} onPress={() => vai(k)} style={estilos.alvoDoPonto}>
+            <Pressable key={c.id} accessible={false} onPress={() => (bate('escolhe'), vai(k))} style={estilos.alvoDoPonto}>
               <Ponto k={k} pos={pos} fim={fim} />
             </Pressable>
           ))}

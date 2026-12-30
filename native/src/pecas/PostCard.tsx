@@ -238,7 +238,7 @@ function Pilula({ rotulo, ligada = false, estado, lados = P.reage.lados, onClick
   const raio = P.reage.altura / 2;
   const fica = useAnda(ligada ? 1 : 0, A.rapido, quieto);
   return (
-    <Toque aperta={A.aperta} raio={raio} accessibilityLabel={rotulo} accessibilityRole={estado?.checked === undefined ? 'button' : 'togglebutton'} accessibilityState={estado} onPress={onClick} style={style}>
+    <Toque papel={estado ? 'escolha' : 'botao'} aperta={A.aperta} raio={raio} accessibilityLabel={rotulo} accessibilityRole={estado?.checked === undefined ? 'button' : 'togglebutton'} accessibilityState={estado} onPress={onClick} style={style}>
       {(apertada) => (
         <>
           <Relevo sombra="raisedSm" outra="insetSm" quanto={fica} raio={raio} style={StyleSheet.absoluteFill} />
@@ -444,6 +444,7 @@ function Arquivo({ f, onOpen }: { f: PostCardFile; onOpen?: (file: PostCardFile)
   const marca = (tipo === 'key' ? 'key' : `arquivo-${tipo}`) as NomeDoIcone;
   return (
     <Toque
+      papel="linha"
       aperta={A.aperta}
       raio={A.linhao.raio}
       accessibilityRole={f.href ? 'link' : 'button'}

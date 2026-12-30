@@ -11,6 +11,7 @@ import { anima } from '../base/movimento';
 import { pecas } from '../base/pecas';
 import { Base, FLUTUA, useCorAnimada, useTema } from '../base/tema';
 import { tokens } from '../base/tokens';
+import { useBate } from '../base/toque';
 import { caminho } from '../base/traco';
 import { useTextos } from '../idiomas/i18n';
 import { duracao, escreveHora } from '../interno/contasDoDia';
@@ -128,6 +129,7 @@ type Medida = {
 /** As duas pontas e o gesto. `regua` prende a faixa entre as pontas da régua. */
 function useFaixa({ a, n, regua = false, step, min, max, muda, disabled }: Pick<Miolo, 'a' | 'n' | 'step' | 'min' | 'max' | 'muda' | 'disabled'> & { regua?: boolean }, { onde, falta, raio, vale }: Medida, foraDele?: { centro: number; de: number; ate: number }) {
   const { aoUsar } = useFuncoes();
+  const bate = useBate();
   const [pega, setPega] = useState<Pega | null>(null);
   const g = useRef<{ q: Pega; a: number; n: number; x: number; soma: number } | null>(null);
   const poe = (q: Pega, de: { a: number; n: number }, quanto: number) => {
@@ -146,6 +148,7 @@ function useFaixa({ a, n, regua = false, step, min, max, muda, disabled }: Pick<
       if (regua) d = limita(d, -x, DIA - x - y);
       x += d;
     }
+    if (x !== a || y !== n) bate('passo');
     muda(x, y);
   };
   const desce = (px: number, py: number) => {

@@ -8,6 +8,7 @@ import { useFuncoes } from '../base/funcoes';
 import { anima } from '../base/movimento';
 import { pecas } from '../base/pecas';
 import { useTema } from '../base/tema';
+import { useBate } from '../base/toque';
 import { useTextos } from '../idiomas/i18n';
 import { Desenho, type Desenhavel } from '../interno/Desenho';
 import { CamadaDoEstado, Gaveta, gavetaDaPeca } from '../interno/Gaveta';
@@ -24,6 +25,8 @@ const P = pecas.HoldButton;
 const D = P.disco;
 const T = pecas.traco;
 const LADO = I18nManager.isRTL ? -1 : 1;
+/** Segurando, a mão sente cada oitavo do caminho, cada vez mais forte. */
+const OITAVOS = 8;
 /** A linha e a folga em volta dela. */
 const ALTURA_DA_LINHA = pecas.Reta.grosso + 2 * P.linha.borda;
 const MEDIDAS = { ...gavetaDaPeca, raio: P.raio };
@@ -57,6 +60,7 @@ export function HoldButton({ children, icon = 'send', onConfirm, duration = P.du
   const { cor, quieto } = useTema();
   const { t } = useTextos();
   const { aoUsar } = useFuncoes();
+  const bate = useBate();
   const [fase, setFase] = useState<'livre' | 'segura' | 'faz' | 'feito'>('livre');
   const [erro, setErro] = useState<string | null>(null);
   const [dica, setDica] = useState(false);
@@ -77,6 +81,8 @@ export function HoldButton({ children, icon = 'send', onConfirm, duration = P.du
   // pouco: se a tela travar, o tempo não chega sozinho ao fim.
   const dura = Math.max(P.menor, duration);
   const confirma = useRef<() => unknown>(() => {});
+  /** Em que oitavo do caminho a mão já sentiu. */
+  const oitavo = useSharedValue(0);
   const chegou = useCallback(() => void confirma.current(), []);
   const passo = useCallback(
     ({ timeSincePreviousFrame }: FrameInfo) => {
@@ -89,12 +95,16 @@ export function HoldButton({ children, icon = 'send', onConfirm, duration = P.du
       }
       const novo = Math.min(1, v.get() + dt / dura);
       v.set(novo);
+      if (Math.floor(novo * OITAVOS) !== oitavo.get()) {
+        oitavo.set(Math.floor(novo * OITAVOS));
+        if (novo < 1) scheduleOnRN(bate, 'segura', novo);
+      }
       if (novo < 1) return;
       segura.set(false);
       pode.set(false);
       scheduleOnRN(chegou);
     },
-    [brilho, chegou, dura, onda, pode, quieto, segura, v],
+    [bate, brilho, chegou, dura, oitavo, onda, pode, quieto, segura, v],
   );
   const quadro = useFrameCallback(passo, false);
 
@@ -113,10 +123,12 @@ export function HoldButton({ children, icon = 'send', onConfirm, duration = P.du
     setFase('faz');
     try {
       await onConfirm();
+      bate('certo');
       // Fica ocupado: o que foi confirmado não se confirma de novo.
       if (e.vivo) setFase('feito');
     } catch (falha) {
       e.ocupado = false;
+      bate('erro');
       if (!e.vivo) return;
       setErro((typeof errorText === 'function' ? errorText(falha) : errorText) ?? t('aui.ask.failed'));
       setFase('livre');
@@ -137,6 +149,7 @@ export function HoldButton({ children, icon = 'send', onConfirm, duration = P.du
     const e = m.current;
     if (disabled || e.ocupado || e.preso) return;
     aoUsar?.();
+    bate('afundaFirme');
     e.preso = true;
     e.desde = Date.now();
     esquece();
@@ -196,6 +209,7 @@ export function HoldButton({ children, icon = 'send', onConfirm, duration = P.du
     if (disabled || e.ocupado || e.preso) return;
     aoUsar?.();
     if (!pede) {
+      bate('escolhe');
       e.pediu = Date.now();
       setErro(null);
       setPede(true);

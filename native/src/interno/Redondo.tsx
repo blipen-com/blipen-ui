@@ -4,6 +4,7 @@ import { useDerivedValue } from 'react-native-reanimated';
 
 import { pecas } from '../base/pecas';
 import { useTema } from '../base/tema';
+import type { Papel } from '../base/toque';
 import { Relevo, type Sombra } from './Relevo';
 import { Toque } from './Toque';
 import { useAnda } from './useAnda';
@@ -21,6 +22,7 @@ type Props = {
   /** Para um botão que liga e desliga. */
   ligado?: boolean;
   estado?: AccessibilityState;
+  papel?: Papel;
   disabled?: boolean;
   onClick?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -28,11 +30,12 @@ type Props = {
 };
 
 /** O botão redondo das peças de app, só com o ícone. */
-export function Redondo({ rotulo, tamanho = P.redondo.tamanho, sombra = 'raisedSm', funda = 'inset', afundado = false, ligado, estado, disabled = false, onClick, style, children }: Props) {
+export function Redondo({ rotulo, tamanho = P.redondo.tamanho, sombra = 'raisedSm', funda = 'inset', afundado = false, ligado, estado, papel, disabled = false, onClick, style, children }: Props) {
   const { quieto } = useTema();
   const preso = useAnda(afundado ? 1 : 0, P.aperta, quieto);
   return (
     <Toque
+      papel={papel}
       aperta={P.aperta}
       raio={tamanho / 2}
       disabled={disabled}

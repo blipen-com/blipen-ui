@@ -32,7 +32,7 @@ export function NavItem({ icon, label, children, count, current = false, onClick
   const conta = typeof count === 'number' ? formatNumber(count) : count;
   const linhas = maior ? undefined : 1;
   return (
-    <Toque aperta={P.aperta} raio={P.altura / 2} accessibilityLabel={conta ? `${nome}, ${conta}` : nome} accessibilityState={{ selected: current }} onPress={onClick} style={style}>
+    <Toque papel="linha" aperta={P.aperta} raio={P.altura / 2} accessibilityLabel={conta ? `${nome}, ${conta}` : nome} accessibilityState={{ selected: current }} onPress={onClick} style={style}>
       {(apertada) => (
         <Relevo sombra={current ? 'insetSm' : 'raisedSm'} outra="insetSm" quanto={apertada} raio={P.altura / 2} style={[estilos.linha, maior && estilos.quebra]}>
           {icon ? <Icon name={icon} color={current ? 'accent' : 'ink'} /> : null}

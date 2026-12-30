@@ -1,0 +1,151 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+const mockBatidas: string[] = [];
+const mockPrepara = jest.fn();
+jest.mock('expo', () => ({
+  ...jest.requireActual('expo'),
+  requireOptionalNativeModule: (nome: string) =>
+    nome === 'BlipenToque' ? { toca: (qual: string) => void mockBatidas.push(qual), prepara: () => mockPrepara() } : null,
+}));
+
+const { ActionButton, BlipenUI, Button, Checkbox, HoldButton, IconButton, NavItem, PersonPicker, SegmentedControl, Switch, TabBar, TabItem } =
+  require('../../index') as typeof import('../../index');
+
+const TELA = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, bottom: 0, left: 0, right: 0 } };
+const poe = (peca: ReactNode, retornoTatil?: boolean) =>
+  render(
+    <SafeAreaProvider initialMetrics={TELA}>
+      <BlipenUI locale="pt-BR" preferencia="light" retornoTatil={retornoTatil}>
+        {peca}
+      </BlipenUI>
+    </SafeAreaProvider>,
+  );
+const espera = (ms: number) => act(async () => void jest.advanceTimersByTime(ms));
+const dedo = (pageX: number, pageY: number) => ({ nativeEvent: { pageX, pageY } });
+type Alvo = ReturnType<typeof screen.getByRole>;
+/** O dedo desce, fica `ms` e solta em cima da peça. */
+async function aperta(alvo: Alvo, ms = 90) {
+  await fireEvent(alvo, 'touchStart', dedo(10, 10));
+  await fireEvent(alvo, 'pressIn');
+  await espera(ms);
+  await fireEvent.press(alvo);
+  await fireEvent(alvo, 'pressOut');
+}
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  mockBatidas.length = 0;
+  mockPrepara.mockClear();
+});
+afterEach(() => jest.useRealTimers());
+
+describe('retorno tátil', () => {
+  it('o botão é uma tecla: bate ao descer e ao subir', async () => {
+    await poe(<Button variant="secondary">Cancelar</Button>);
+    const botao = screen.getByRole('button');
+    await fireEvent(botao, 'pressIn');
+    expect(mockPrepara).toHaveBeenCalledTimes(1);
+    expect(mockBatidas).toEqual([]);
+    await espera(40);
+    expect(mockBatidas).toEqual(['afunda']);
+    await espera(60);
+    await fireEvent.press(botao);
+    await fireEvent(botao, 'pressOut');
+    expect(mockBatidas).toEqual(['afunda', 'sobe']);
+  });
+
+  it.each([['primary'], ['destructive']] as const)('%s desce com firmeza', async (variant) => {
+    await poe(<Button variant={variant}>Salvar</Button>);
+    await aperta(screen.getByRole('button'));
+    expect(mockBatidas).toEqual(['afundaFirme', 'sobe']);
+  });
+
+  it('o que fica selecionado bate uma vez só', async () => {
+    const pecas: [ReactNode, Parameters<typeof screen.getByRole>][] = [
+      [<Button key="b" aria-pressed={false}>Fixar</Button>, ['togglebutton']],
+      [<IconButton key="i" icon="star" label="Favorito" pressed={false} />, ['togglebutton']],
+      [<Switch key="s" label="Avisos" />, ['switch']],
+      [<Checkbox key="c" label="Aceito" />, ['checkbox']],
+      [<SegmentedControl key="g" aria-label="Período" options={[{ value: 'dia' }, { value: 'mes' }]} defaultValue="dia" />, ['radio', { name: 'mes' }]],
+      [<PersonPicker key="p" people={[{ id: 'a', name: 'Ana' }, { id: 'b', name: 'Bia' }]} />, ['radio', { name: 'Bia' }]],
+      [<ActionButton key="a" onAction={() => {}}>Adicionar</ActionButton>, ['button']],
+    ];
+    for (const [peca, busca] of pecas) {
+      mockBatidas.length = 0;
+      const { unmount } = await poe(peca);
+      await aperta(screen.getByRole(...busca));
+      expect([busca[0], mockBatidas]).toEqual([busca[0], ['escolhe']]);
+      await unmount();
+    }
+  });
+
+  it('linha e aba batem uma vez, de leve, ao soltar', async () => {
+    await poe(<NavItem icon="key">Senhas</NavItem>);
+    await aperta(screen.getByRole('button'));
+    expect(mockBatidas).toEqual(['linha']);
+    await screen.unmount();
+    mockBatidas.length = 0;
+    await poe(<TabBar><TabItem icon="key" label="Cofre" /><TabItem icon="star" label="Favoritos" /></TabBar>);
+    await fireEvent.press(screen.getByRole('tab', { name: 'Favoritos' }));
+    expect(mockBatidas).toEqual(['linha']);
+  });
+
+  it('rolar a tela com o dedo em um botão não bate', async () => {
+    await poe(<Button>Salvar</Button>);
+    const botao = screen.getByRole('button');
+    await fireEvent(botao, 'touchStart', dedo(10, 100));
+    await fireEvent(botao, 'pressIn');
+    await espera(20);
+    await fireEvent(botao, 'touchMove', dedo(10, 92));
+    await espera(110);
+    await fireEvent(botao, 'pressOut');
+    expect(mockBatidas).toEqual([]);
+  });
+
+  it('um toque curto demais bate uma vez, e não duas juntas', async () => {
+    await poe(<Button>Salvar</Button>);
+    await aperta(screen.getByRole('button'), 10);
+    expect(mockBatidas).toEqual(['afundaFirme']);
+  });
+
+  it('o leitor de tela aciona sem o dedo e também bate', async () => {
+    await poe(<Button>Salvar</Button>);
+    await fireEvent.press(screen.getByRole('button'));
+    expect(mockBatidas).toEqual(['afundaFirme']);
+  });
+
+  it('desligado ou ocupado, nada bate', async () => {
+    await poe(<Button disabled>Salvar</Button>);
+    await aperta(screen.getByRole('button'));
+    await screen.unmount();
+    await poe(<Button loading>Salvar</Button>);
+    await aperta(screen.getByRole('button'));
+    expect(mockBatidas).toEqual([]);
+  });
+
+  it('a ação que falha dá a batida do erro', async () => {
+    await poe(<ActionButton onAction={() => Promise.reject(new Error('rede'))}>Adicionar</ActionButton>);
+    await aperta(screen.getByRole('button'));
+    await espera(0);
+    expect(mockBatidas).toEqual(['escolhe', 'erro']);
+  });
+
+  it('segurar até o fim: cresce no caminho e termina com o certo', async () => {
+    const { gestos } = require('react-native-gesture-handler') as { gestos: { pan: { onBegin: () => void } } };
+    const { quadros } = require('react-native-reanimated') as { quadros: { passa: (ms: number) => void } };
+    await poe(<HoldButton duration={800} onConfirm={() => {}}>Segurar para enviar</HoldButton>);
+    await act(async () => gestos.pan.onBegin());
+    for (let i = 0; i < 60; i++) await act(async () => quadros.passa(20));
+    expect(mockBatidas).toEqual(['afundaFirme', ...Array(7).fill('segura'), 'certo']);
+  });
+
+  it('`retornoTatil={false}` desliga tudo', async () => {
+    await poe(<><Button>Salvar</Button><Switch label="Avisos" /></>, false);
+    await aperta(screen.getByRole('button'));
+    await aperta(screen.getByRole('switch'));
+    expect(mockBatidas).toEqual([]);
+    expect(mockPrepara).not.toHaveBeenCalled();
+  });
+});

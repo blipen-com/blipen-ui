@@ -148,7 +148,8 @@ function Acao({ rotulo, nome = rotulo, icone, grande = false, tom = 'ink', ligad
   const risco = useAnimatedStyle(() => ({ transform: [{ rotate: '-45deg' }, { scaleY: risca.get() }] }));
   return (
     <Animated.View style={[estilos.acao, fraca]}>
-      <Redondo rotulo={nome} tamanho={M.tamanho} sombra="card" afundado={afundado || ligado === true} ligado={ligado} onClick={onClick}>
+      {/* Todos ficam afundados depois do toque. */}
+      <Redondo papel="escolha" rotulo={nome} tamanho={M.tamanho} sombra="card" afundado={afundado || ligado === true} ligado={ligado} onClick={onClick}>
         <IconeQueTroca name={icone} size={M.icone} color={cor} filled={grande} />
         {/* O microfone calado leva um risco. */}
         <Animated.View pointerEvents="none" style={[estilos.risco, useCorAnimada(cor, 'backgroundColor'), risco]} />

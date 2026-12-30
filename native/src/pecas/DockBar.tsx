@@ -129,6 +129,7 @@ export function DockBar({ items, value, defaultValue, onChange, actions = [], la
                 {actions.map((x, i) => (
                   <Opcao key={x.id} i={i} aberto={aberto} onLayout={opcoes.mede(x.id)}>
                     <Toque
+                      papel="linha"
                       aperta={A.aperta}
                       raio={P.item.raio}
                       afasta={-pecas.foco.grosso}

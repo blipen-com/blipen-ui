@@ -147,11 +147,38 @@ const funcoes = { copiar, aoUsar }; // fora do componente, ou com useMemo
 | `copiar(texto)` | O botão de copiar do `TextField` e o de copiar o link do `PostCard`. O app decide como copiar e por quanto tempo | O botão não aparece |
 | `aoUsar()` | Avisa a cada toque, letra ou arrasto. Serve a quem conta o tempo parado | Nada |
 
+### Retorno tátil
+
+As peças respondem na mão. O botão é uma tecla: uma batida firme ao afundar e outra, leve, ao subir. O que fica selecionado
+depois do toque bate **uma vez só**.
+
+| Quem | O que se sente |
+|---|---|
+| `Button`, `IconButton` e os botões de dentro das peças | Uma batida ao afundar, outra ao subir. O principal e o que apaga são mais firmes |
+| O que fica selecionado: `Switch`, `Checkbox`, `ThemeSwitch`, `SegmentedControl`, `Select`, `Calendar`, `PersonPicker`, `WalletCard`, `FlowChart`, `ShareChart`, `ActionButton`, os botões da `CallPanel`, o de curtir e o de comentários do `PostCard`, e `Button` com `aria-pressed` ou `IconButton` com `pressed` | Uma batida, quando o toque vale |
+| `NavItem`, `TabItem`, linhas e menus | Uma batida leve, ao soltar |
+| Arrastar de um passo a outro: `ScrollSelect`, `TimeRange`, `ReorderList`, `RowActions`, `WalletCard`, `FlowChart` e `SegmentedControl` | Uma batida pequena a cada passo |
+| `HoldButton` | Cresce enquanto se segura, e no fim diz se deu certo |
+| Uma ação que falhou, em `ActionButton` e `HoldButton` | A batida de erro do aparelho |
+
+Rolar a tela com o dedo em cima de um botão não bate, e uma peça desligada ou ocupada também não. O `ColorPicker` não bate,
+porque a cor muda sem passos.
+
+São os padrões do iPhone e do Android: não pedem permissão e se calam sozinhos quando a pessoa desliga a vibração do toque no
+aparelho. No Android, a força é a do sistema. Para dar a escolha também no app:
+
+```tsx
+<BlipenUI retornoTatil={ligado}>
+```
+
+O simulador do iPhone não vibra: confira em um aparelho.
+
 ### Os módulos nativos
 
 | Módulo | O que faz | Sem ele |
 |---|---|---|
 | `blipen-relevo` | Desenha o relevo de uma linha uma vez e usa a mesma imagem nas outras. É o que deixa uma lista longa rolar lisa, com `RelevoParado` | A sombra é a comum, mais lenta em listas longas |
+| `blipen-toque` | O retorno tátil | Nada vibra |
 | `blipen-troca-tema` | O círculo da troca de tema. A imagem da tela fica só na memória | Os dois temas se fundem |
 
 ## O que muda em relação à versão React

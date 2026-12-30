@@ -6,6 +6,7 @@ import { useFuncoes } from '../base/funcoes';
 import { anima, type Movimento } from '../base/movimento';
 import { pecas } from '../base/pecas';
 import { useTema } from '../base/tema';
+import { useBate } from '../base/toque';
 import { useTextos } from '../idiomas/i18n';
 import { agora, data, grade, paraNumero, paraTexto, somaMes } from '../interno/contasDoCalendario';
 import { Relevo } from '../interno/Relevo';
@@ -290,14 +291,16 @@ function Dias({ rumo, mes, grade: g, escolhido, hoje, porDia, nomeDoDia, altura,
   const sobe = useAnda(mes ? 0 : -g.linha * L, P.anda, quieto);
   const lugar = useAnimatedStyle(() => ({ transform: [{ translateY: sobe.get() }] }));
   const { aoUsar } = useFuncoes();
+  const bate = useBate();
   // Sempre a mesma função: ao escolher outro dia, só são refeitos o que era e o que passou a ser o escolhido.
   const tocou = useRef<(n: number) => void>(aoEscolher);
   useEffect(() => {
     tocou.current = (n) => {
       aoUsar?.();
+      bate('escolhe');
       aoEscolher(n);
     };
-  }, [aoEscolher, aoUsar]);
+  }, [aoEscolher, aoUsar, bate]);
   const toca = useCallback((n: number) => tocou.current(n), []);
   return (
     <Entra mexe={rumo !== 0} movimento={P.mes} de={P.mes.de * rumo}>

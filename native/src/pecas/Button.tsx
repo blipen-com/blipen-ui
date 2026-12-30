@@ -55,6 +55,7 @@ export function Button({ children, variant = 'primary', size = 'md', icon, iconR
     qual === 'blipen' ? <BlipenMark size={14} /> : typeof qual === 'string' ? <Icon name={qual as NomeDoIcone} size={M.icone} color={icone} /> : qual;
   return (
     <Toque
+      papel={loading ? 'nenhum' : ligado !== undefined ? 'escolha' : variant === 'primary' || variant === 'destructive' ? 'firme' : 'botao'}
       aperta={P.aperta}
       raio={raio}
       disabled={disabled}

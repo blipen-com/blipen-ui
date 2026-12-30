@@ -34,6 +34,7 @@ export function IconButton({ ref, icon, label, variant = 'ghost', size = 'md', p
   return (
     <Toque
       ref={ref}
+      papel={pressed !== undefined ? 'escolha' : variant === 'primary' ? 'firme' : 'botao'}
       aperta={pecas.Button.aperta}
       raio={P.tamanho / 2}
       hitSlop={alcance}

@@ -7,6 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { anima } from '../base/movimento';
 import { pecas } from '../base/pecas';
 import { useTema } from '../base/tema';
+import { useBate } from '../base/toque';
 import { Conteudo, paraOLeitor, type PropsDasOpcoes } from './opcoes';
 import { Relevo } from './Relevo';
 import { Toque } from './Toque';
@@ -72,6 +73,7 @@ export function Trilho({ nome, opcoes, valor, aoEscolher, abas, desligado, forma
   // A peça pode ser arrastada de uma opção a outra. Quando a fileira rola, o dedo rola.
   const pressa = useSharedValue(0);
   const agarrou = useRef(false);
+  const bate = useBate();
   const naPosicao = useCallback((px: number) => opcoes.find((o) => {
     const c = caixas[String(o.value)];
     return c !== undefined && px >= c.x && px < c.x + c.largura;
@@ -82,8 +84,10 @@ export function Trilho({ nome, opcoes, valor, aoEscolher, abas, desligado, forma
   }, [naPosicao, pressa, quieto, valor]);
   const leva = useCallback((px: number) => {
     const o = naPosicao(px);
-    if (agarrou.current && o && !o.disabled && o.value !== valor) aoEscolher(o.value);
-  }, [aoEscolher, naPosicao, valor]);
+    if (!agarrou.current || !o || o.disabled || o.value === valor) return;
+    bate('passo');
+    aoEscolher(o.value);
+  }, [aoEscolher, bate, naPosicao, valor]);
   const larga = useCallback(() => {
     agarrou.current = false;
     pressa.set(anima(0, pecas.Button.aperta, quieto));

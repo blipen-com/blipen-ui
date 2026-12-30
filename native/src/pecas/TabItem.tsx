@@ -8,6 +8,7 @@ import type { NomeDoIcone } from '../base/icones';
 import { anima, animaDepois } from '../base/movimento';
 import { pecas } from '../base/pecas';
 import { useTema } from '../base/tema';
+import { useBate } from '../base/toque';
 import { useParada } from '../interno/Paginas';
 import { Relevo } from '../interno/Relevo';
 import { LetraFixa, Texto } from '../interno/Texto';
@@ -74,6 +75,7 @@ const conta = (badge: TabItemProps['badge']) => (badge === undefined || badge ==
 /** Com a letra grande, os nomes não crescem: segurar uma aba mostra o ícone e o nome dela em tamanho grande. Soltar a abre. */
 export function useAbaSegurada(quantas: number, abre: (aba: number) => void) {
   const { aoUsar } = useFuncoes();
+  const bate = useBate();
   const grande = useWindowDimensions().fontScale > 1;
   const [vista, setVista] = useState<number | null>(null);
   const segura = useRef<{ x: number; y: number; espera: ReturnType<typeof setTimeout>; aba: number | null; viu: boolean } | null>(null);
@@ -120,7 +122,9 @@ export function useAbaSegurada(quantas: number, abre: (aba: number) => void) {
   const solta = () => {
     const s = segura.current;
     larga();
-    if (s?.viu && s.aba !== null) abre(s.aba);
+    if (!s?.viu || s.aba === null) return;
+    bate('linha');
+    abre(s.aba);
   };
   const segurou = useCallback(() => viuAgora.current, []);
   return { barra, segurou, vista, onTouchStart: pega, onTouchMove: anda, onTouchEnd: solta, onTouchCancel: larga };
@@ -177,6 +181,7 @@ export function TabBar({ children }: TabBarProps) {
 export function TabItem({ icon, label, current = false, badge, onClick }: TabItemProps) {
   const { cor: cores } = useTema();
   const barra = use(DentroDaBarra);
+  const bate = useBate();
   const inteira = useSharedValue(0);
   const recuada = barra?.recuada ?? inteira;
   const [foco, setFoco] = useState(false);
@@ -190,7 +195,11 @@ export function TabItem({ icon, label, current = false, badge, onClick }: TabIte
       accessibilityState={{ selected: current }}
       accessibilityLabel={selo === undefined ? label : `${label}, ${selo}`}
       // Segurou para ver o nome grande: quem abre é o soltar da barra.
-      onPress={() => (barra?.segurou() ? undefined : onClick?.())}
+      onPress={() => {
+        if (barra?.segurou()) return;
+        bate('linha');
+        onClick?.();
+      }}
       onFocus={() => setFoco(true)}
       onBlur={() => setFoco(false)}
       style={[estilos.umaAba, foco && { outlineWidth: pecas.foco.grosso, outlineStyle: 'solid', outlineColor: cores.focus, outlineOffset: -pecas.foco.grosso }]}

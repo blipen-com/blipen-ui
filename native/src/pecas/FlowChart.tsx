@@ -9,6 +9,7 @@ import { useFuncoes } from '../base/funcoes';
 import { pecas } from '../base/pecas';
 import { useCorAnimada, useTema } from '../base/tema';
 import { tokens, type NomeDaCor } from '../base/tokens';
+import { useBate } from '../base/toque';
 import { useTextos } from '../idiomas/i18n';
 import { escreveNumero, limita, mistura, tinha } from '../interno/contasDosApps';
 import { frase } from '../interno/frase';
@@ -147,6 +148,7 @@ function Saldo({ x, format }: { x: FlowChartPeriod; format: (n: number) => strin
 function Colunas({ periods, i, escolhe, format, espelho }: Miolo & { espelho: boolean }) {
   const { t } = useTextos();
   const { aoUsar } = useFuncoes();
+  const bate = useBate();
   const [largura, setLargura] = useState(0);
   const { lugares, mede } = useLugares();
   const n = periods.length;
@@ -154,7 +156,10 @@ function Colunas({ periods, i, escolhe, format, espelho }: Miolo & { espelho: bo
   const passa = (x: number) => {
     aoUsar?.();
     const daqui = I18nManager.isRTL ? largura - x : x;
-    if (largura) escolhe(limita(Math.floor((daqui / largura) * n), 0, n - 1));
+    if (!largura) return;
+    const k = limita(Math.floor((daqui / largura) * n), 0, n - 1);
+    if (k !== i) bate('passo');
+    escolhe(k);
   };
   const gesto = usePanGesture({
     activeOffsetX: [-FOLGA, FOLGA],

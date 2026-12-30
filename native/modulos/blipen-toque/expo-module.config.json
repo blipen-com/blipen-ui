@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["ToqueModule"] },
+  "android": { "modules": ["com.blipen.ui.toque.ToqueModule"] }
+}
