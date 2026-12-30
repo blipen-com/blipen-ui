@@ -601,8 +601,8 @@ pecas.IconButton = {
     },
     legenda: { ...daLetra('.ob-roda__poco small'), largura: parte('.ob-roda__poco small', 'max-width') },
     limite: { ...daLetra('.ob-roda__ponta'), cima: parte('.ob-roda__ponta', 'top'), lado: arredonda(0.5 - parseFloat(v('.ob-roda__ponta', 'left')) / 100) },
-    // De onde o toque vale: nos riscos ele leva a marca até ali; perto do meio, o ângulo salta e não conta.
-    toque: { riscos: acha(RODA, /salta: ([\d.]+)/, 'o toque nos riscos')[0], meio: acha(GIRO, /if \(p\.d < ([\d.]+)\)/, 'o meio da roda')[0], sobra: arredonda(1 / acha(GIRO, /-1 \/ (\d+), 4 \/ 3\)/, 'a sobra do giro')[0]) },
+    // Perto do meio, o ângulo salta e não conta. O toque só vale no botão, que vai até `borda`.
+    toque: { meio: acha(GIRO, /if \(p\.d < ([\d.]+)\)/, 'o meio da roda')[0], sobra: arredonda(1 / acha(GIRO, /-1 \/ (\d+), 4 \/ 3\)/, 'a sobra do giro')[0]) },
     desligado: Number(v('.ob-roda__campo:disabled + .ob-roda__disco', 'opacity')),
   };
 }

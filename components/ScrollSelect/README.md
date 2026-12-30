@@ -4,8 +4,9 @@ Um valor que se escolhe girando: um botão serrilhado, riscos em volta e o núme
 
 Você fornece o nome do que se ajusta, em uma ou duas palavras, e os limites.
 
-- **Quatro jeitos de mudar:** arrastar em volta do botão, de qualquer ponto, sem salto; tocar num risco, e a marca vai até ele; rolar com o ponteiro em cima, para cima aumenta; as setas, Page Up, Page Down, Home e End.
-- **Rolar não prende a página:** uma rolagem que começou fora da peça continua sendo da página, e no fim da escala a próxima volta a rolar a página.
+- **Três jeitos de mudar:** arrastar o botão, de qualquer ponto dele, sem salto; rolar com o ponteiro em cima do botão, para cima aumenta; as setas, Page Up, Page Down, Home e End.
+- **Só o botão recebe o gesto.** Os riscos em volta mostram o valor: tocar, arrastar ou rolar neles não muda nada, e o gesto é da página. Um arrasto que começou no botão continua valendo se o dedo sair dele.
+- **Rolar não prende a página:** uma rolagem que começou fora do botão continua sendo da página, e no fim da escala a próxima volta a rolar a página.
 - **Riscos:** 51, em 270 graus. À frente da marca são sulcos; atrás dela, sobem. O da marca é `color-primary`.
 - **Rastro:** ao girar, os riscos por onde a marca passou ficam laranja e apagam em cerca de 0,2 segundo. Parado, só um fica aceso.
 - **Mudou por fora** (outra propriedade, voltar ao começo): a marca e o número correm até o valor novo.

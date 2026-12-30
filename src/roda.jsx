@@ -1,5 +1,6 @@
 // ScrollSelect: um valor que se escolhe girando. Peça da Blipen UI, escrita aqui; não vem de item affectUI.
-// O gesto (arrastar, tocar, rolar, teclado) está em giro.js; aqui fica só o desenho: a marca, o número e o rastro dos riscos.
+// O gesto (arrastar, rolar, teclado) está em giro.js, e quem o recebe é o botão serrilhado (css), não os riscos em volta.
+// Aqui fica só o desenho: a marca, o número e o rastro dos riscos.
 import { useRef, useState } from "react";
 import { ARCO, COMECO, junta, useGiro } from "./giro.js";
 import { useLocale } from "./i18n.jsx";
@@ -18,12 +19,12 @@ const serrilha = (() => {
   return "M" + ponto(91, 0) + Array.from({ length: n }, (_, k) => "Q" + ponto(107, k + 0.5) + " " + ponto(91, k + 1)).join("") + "Z";
 })();
 
-/** Um valor entre `min` e `max` que se escolhe girando: arrastar, rolar por cima, tocar num risco ou usar as setas. */
+/** Um valor entre `min` e `max` que se escolhe girando o botão: arrastar, rolar por cima ou usar as setas. */
 export function ScrollSelect({
   value, defaultValue, onChange, min = 0, max = 100, step = 1, label, format, size = "md", disabled = false, name, id, className, style, ref, ...resto
 }) {
   useLocale();
-  const g = useGiro({ value, defaultValue, onChange, min, max, step, format, salta: 0.78 }), { inicio, disco, pontas, atual } = g;
+  const g = useGiro({ value, defaultValue, onChange, min, max, step, format }), { inicio, disco, pontas, atual } = g;
   const marcado = Math.round(inicio.pos * (RISCOS - 1)), numero = useRef(null);
   const [m] = useState(() => ({ indice: marcado, calor: Array.from({ length: RISCOS }, (_, i) => +(i === marcado)) }));
   g.desenha = (ms) => {

@@ -1133,9 +1133,11 @@
 .ob-roda { --roda: 280px; position: relative; flex: none; width: var(--roda); height: var(--roda); color: var(--color-ink); isolation: isolate; }
 .ob-roda[data-size="sm"] { --roda: 208px; }
 .ob-roda__campo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
-.ob-roda__disco { position: absolute; inset: 0; border-radius: 999px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.ob-roda__disco { position: absolute; inset: 0; border-radius: 999px; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .ob-roda__disco[data-pega] { cursor: grabbing; }
-.ob-roda__disco * { pointer-events: none; }
+.ob-roda :is(.ob-roda__disco, .ob-roda__disco *) { pointer-events: none; }
+/* só o botão recebe o gesto: nos riscos em volta, o dedo e a roda do mouse são da página */
+.ob-roda .ob-roda__disco .ob-roda__borda { pointer-events: auto; touch-action: none; }
 .ob-roda :is(.ob-roda__sulco, .ob-roda__borda, .ob-roda__aro, .ob-roda__poco) { position: absolute; inset: calc(var(--roda) * var(--folga)); border-radius: 999px; }
 /* Riscos: sulco à frente da marca, relevo atrás dela, laranja onde ela está. --lx e --ly dizem, dentro do risco girado, onde fica "embaixo à direita". */
 .ob-roda__risco { --w: calc(var(--roda) * 0.027); --h: calc(var(--roda) * 0.064); position: absolute; top: 50%; left: 50%; width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); border-radius: 999px; transform: rotate(var(--a)) translateY(calc(var(--roda) * -0.462)); box-shadow: inset calc(var(--lx) * 1px) calc(var(--ly) * 1px) 2px var(--color-relief-shade), inset calc(var(--lx) * -1px) calc(var(--ly) * -1px) 2px var(--color-relief-light); }

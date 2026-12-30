@@ -13,7 +13,7 @@ const casas = (n) => {
   const [m, e = 0] = String(n).split("e");
   return prende((m.split(".")[1] ?? "").length - e, 0, 12);
 };
-export function useGiro({ value, defaultValue, onChange, min, max, step, format, salta, folga = 0, recolhido = false }) {
+export function useGiro({ value, defaultValue, onChange, min, max, step, format, salta = Infinity, folga = 0, recolhido = false }) {
   const vao = max - min > 0 ? max - min : 0, passo = step > 0 ? step : 1, digitos = Math.max(casas(passo), casas(min));
   const ultimo = Math.floor(vao / passo + 1e-9);
   const ajusta = (v) => +(min + prende(Math.round((v - min) / passo) || 0, 0, ultimo) * passo).toFixed(digitos);

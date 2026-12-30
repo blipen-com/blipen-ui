@@ -235,7 +235,7 @@ O simulador do iPhone não vibra: confira em um aparelho.
 | `ReorderList` | Arrasta-se pela alça. No leitor de tela, ela sobe e desce a linha, um lugar por vez |
 | `RowActions` | Deslizar é com o dedo. No leitor de tela, as ações ficam no menu de ações da linha |
 | `ScrollRuler` | Não há `target`: `useScrollRuler()` liga a lista à régua. Ponha `{...regua.list}` na lista (`FlatList`, `FlashList` ou `ScrollView`), `link={regua}` na régua e, em `onScrollTo`, a rolagem na hora. Se a tela já usa um desses avisos, chame o de `regua.list` dentro do seu. A régua não tem altura própria: dê `top` e `bottom`, ou uma altura. Com o leitor de tela, cada passo é um risco |
-| `ScrollSelect` | Gira só com o dedo ou pelo leitor de tela, um passo por vez: não há roda do mouse nem setas. O dedo que começa dentro do círculo não rola a tela. A sombra da borda serrilhada é a de um círculo. Não há `name`, `id` nem `ref` |
+| `ScrollSelect` | Gira só com o dedo ou pelo leitor de tela, um passo por vez: não há roda do mouse nem setas. Só o botão serrilhado recebe o dedo, e o que começa nele não rola a tela; nos riscos em volta, ela rola. A sombra da borda serrilhada é a de um círculo. Não há `name`, `id` nem `ref` |
 | `SegmentedControl` | Os três `size` têm a mesma altura, como na versão React em tela de toque. Não há `aria-labelledby`: use `aria-label` |
 | `Select` | Abre por cima de tudo, inclusive da `TabBar`. O botão voltar do Android fecha. Não há `name`, `required`, `id` nem `ref` |
 | `SendFlight` | Não há `data-flight`: o `AmountField` e o `PersonPicker` já são as pontas, e `FlightPoint` faz de qualquer conteúdo do app uma delas. Veja abaixo |

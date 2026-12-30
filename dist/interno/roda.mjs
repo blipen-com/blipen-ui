@@ -37,7 +37,7 @@ export function ScrollSelect({
   ...resto
 }) {
   useLocale();
-  const g = useGiro({ value, defaultValue, onChange, min, max, step, format, salta: 0.78 }), { inicio, disco, pontas, atual } = g;
+  const g = useGiro({ value, defaultValue, onChange, min, max, step, format }), { inicio, disco, pontas, atual } = g;
   const marcado = Math.round(inicio.pos * (RISCOS - 1)), numero = useRef(null);
   const [m] = useState(() => ({ indice: marcado, calor: Array.from({ length: RISCOS }, (_, i) => +(i === marcado)) }));
   g.desenha = (ms) => {

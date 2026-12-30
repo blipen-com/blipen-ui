@@ -13,14 +13,14 @@ const prende = (n, a, b) => Math.min(b, Math.max(a, n));
 const casas = (n) => { const [m, e = 0] = String(n).split("e"); return prende((m.split(".")[1] ?? "").length - e, 0, 12); };
 
 /**
- * @param salta a que distância do meio, de 0 a 1, tocar leva o valor até ali; mais para dentro, só arrasta
+ * @param salta a que distância do meio, de 0 a 1, tocar leva o valor até ali; mais para dentro, só arrasta. Sem ele, nunca salta
  * @param folga graus em volta do valor atual em que tocar pega a marca sem mexer nela
  * @param recolhido o desenho volta ao começo e o valor fica guardado
  *
  * Devolve `g`. Antes de desenhar, a peça põe `g.desenha = (ms) => ocupado`: move tudo para `g.pos`, de 0 a 1. `ms` é o tempo
  * desde o último quadro, ou Infinity se mudou na hora; `true` pede mais um quadro mesmo com a posição parada.
  */
-export function useGiro({ value, defaultValue, onChange, min, max, step, format, salta, folga = 0, recolhido = false }) {
+export function useGiro({ value, defaultValue, onChange, min, max, step, format, salta = Infinity, folga = 0, recolhido = false }) {
   const vao = max - min > 0 ? max - min : 0, passo = step > 0 ? step : 1, digitos = Math.max(casas(passo), casas(min));
   const ultimo = Math.floor(vao / passo + 1e-9);
   const ajusta = (v) => +(min + prende(Math.round((v - min) / passo) || 0, 0, ultimo) * passo).toFixed(digitos);

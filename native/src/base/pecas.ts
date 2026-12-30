@@ -983,7 +983,6 @@ export const pecas = {
       lado: 0.19,
     },
     toque: {
-      riscos: 0.78,
       meio: 0.12,
       sobra: 0.333,
     },

@@ -25,6 +25,8 @@ const LETRA = 0.68;
 const LINHA = 1.22;
 /** A corda do poço onde o número ainda cabe. */
 const CORDA = 0.76;
+/** Até onde vai o botão serrilhado, a única parte que recebe o dedo: a distância do meio, de 0 a 1. */
+const BOTAO = 1 - 2 * P.borda;
 const ENCHE = Easing.bezier(...P.enche.curva).factory();
 
 /** O risco é girado, mas a luz não: `x` e `y` dizem para que lado fica, visto de dentro dele, a sombra de baixo à direita. */
@@ -66,7 +68,7 @@ export type ScrollSelectProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** Um valor entre `min` e `max` que se escolhe girando: arrastar de qualquer ponto ou tocar em um risco. */
+/** Um valor entre `min` e `max` que se escolhe girando o botão, de qualquer ponto dele. Os riscos em volta só mostram o valor. */
 export function ScrollSelect({ value, defaultValue, onChange, min = 0, max = 100, step = 1, label, format, size = 'md', disabled = false, 'aria-label': nome, style }: ScrollSelectProps) {
   const { quieto } = useTema();
   const { formatNumber } = useTextos();
@@ -131,8 +133,8 @@ export function ScrollSelect({ value, defaultValue, onChange, min = 0, max = 100
     anda.setActive(true);
   }, [alvo, anda, atual, noArco, parte, passos, quieto, ritmo, ultimo, vez]);
 
-  const muda = (novo: number, comRitmo: number) => {
-    ritmo.set(comRitmo);
+  const muda = (novo: number) => {
+    ritmo.set(P.segue);
     if (novo === dito.current) return;
     dito.current = novo;
     bate('passo');
@@ -142,14 +144,11 @@ export function ScrollSelect({ value, defaultValue, onChange, min = 0, max = 100
   // `bruto` é o lugar da mão, que não se prende aos passos. `angulo` some quando ela passa pelo meio.
   const mao = useRef<{ angulo: number | null; bruto: number } | null>(null);
   const pega = (x: number, y: number) => {
-    aoUsar?.();
     const { angulo, longe } = onde(x, y, roda);
+    if (longe > BOTAO) return;
+    aoUsar?.();
     mao.current = { angulo, bruto: parte };
     pegada.set(anima(1, P.afunda, quieto));
-    if (longe <= P.toque.riscos) return;
-    // Tocou nos riscos: vai até ali.
-    mao.current.bruto = prende((angulo - P.comeco) / P.arco, 0, 1);
-    muda(escala.em(mao.current.bruto), P.viaja);
   };
   const leva = (x: number, y: number, dedos: number) => {
     const m = mao.current;
@@ -164,7 +163,7 @@ export function ScrollSelect({ value, defaultValue, onChange, min = 0, max = 100
       const d = andou(m.angulo, angulo);
       // Passar um pouco do fim não perde o lugar da mão: na volta a marca espera por ela.
       m.bruto = prende(m.bruto + d, -P.toque.sobra, 1 + P.toque.sobra);
-      if (d) muda(escala.em(m.bruto), P.segue);
+      if (d) muda(escala.em(m.bruto));
     }
     m.angulo = angulo;
   };
@@ -176,10 +175,10 @@ export function ScrollSelect({ value, defaultValue, onChange, min = 0, max = 100
   const gesto = usePanGesture({
     enabled: !disabled,
     minDistance: 0,
-    // Nos cantos, fora do círculo, o dedo é da tela.
+    // Fora do botão, nos riscos e nos cantos, o dedo é da tela.
     onTouchesDown: ({ handlerTag, allTouches: [dedo] }) => {
       'worklet';
-      if (dedo && Math.hypot(dedo.x - roda / 2, dedo.y - roda / 2) > roda / 2) GestureStateManager.fail(handlerTag);
+      if (dedo && Math.hypot(dedo.x - roda / 2, dedo.y - roda / 2) > (BOTAO * roda) / 2) GestureStateManager.fail(handlerTag);
     },
     onBegin: ({ x, y }) => {
       'worklet';
@@ -199,7 +198,7 @@ export function ScrollSelect({ value, defaultValue, onChange, min = 0, max = 100
     if (disabled) return;
     aoUsar?.();
     const lado = actionName === 'increment' ? 1 : -1;
-    muda(escala.noPasso(Math.round(parte * escala.noArco) + lado), P.segue);
+    muda(escala.noPasso(Math.round(parte * escala.noArco) + lado));
   };
 
   const pontas = [escreve(min), escreve(escala.ajusta(max))] as const;

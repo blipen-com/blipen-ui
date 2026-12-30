@@ -167,10 +167,26 @@ describe('ScrollSelect', () => {
     expect(diz()).toBe('50');
   });
 
-  it('o toque nos riscos vai até ali; perto do meio e com dois dedos, nada muda', async () => {
-    await monta(<ScrollSelect label="Volume" />);
-    await faz(() => gestos.pan.onBegin(em(0, 0.93)));
-    expect(diz()).toBe('50');
+  it('os riscos em volta não recebem o dedo: nem o toque nem o arrasto mudam o valor', async () => {
+    const onChange = jest.fn();
+    await monta(<ScrollSelect label="Volume" defaultValue={50} onChange={onChange} />);
+    for (const longe of [0.7, 0.93]) {
+      await faz(() => gestos.pan.onBegin(em(90, longe)));
+      await faz(() => gestos.pan.onUpdate(em(90, longe)));
+      await faz(() => gestos.pan.onUpdate(em(117, longe)));
+      await faz(() => gestos.pan.onFinalize());
+    }
+    expect(onChange).not.toHaveBeenCalled();
+    // O arrasto que começou no botão vale também quando o dedo passa pelos riscos.
+    await faz(() => gestos.pan.onBegin(em(90, 0.66)));
+    await faz(() => gestos.pan.onUpdate(em(90, 0.93)));
+    await faz(() => gestos.pan.onUpdate(em(117, 0.93)));
+    expect(diz()).toBe('60');
+  });
+
+  it('perto do meio e com dois dedos, nada muda', async () => {
+    await monta(<ScrollSelect label="Volume" defaultValue={50} />);
+    await faz(() => gestos.pan.onBegin(em(0, 0.5)));
     await faz(() => gestos.pan.onUpdate(em(90, 0.05)));
     await faz(() => gestos.pan.onUpdate(em(90, 0.5)));
     await faz(() => gestos.pan.onUpdate({ ...em(130, 0.5), numberOfPointers: 2 }));
