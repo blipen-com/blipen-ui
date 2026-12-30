@@ -39,7 +39,7 @@ export function Toque({ aperta, raio, afasta = pecas.foco.afasta, style, childre
   const { checked, selected } = resto.accessibilityState ?? {};
   const sou = papel ?? (checked === undefined && selected === undefined ? 'botao' : 'escolha');
   const tecla = sou === 'botao' || sou === 'firme';
-  const dedo = useRef<{ espera?: ReturnType<typeof setTimeout>; desceu: number; x: number; y: number }>({ desceu: 0, x: 0, y: 0 });
+  const dedo = useRef<{ espera?: ReturnType<typeof setTimeout>; noDedo: boolean; desceu: number; x: number; y: number }>({ noDedo: false, desceu: 0, x: 0, y: 0 });
   const desiste = () => clearTimeout(dedo.current.espera);
   const desce = () => {
     desiste();
@@ -58,6 +58,9 @@ export function Toque({ aperta, raio, afasta = pecas.foco.afasta, style, childre
       // O leitor de tela e o teclado físico acionam sem um toque na tela.
       onPress={(e) => {
         aoUsar?.();
+        // Acionada sem o dedo, a descida anterior já passou.
+        if (!dedo.current.noDedo) dedo.current.desceu = 0;
+        dedo.current.noDedo = false;
         // Um toque mais curto que a espera também desce.
         if (tecla) desce();
         else if (sou !== 'nenhum') bate(sou === 'linha' ? 'linha' : 'escolhe');
@@ -74,9 +77,10 @@ export function Toque({ aperta, raio, afasta = pecas.foco.afasta, style, childre
       onTouchCancel={desiste}
       onPressIn={() => {
         if (sou !== 'nenhum') prepara();
+        dedo.current.noDedo = true;
+        dedo.current.desceu = 0;
         if (tecla) {
           desiste();
-          dedo.current.desceu = 0;
           dedo.current.espera = setTimeout(desce, ESPERA);
         }
         apertada.set(anima(1, aperta, quieto));

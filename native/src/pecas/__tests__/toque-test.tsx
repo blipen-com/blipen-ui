@@ -110,10 +110,17 @@ describe('retorno tátil', () => {
     expect(mockBatidas).toEqual(['afundaFirme']);
   });
 
-  it('o leitor de tela aciona sem o dedo e também bate', async () => {
+  it('o leitor de tela aciona sem o dedo e também bate, todas as vezes', async () => {
     await poe(<Button>Salvar</Button>);
-    await fireEvent.press(screen.getByRole('button'));
-    expect(mockBatidas).toEqual(['afundaFirme']);
+    const botao = screen.getByRole('button');
+    await fireEvent.press(botao);
+    await fireEvent.press(botao);
+    expect(mockBatidas).toEqual(['afundaFirme', 'afundaFirme']);
+    // Um dedo depois dele, e ele depois do dedo.
+    mockBatidas.length = 0;
+    await aperta(botao);
+    await fireEvent.press(botao);
+    expect(mockBatidas).toEqual(['afundaFirme', 'sobe', 'afundaFirme']);
   });
 
   it('desligado ou ocupado, nada bate', async () => {

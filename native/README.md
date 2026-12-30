@@ -161,7 +161,8 @@ depois do toque bate **uma vez só**.
 | `HoldButton` | Cresce enquanto se segura, e no fim diz se deu certo |
 | Uma ação que falhou, em `ActionButton` e `HoldButton` | A batida de erro do aparelho |
 
-Rolar a tela com o dedo em cima de um botão não bate, e uma peça desligada ou ocupada também não. O `ColorPicker` não bate,
+Rolar a tela com o dedo em cima de um botão não bate, e uma peça desligada ou ocupada também não. Acionado pelo leitor de tela ou
+pelo teclado, sem o dedo, o botão dá só a batida de afundar. O `ColorPicker` não bate,
 porque a cor muda sem passos.
 
 São os padrões do iPhone e do Android: não pedem permissão e se calam sozinhos quando a pessoa desliga a vibração do toque no
