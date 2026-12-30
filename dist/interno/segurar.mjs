@@ -6,17 +6,17 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { t, useLocale } from "../interno/idiomas.mjs";
 import { Desenho, Espera, Gaveta, junta } from "../interno/miudos.mjs";
 import { traco } from "../interno/traco.mjs";
-const MENOR = 600, VOLTA = 380;
-const TOQUE = 350, DICA = 1800;
+const VOLTA = 380;
+const TOQUE = 8, FOLGA = 4;
+const DICA = 1800;
 const PEDE = 6e3, REPIQUE = 400;
-const SALTO = 100;
 const inventado = (e) => e.width === 0 && e.height === 0 || e.width === 1 && e.height === 1 && e.pressure === 0 && e.detail === 0 && e.pointerType === "mouse";
 const tecla = (e) => e.key === " " || e.key === "Enter";
-export function HoldButton({ children, icon = "send", onConfirm, duration = 1300, busyLabel, doneLabel, hintLabel, againLabel, errorText, retryLabel, disabled = false, className, style, ref, ...rest }) {
+export function HoldButton({ children, icon = "send", onConfirm, busyLabel, doneLabel, hintLabel, againLabel, errorText, retryLabel, disabled = false, className, style, ref, ...rest }) {
   useLocale();
   const [fase, setFase] = useState("livre"), [erro, setErro] = useState(null), [dica, setDica] = useState(false), [pede, setPede] = useState(false);
-  const no = useRef(null), linha = useRef(null), motor = useRef(null), confirma = useRef(onConfirm);
-  const [m] = useState(() => ({ v: 0, quadro: 0, preso: false, ocupado: false, desde: 0, dica: 0, pede: 0, pediu: 0, virtual: false, vivo: true }));
+  const no = useRef(null), linha = useRef(null), disco = useRef(null), motor = useRef(null), confirma = useRef(onConfirm);
+  const [m] = useState(() => ({ v: 0, quadro: 0, preso: false, ocupado: false, dedo: null, dica: 0, pede: 0, pediu: 0, virtual: false, vivo: true }));
   useEffect(() => {
     confirma.current = onConfirm;
   });
@@ -25,17 +25,15 @@ export function HoldButton({ children, icon = "send", onConfirm, duration = 1300
     no.current?.style.setProperty("--v", v.toFixed(4));
     motor.current?.vai(v);
   };
-  const corre = (ate, ms, fim) => {
+  const volta = () => {
     cancelAnimationFrame(m.quadro);
     const de = m.v;
-    let antes = 0, foi = 0;
+    let desde = 0;
     const anda = (agora) => {
-      foi += antes ? Math.min(SALTO, agora - antes) : 0;
-      antes = agora;
-      const u = Math.min(1, foi / Math.max(1, ms));
-      pinta(de + (ate - de) * (ate ? u : 1 - (1 - u) ** 3));
+      desde || (desde = agora);
+      const u = Math.min(1, (agora - desde) / VOLTA);
+      pinta(de * (1 - u) ** 3);
       if (u < 1) m.quadro = requestAnimationFrame(anda);
-      else fim?.();
     };
     m.quadro = requestAnimationFrame(anda);
   };
@@ -59,25 +57,46 @@ export function HoldButton({ children, icon = "send", onConfirm, duration = 1300
       if (!m.vivo) return;
       setErro((typeof errorText === "function" ? errorText(e) : errorText) ?? t("aui.ask.failed"));
       setFase("livre");
-      corre(0, VOLTA);
+      volta();
     }
   };
-  const desce = () => {
+  const desce = (e) => {
     if (disabled || m.ocupado || m.preso) return;
+    const b = no.current.getBoundingClientRect(), d = disco.current.getBoundingClientRect(), margem = d.top - b.top;
+    m.dedo = { id: e.pointerId, x: e.clientX, de: m.v, curso: Math.max(1, b.width - d.width - 2 * margem), lado: getComputedStyle(no.current).direction === "rtl" ? -1 : 1, foi: 0 };
+    if (Math.abs(e.clientX - d.left - d.width / 2) > d.width / 2 + margem) return;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+    }
+    cancelAnimationFrame(m.quadro);
     m.preso = true;
-    m.desde = performance.now();
     esquece();
     setErro(null);
     setDica(false);
-    setFase("segura");
-    corre(1, Math.max(MENOR, duration) * (1 - m.v), faz);
+    setFase("arrasta");
   };
-  const solta = (explica2) => {
+  const leva = (e) => {
+    const q = m.dedo;
+    if (q?.id !== e.pointerId) return;
+    const foi = (e.clientX - q.x) * q.lado, x = q.de * q.curso + foi;
+    q.foi = Math.max(q.foi, Math.abs(foi));
     if (!m.preso) return;
-    m.preso = false;
-    setFase("livre");
-    corre(0, VOLTA);
-    if (explica2 !== true || performance.now() - m.desde > TOQUE) return;
+    if (x >= q.curso - FOLGA) faz();
+    else pinta(Math.max(0, x / q.curso));
+  };
+  const solta = (e) => {
+    const q = m.dedo;
+    if (e?.pointerId !== void 0 && q?.id !== e.pointerId) return;
+    m.dedo = null;
+    if (m.preso) {
+      m.preso = false;
+      setFase("livre");
+      volta();
+    }
+    if (e?.type !== "pointerup" || disabled || m.ocupado || q.foi > TOQUE) return;
+    esquece();
+    setErro(null);
     setDica(true);
     clearTimeout(m.dica);
     m.dica = setTimeout(() => setDica(false), DICA);
@@ -142,14 +161,10 @@ export function HoldButton({ children, icon = "send", onConfirm, duration = 1300
         onPointerDown: (e) => {
           if (e.button) return;
           m.virtual = inventado(e.nativeEvent);
-          if (m.virtual) return;
-          try {
-            e.currentTarget.setPointerCapture(e.pointerId);
-          } catch {
-          }
-          desce();
+          if (!m.virtual) desce(e);
         },
-        onPointerUp: () => solta(true),
+        onPointerMove: leva,
+        onPointerUp: solta,
         onPointerCancel: solta,
         onLostPointerCapture: solta,
         onBlur: () => {
@@ -158,24 +173,16 @@ export function HoldButton({ children, icon = "send", onConfirm, duration = 1300
         },
         onContextMenu: (e) => e.preventDefault(),
         onKeyDown: (e) => {
-          if (!tecla(e)) return;
-          e.preventDefault();
-          if (!e.repeat) desce();
-        },
-        onKeyUp: (e) => {
-          if (tecla(e)) {
-            e.preventDefault();
-            solta(true);
-          }
+          if (e.repeat && tecla(e)) e.preventDefault();
         },
         onClick: clica,
         children: [
           /* @__PURE__ */ jsx("span", { className: "ob-prende__texto", children: /* @__PURE__ */ jsxs("span", { children: [
             fase === "feito" && /* @__PURE__ */ jsx(Desenho, { nome: "check" }),
             /* @__PURE__ */ jsx("span", { children: texto })
-          ] }, String(fase === "segura" ? "livre" : fase) + pede + dica + Boolean(erro)) }),
+          ] }, String(fase === "arrasta" ? "livre" : fase) + pede + dica + Boolean(erro)) }),
           /* @__PURE__ */ jsx("span", { ref: linha, className: "ob-prende__linha", "aria-hidden": "true" }),
-          /* @__PURE__ */ jsx("span", { className: "ob-prende__disco", "aria-hidden": "true", children: fase === "faz" ? /* @__PURE__ */ jsx(Espera, {}) : /* @__PURE__ */ jsx(Desenho, { nome: icon, size: 20 }) })
+          /* @__PURE__ */ jsx("span", { ref: disco, className: "ob-prende__disco", "aria-hidden": "true", children: fase === "faz" ? /* @__PURE__ */ jsx(Espera, {}) : /* @__PURE__ */ jsx(Desenho, { nome: icon, size: 20 }) })
         ]
       }
     ) }) })

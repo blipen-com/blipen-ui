@@ -22,9 +22,9 @@ export function Envio() {
         <Inteiro />
       </Quadro>
       <Quadro nome="HoldButton: dá certo, falha e desligado">
-        <HoldButton key={vez} icon="edit" busyLabel="Assinando" doneLabel="Assinado" onConfirm={() => espera(900)}>Segurar para assinar</HoldButton>
-        <HoldButton errorText="Sem conexão. Nada foi enviado." onConfirm={async () => { await espera(500); throw new Error('sem rede'); }}>Segurar para enviar</HoldButton>
-        <HoldButton disabled onConfirm={() => {}}>Segurar para enviar</HoldButton>
+        <HoldButton key={vez} icon="edit" busyLabel="Assinando" doneLabel="Assinado" onConfirm={() => espera(900)}>Arrastar para assinar</HoldButton>
+        <HoldButton errorText="Sem conexão. Nada foi enviado." onConfirm={async () => { await espera(500); throw new Error('sem rede'); }}>Arrastar para enviar</HoldButton>
+        <HoldButton disabled onConfirm={() => {}}>Arrastar para enviar</HoldButton>
         <Button size="sm" variant="secondary" onClick={() => setVez(vez + 1)}>Começar de novo</Button>
       </Quadro>
       <Quadro nome="AmountField: acima do saldo, iene e desligado">
@@ -77,7 +77,7 @@ function Inteiro() {
         busyLabel="Enviando" doneLabel="Enviado" againLabel="Toque de novo para enviar" disabled={foi === null && (!v || v > SALDO)}
         onConfirm={async () => { const envio = { v, nome: PESSOAS.find((p) => p.id === quem)!.name }; await espera(500); setFoi(envio); }}
       >
-        Segurar para enviar
+        Arrastar para enviar
       </HoldButton>
     </SendFlight>
   );

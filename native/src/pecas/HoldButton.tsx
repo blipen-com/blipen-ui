@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { AppState, I18nManager, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
+import { AppState, I18nManager, Platform, StyleSheet, View, type GestureResponderEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { GestureDetector, GestureHandlerRootView, GestureStateManager, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { cancelAnimation, useAnimatedStyle, useFrameCallback, useSharedValue, type FrameInfo, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -25,29 +25,27 @@ const P = pecas.HoldButton;
 const D = P.disco;
 const T = pecas.traco;
 const LADO = I18nManager.isRTL ? -1 : 1;
-/** Segurando, a mão sente cada oitavo do caminho, cada vez mais forte. */
+/** Arrastando, a mão sente cada oitavo do caminho, cada vez mais forte. */
 const OITAVOS = 8;
 /** A linha e a folga em volta dela. */
 const ALTURA_DA_LINHA = pecas.Reta.grosso + 2 * P.linha.borda;
 const MEDIDAS = { ...gavetaDaPeca, raio: P.raio };
 
 export type HoldButtonProps = {
-  /** O que o botão faz e como: "Segurar para enviar". */
+  /** O que o botão faz e como: "Arrastar para enviar". */
   children: string;
   icon?: Desenhavel;
-  /** Faz. Se devolver uma promessa, a peça espera; se ela falhar, a peça avisa e deixa segurar de novo. */
+  /** Faz. Se devolver uma promessa, a peça espera; se ela falhar, a peça avisa e deixa arrastar de novo. */
   onConfirm: () => unknown;
-  /** Quanto se segura, em ms. O mínimo é 600. */
-  duration?: number;
   /** Enquanto faz: "Enviando". Sem ele, "Aguarde". */
   busyLabel?: string;
   /** O que se lê depois: "Enviado". Sem ele, "Pronto". */
   doneLabel?: string;
-  /** O que explica o gesto a quem só tocou. Sem ele, "Segure até o fim". */
+  /** O que explica o gesto a quem só tocou. Sem ele, "Arraste até o fim". */
   hintLabel?: string;
   /** O que o leitor de tela diz entre o primeiro e o segundo toque. Sem ele, "Toque de novo para confirmar". */
   againLabel?: string;
-  /** O botão depois de uma falha. Sem ele, "Segurar e tentar de novo". */
+  /** O botão depois de uma falha. Sem ele, "Arrastar e tentar de novo". */
   retryLabel?: string;
   /** O que houve e o que fazer. Uma função recebe o erro. */
   errorText?: string | ((error: unknown) => string);
@@ -55,56 +53,47 @@ export type HoldButtonProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** Um botão que confirma ao ser segurado até o fim. Soltar antes volta tudo. */
-export function HoldButton({ children, icon = 'send', onConfirm, duration = P.dura, busyLabel, doneLabel, hintLabel, againLabel, retryLabel, errorText, disabled = false, style }: HoldButtonProps) {
+/** Um botão que confirma quando o disco é arrastado até o fim. Soltar antes volta tudo. */
+export function HoldButton({ children, icon = 'send', onConfirm, busyLabel, doneLabel, hintLabel, againLabel, retryLabel, errorText, disabled = false, style }: HoldButtonProps) {
   const { cor, quieto } = useTema();
   const { t } = useTextos();
   const { aoUsar } = useFuncoes();
   const bate = useBate();
-  const [fase, setFase] = useState<'livre' | 'segura' | 'faz' | 'feito'>('livre');
+  const [fase, setFase] = useState<'livre' | 'arrasta' | 'faz' | 'feito'>('livre');
   const [erro, setErro] = useState<string | null>(null);
   const [dica, setDica] = useState(false);
   const [pede, setPede] = useState(false);
   const [foco, setFoco] = useState(false);
   const [largura, setLargura] = useState(0);
-  const m = useRef({ preso: false, ocupado: false, desde: 0, pediu: 0, vivo: true, desligado: disabled });
+  const m = useRef({ preso: false, ocupado: false, pediu: 0, vivo: true, desligado: disabled });
   const relogios = useRef<{ dica?: ReturnType<typeof setTimeout>; pede?: ReturnType<typeof setTimeout> }>({});
 
   /** Quanto o disco andou, de 0 a 1. */
   const v = useSharedValue(0);
   const brilho = useSharedValue(0);
   const onda = useSharedValue(0);
-  const segura = useSharedValue(false);
+  const arrasta = useSharedValue(false);
+  /** Onde o dedo pegou o disco, quanto ele já tinha andado e o mais longe que o dedo foi. */
+  const pega = useSharedValue({ x: 0, v: 0 });
+  const longe = useSharedValue(0);
   const pode = useSharedValue(!disabled);
 
-  // O tempo corre na linha das telas, junto com o dedo: com o JavaScript ocupado, soltar ainda cancela. E um quadro soma
-  // pouco: se a tela travar, o tempo não chega sozinho ao fim.
-  const dura = Math.max(P.menor, duration);
+  /** Quanto o disco tem para andar. */
+  const curso = largura - D.tamanho - 2 * D.margem;
   const confirma = useRef<() => unknown>(() => {});
   /** Em que oitavo do caminho a mão já sentiu. */
   const oitavo = useSharedValue(0);
   const chegou = useCallback(() => void confirma.current(), []);
+  // A luz da linha corre na linha das telas, junto com o dedo.
   const passo = useCallback(
     ({ timeSincePreviousFrame }: FrameInfo) => {
       'worklet';
-      if (!segura.get()) return;
-      const dt = Math.min(P.salto, timeSincePreviousFrame ?? 0);
-      if (!quieto) {
-        brilho.set(Math.min(1, brilho.get() + dt / 1000 / T.acende));
-        onda.set((onda.get() + (pecas.Reta.onda.passo * dt) / 1000) % 1);
-      }
-      const novo = Math.min(1, v.get() + dt / dura);
-      v.set(novo);
-      if (Math.floor(novo * OITAVOS) !== oitavo.get()) {
-        oitavo.set(Math.floor(novo * OITAVOS));
-        if (novo < 1) scheduleOnRN(bate, 'segura', novo);
-      }
-      if (novo < 1) return;
-      segura.set(false);
-      pode.set(false);
-      scheduleOnRN(chegou);
+      if (!arrasta.get() || quieto) return;
+      const dt = timeSincePreviousFrame ?? 0;
+      brilho.set(Math.min(1, brilho.get() + dt / 1000 / T.acende));
+      onda.set((onda.get() + (pecas.Reta.onda.passo * dt) / 1000) % 1);
     },
-    [bate, brilho, chegou, dura, oitavo, onda, pode, quieto, segura, v],
+    [arrasta, brilho, onda, quieto],
   );
   const quadro = useFrameCallback(passo, false);
 
@@ -151,12 +140,20 @@ export function HoldButton({ children, icon = 'send', onConfirm, duration = P.du
     aoUsar?.();
     bate('afundaFirme');
     e.preso = true;
-    e.desde = Date.now();
     esquece();
     setErro(null);
     setDica(false);
-    setFase('segura');
+    setFase('arrasta');
     quadro.setActive(true);
+  };
+  const explicaOGesto = () => {
+    const e = m.current;
+    if (disabled || e.ocupado || e.preso) return;
+    esquece();
+    setErro(null);
+    setDica(true);
+    clearTimeout(relogios.current.dica);
+    relogios.current.dica = setTimeout(() => setDica(false), P.dica);
   };
   const solta = (explica: boolean) => {
     const e = m.current;
@@ -165,45 +162,84 @@ export function HoldButton({ children, icon = 'send', onConfirm, duration = P.du
     // Parado, não pede quadros.
     quadro.setActive(false);
     setFase('livre');
-    if (!explica || Date.now() - e.desde > P.toque) return;
-    setDica(true);
-    clearTimeout(relogios.current.dica);
-    relogios.current.dica = setTimeout(() => setDica(false), P.dica);
+    if (explica) explicaOGesto();
   };
   /** O que solta sem ser o dedo: o app foi para trás de outro, ou o botão foi desligado. */
   const larga = useEffectEvent(() => {
     if (m.current.ocupado) return;
-    segura.set(false);
+    arrasta.set(false);
     if (m.current.preso) v.set(anima(0, P.volta, quieto));
     brilho.set(0);
     solta(false);
     esquece();
   });
 
+  /** Só o disco se arrasta. No resto do sulco, o dedo rola a tela. */
+  const noDisco = (x: number) => {
+    'worklet';
+    const doComeco = LADO === 1 ? x : largura - x;
+    return curso > 0 && Math.abs(doComeco - D.margem - D.tamanho / 2 - curso * v.get()) <= D.tamanho / 2 + D.margem;
+  };
   const gesto = usePanGesture({
     enabled: !disabled,
-    // Segurar não rola a tela, e o dedo pode sair de cima do botão.
+    // O disco sai junto com o dedo, e o dedo pode sair de cima do botão.
     minDistance: 0,
     maxPointers: 1,
-    onBegin: () => {
+    onTouchesDown: ({ handlerTag, allTouches: [dedo] }) => {
       'worklet';
-      if (!pode.get()) return;
+      if (!arrasta.get() && dedo && !noDisco(dedo.x)) GestureStateManager.fail(handlerTag);
+    },
+    onBegin: ({ x, absoluteX }) => {
+      'worklet';
+      if (!pode.get() || !noDisco(x)) return;
       cancelAnimation(v);
       cancelAnimation(brilho);
-      segura.set(true);
+      pega.set({ x: absoluteX, v: v.get() });
+      longe.set(0);
+      oitavo.set(Math.floor(v.get() * OITAVOS));
+      arrasta.set(true);
       scheduleOnRN(desce);
+    },
+    onUpdate: ({ absoluteX }) => {
+      'worklet';
+      if (!arrasta.get()) return;
+      const foi = LADO * (absoluteX - pega.get().x);
+      longe.set(Math.max(longe.get(), Math.abs(foi)));
+      const x = pega.get().v * curso + foi;
+      if (x >= curso - P.folga) {
+        arrasta.set(false);
+        pode.set(false);
+        v.set(1);
+        scheduleOnRN(chegou);
+        return;
+      }
+      const novo = Math.max(0, x / curso);
+      v.set(novo);
+      if (Math.floor(novo * OITAVOS) === oitavo.get()) return;
+      oitavo.set(Math.floor(novo * OITAVOS));
+      scheduleOnRN(bate, 'segura', novo);
     },
     onFinalize: () => {
       'worklet';
-      if (!segura.get()) return;
-      segura.set(false);
+      if (!arrasta.get()) return;
+      arrasta.set(false);
       v.set(anima(0, P.volta, quieto));
       brilho.set(anima(0, { duracao: T.apaga * 1000, curva: [0, 0, 1, 1] }, quieto));
-      scheduleOnRN(solta, true);
+      scheduleOnRN(solta, longe.get() <= P.toque);
     },
   });
+  /** O toque fora do disco não o move: ele explica o gesto. */
+  const toque = useRef<{ x: number; y: number } | null>(null);
+  const encosta = ({ nativeEvent: { pageX, pageY } }: GestureResponderEvent) => {
+    toque.current = { x: pageX, y: pageY };
+  };
+  const levanta = ({ nativeEvent: { pageX, pageY } }: GestureResponderEvent) => {
+    const de = toque.current;
+    toque.current = null;
+    if (de && Math.hypot(pageX - de.x, pageY - de.y) <= P.toque) explicaOGesto();
+  };
 
-  /** O leitor de tela e o teclado físico não seguram: o primeiro toque pergunta, e o segundo faz. */
+  /** O leitor de tela e o teclado físico não arrastam: o primeiro toque pergunta, e o segundo faz. */
   const semDedo = () => {
     const e = m.current;
     if (disabled || e.ocupado || e.preso) return;
@@ -274,6 +310,9 @@ export function HoldButton({ children, icon = 'send', onConfirm, duration = P.du
                 accessibilityLabel={texto}
                 accessibilityState={{ disabled: parado, busy: fase === 'faz' }}
                 {...(Platform.OS === 'ios' ? { onAccessibilityTap: semDedo } : { accessibilityActions: [{ name: 'activate' }], onAccessibilityAction: semDedo, onClick: semDedo })}
+                onTouchStart={encosta}
+                onTouchEnd={levanta}
+                onTouchCancel={() => (toque.current = null)}
                 onFocus={() => setFoco(true)}
                 onBlur={() => {
                   setFoco(false);

@@ -141,12 +141,12 @@ describe('retorno tátil', () => {
     expect(mockBatidas).toEqual(['escolhe', 'erro']);
   });
 
-  it('segurar até o fim: cresce no caminho e termina com o certo', async () => {
-    const { gestos } = require('react-native-gesture-handler') as { gestos: { pan: { onBegin: () => void } } };
-    const { quadros } = require('react-native-reanimated') as { quadros: { passa: (ms: number) => void } };
-    await poe(<HoldButton duration={800} onConfirm={() => {}}>Segurar para enviar</HoldButton>);
-    await act(async () => gestos.pan.onBegin());
-    for (let i = 0; i < 60; i++) await act(async () => quadros.passa(20));
+  it('arrastar até o fim: cresce no caminho e termina com o certo', async () => {
+    const { gestos } = require('react-native-gesture-handler') as { gestos: { pan: Record<'onBegin' | 'onUpdate', (e: { x: number; absoluteX: number }) => void> } };
+    await poe(<HoldButton onConfirm={() => {}}>Arrastar para enviar</HoldButton>);
+    await fireEvent(screen.getByRole('button'), 'layout', { nativeEvent: { layout: { width: 320, height: 64 } } });
+    await act(async () => gestos.pan.onBegin({ x: 32, absoluteX: 32 }));
+    for (let x = 32; x <= 288; x += 8) await act(async () => gestos.pan.onUpdate({ x, absoluteX: x }));
     expect(mockBatidas).toEqual(['afundaFirme', ...Array(7).fill('segura'), 'certo']);
   });
 

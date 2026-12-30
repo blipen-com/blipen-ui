@@ -7,7 +7,7 @@ import { AmountField, BlipenUI, FlightPoint, HoldButton, PersonPicker, ProgressB
 import { caixaDe } from '../../interno/viagem';
 
 jest.mock('../../interno/viagem', () => ({ ...jest.requireActual<object>('../../interno/viagem'), caixaDe: jest.fn(() => null) }));
-const { gestos } = jest.requireMock<{ gestos: { pan: { enabled: boolean; onBegin: () => void; onFinalize: () => void } } }>('react-native-gesture-handler');
+const { gestos } = jest.requireMock<{ gestos: { pan: { enabled: boolean } & Record<'onBegin' | 'onUpdate' | 'onFinalize', (e: { x: number; absoluteX: number }) => void> } }>('react-native-gesture-handler');
 const { quadros } = jest.requireMock<{ quadros: { passa: (ms: number) => void; ligado: boolean } }>('react-native-reanimated');
 
 const TELA = { frame: { x: 0, y: 0, width: 320, height: 640 }, insets: { top: 0, bottom: 0, left: 0, right: 0 } };
@@ -30,78 +30,98 @@ afterEach(() => jest.useRealTimers());
 const passa = (ms: number) => act(async () => void (await jest.advanceTimersByTimeAsync(ms)));
 
 describe('HoldButton', () => {
-  const desce = () => act(async () => gestos.pan.onBegin());
-  const sobe = () => act(async () => gestos.pan.onFinalize());
-  /** Segura por `ms`, em quadros de 50. */
-  const segura = async (ms: number) => {
-    for (let i = 0; i < ms; i += 50) {
-      await passa(50);
-      await act(async () => quadros.passa(50));
-    }
-  };
+  /** O botão tem 320 de largura; o centro do disco sai de 32 e anda 256. */
+  const CURSO = 256;
+  const dedo = (parte: number) => ({ x: 32 + CURSO * parte, absoluteX: 32 + CURSO * parte });
   const botao = () => screen.getByRole('button');
+  const mede = () => fireEvent(botao(), 'layout', { nativeEvent: { layout: { width: 320, height: 64 } } });
+  const desce = (parte = 0) => act(async () => gestos.pan.onBegin(dedo(parte)));
+  const leva = (parte: number) => act(async () => gestos.pan.onUpdate(dedo(parte)));
+  const sobe = () => act(async () => gestos.pan.onFinalize(dedo(0)));
 
-  it('só faz se segurar até o fim, e uma vez só', async () => {
+  it('só faz se arrastar até o fim, e uma vez só', async () => {
     const onConfirm = jest.fn();
-    await monta(<HoldButton onConfirm={onConfirm} doneLabel="Enviado">Segurar para enviar</HoldButton>);
+    await monta(<HoldButton onConfirm={onConfirm} doneLabel="Enviado">Arrastar para enviar</HoldButton>);
+    await mede();
     await desce();
-    await segura(1250);
+    await leva(0.5);
+    await leva(0.95);
     expect(onConfirm).not.toHaveBeenCalled();
-    await segura(100);
+    await leva(1);
     expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Enviado')).toBeTruthy();
+    await leva(1.2);
     await sobe();
-    await desce();
-    await segura(1500);
+    await desce(1);
+    await leva(0);
+    await leva(1);
     expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(ditos).toEqual(['Enviado']);
   });
 
-  it('soltar antes volta tudo; um toque curto explica o gesto', async () => {
+  it('segurar parado não faz nada: ao soltar, explica o gesto', async () => {
     const onConfirm = jest.fn();
-    await monta(<HoldButton onConfirm={onConfirm}>Segurar para enviar</HoldButton>);
+    await monta(<HoldButton onConfirm={onConfirm}>Arrastar para enviar</HoldButton>);
+    await mede();
     await desce();
-    await segura(1000);
-    await sobe();
-    await segura(2000);
-    expect(onConfirm).not.toHaveBeenCalled();
-    expect(screen.getByText('Segurar para enviar')).toBeTruthy();
-    // Recomeça do zero.
-    await desce();
-    await segura(1000);
+    for (let i = 0; i < 60; i++) {
+      await passa(50);
+      await act(async () => quadros.passa(50));
+    }
     expect(onConfirm).not.toHaveBeenCalled();
     await sobe();
-    await desce();
-    await segura(100);
-    await sobe();
-    expect(screen.getByText('Segure até o fim')).toBeTruthy();
+    expect(screen.getByText('Arraste até o fim')).toBeTruthy();
     await passa(1900);
-    expect(screen.getByText('Segurar para enviar')).toBeTruthy();
+    expect(screen.getByText('Arrastar para enviar')).toBeTruthy();
   });
 
-  it('a tela que travou não leva o tempo sozinho ao fim', async () => {
+  it('soltar antes volta tudo, e recomeça do zero', async () => {
     const onConfirm = jest.fn();
-    await monta(<HoldButton onConfirm={onConfirm}>Segurar para enviar</HoldButton>);
+    await monta(<HoldButton onConfirm={onConfirm}>Arrastar para enviar</HoldButton>);
+    await mede();
     await desce();
-    await act(async () => quadros.passa(5000));
+    await leva(0.9);
+    await sobe();
+    expect(screen.getByText('Arrastar para enviar')).toBeTruthy();
+    await desce();
+    await leva(0.5);
+    await sobe();
     expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it('só o disco se arrasta; o toque no resto do sulco explica o gesto', async () => {
+    const onConfirm = jest.fn();
+    await monta(<HoldButton onConfirm={onConfirm}>Arrastar para enviar</HoldButton>);
+    await mede();
+    await desce(0.5);
+    await leva(1.6);
+    await sobe();
+    expect(onConfirm).not.toHaveBeenCalled();
+    const em = (pageX: number, pageY: number) => ({ nativeEvent: { pageX, pageY } });
+    await fireEvent(botao(), 'touchStart', em(200, 10));
+    await fireEvent(botao(), 'touchEnd', em(200, 60));
+    expect(screen.getByText('Arrastar para enviar')).toBeTruthy();
+    await fireEvent(botao(), 'touchStart', em(200, 10));
+    await fireEvent(botao(), 'touchEnd', em(202, 11));
+    expect(screen.getByText('Arraste até o fim')).toBeTruthy();
   });
 
   it('o app que vai para trás de outro solta o botão', async () => {
     const escuta = jest.mocked(AppState.addEventListener);
     const onConfirm = jest.fn();
-    await monta(<HoldButton onConfirm={onConfirm}>Segurar para enviar</HoldButton>);
+    await monta(<HoldButton onConfirm={onConfirm}>Arrastar para enviar</HoldButton>);
+    await mede();
     const muda = escuta.mock.calls.filter(([nome]) => nome === 'change').at(-1)![1] as (estado: string) => void;
     await desce();
-    await segura(1000);
+    await leva(0.8);
     await act(async () => muda('inactive'));
-    await segura(1000);
+    await leva(1);
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
   it('com o leitor de tela, o primeiro toque pergunta e o segundo faz', async () => {
     const onConfirm = jest.fn();
-    await monta(<HoldButton onConfirm={onConfirm} againLabel="Toque de novo para enviar">Segurar para enviar</HoldButton>);
+    await monta(<HoldButton onConfirm={onConfirm} againLabel="Toque de novo para enviar">Arrastar para enviar</HoldButton>);
     const toca = () => fireEvent(botao(), 'accessibilityTap');
     await toca();
     expect(ditos).toEqual(['Toque de novo para enviar']);
@@ -116,42 +136,43 @@ describe('HoldButton', () => {
 
   it('sem o segundo toque, a pergunta some', async () => {
     const onConfirm = jest.fn();
-    await monta(<HoldButton onConfirm={onConfirm}>Segurar para enviar</HoldButton>);
+    await monta(<HoldButton onConfirm={onConfirm}>Arrastar para enviar</HoldButton>);
     await fireEvent(botao(), 'accessibilityTap');
     await passa(6100);
-    expect(screen.getByText('Segurar para enviar')).toBeTruthy();
+    expect(screen.getByText('Arrastar para enviar')).toBeTruthy();
     await fireEvent(botao(), 'accessibilityTap');
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
-  it('se falhar, avisa e deixa segurar de novo', async () => {
+  it('se falhar, avisa e deixa arrastar de novo', async () => {
     const onConfirm = jest.fn().mockRejectedValueOnce(new Error('rede')).mockResolvedValue(undefined);
-    await monta(<HoldButton onConfirm={onConfirm} errorText={(e) => `Falhou: ${(e as Error).message}`}>Segurar para enviar</HoldButton>);
+    await monta(<HoldButton onConfirm={onConfirm} errorText={(e) => `Falhou: ${(e as Error).message}`}>Arrastar para enviar</HoldButton>);
+    await mede();
     await desce();
-    await segura(1400);
+    await leva(1);
     await sobe();
     expect(screen.getByText('Falhou: rede')).toBeTruthy();
-    expect(screen.getByText('Segurar e tentar de novo')).toBeTruthy();
+    expect(screen.getByText('Arrastar e tentar de novo')).toBeTruthy();
     await desce();
-    await segura(1400);
+    await leva(1);
     expect(onConfirm).toHaveBeenCalledTimes(2);
     expect(screen.getByText('Pronto')).toBeTruthy();
   });
 
-  it('desligado, não responde ao dedo nem ao leitor; o tempo mínimo é 600 ms', async () => {
+  it('desligado, não responde ao dedo nem ao leitor', async () => {
     const onConfirm = jest.fn();
-    const { rerender } = await monta(<HoldButton disabled onConfirm={onConfirm}>Segurar para enviar</HoldButton>);
+    const { rerender } = await monta(<HoldButton disabled onConfirm={onConfirm}>Arrastar para enviar</HoldButton>);
     expect(gestos.pan.enabled).toBe(false);
+    await mede();
     await desce();
-    await segura(1500);
+    await leva(1);
+    await sobe();
     await fireEvent(botao(), 'accessibilityTap');
     expect(onConfirm).not.toHaveBeenCalled();
     expect(ditos).toEqual([]);
-    await rerender(casa(<HoldButton duration={50} onConfirm={onConfirm}>Segurar para enviar</HoldButton>));
+    await rerender(casa(<HoldButton onConfirm={onConfirm}>Arrastar para enviar</HoldButton>));
     await desce();
-    await segura(500);
-    expect(onConfirm).not.toHaveBeenCalled();
-    await segura(150);
+    await leva(1);
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 });

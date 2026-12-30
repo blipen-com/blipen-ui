@@ -6,7 +6,7 @@ O movimento de enviar: um fio laranja leva o valor até quem recebe. Parada, a p
 <SendFlight active={Boolean(enviado)} onEnd={() => setTela("comprovante")}>
   <PersonPicker people={recentes} value={quem} onChange={setQuem} />
   <AmountField currency="BRL" balance={saldo} value={valor} onChange={setValor} />
-  <HoldButton onConfirm={async () => setEnviado(await envia(valor, quem))}>Segurar para enviar</HoldButton>
+  <HoldButton onConfirm={async () => setEnviado(await envia(valor, quem))}>Arrastar para enviar</HoldButton>
 </SendFlight>
 ```
 

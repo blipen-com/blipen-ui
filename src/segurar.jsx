@@ -1,36 +1,36 @@
-// HoldButton: só faz se a pessoa segurar até o fim. Peça da Blipen UI, escrita aqui. O disco corre no sulco com a linha
-// laranja atrás, e soltar antes volta tudo. Quem usa o leitor de tela confirma com dois toques.
+// HoldButton: só faz se a pessoa arrastar o disco até o fim. Peça da Blipen UI, escrita aqui. O disco segue o dedo no sulco,
+// com a linha laranja atrás, e soltar antes volta tudo. Quem usa o teclado ou o leitor de tela confirma com dois toques.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { t, useLocale } from "./i18n.jsx";
 import { Desenho, Espera, Gaveta, junta } from "./miudos.jsx";
 import { traco } from "./traco.js";
 
-const MENOR = 600, VOLTA = 380; // ms: o mínimo que se segura, e a volta de quem soltou
-const TOQUE = 350, DICA = 1800; // ms: até onde é um toque, e quanto a explicação fica
+const VOLTA = 380; // ms: a volta de quem soltou
+const TOQUE = 8, FOLGA = 4; // px: até onde o dedo anda e ainda é um toque, e a que distância do fim já é o fim
+const DICA = 1800; // ms: quanto a explicação fica
 const PEDE = 6000, REPIQUE = 400; // ms: quanto o segundo toque é esperado, e o que ainda é o mesmo toque
-const SALTO = 100; // ms: o que um quadro pode somar. Com a página parada pelo navegador, o tempo não corre sozinho até o fim
 // o toque que o leitor de tela inventa não tem dedo: chega sem tamanho ou sem pressão
 const inventado = (e) => (e.width === 0 && e.height === 0) || (e.width === 1 && e.height === 1 && e.pressure === 0 && e.detail === 0 && e.pointerType === "mouse");
 const tecla = (e) => e.key === " " || e.key === "Enter";
 
-/** Um botão que confirma ao ser segurado até o fim. */
-export function HoldButton({ children, icon = "send", onConfirm, duration = 1300, busyLabel, doneLabel, hintLabel, againLabel, errorText, retryLabel, disabled = false, className, style, ref, ...rest }) {
+/** Um botão que confirma quando o disco é arrastado até o fim. */
+export function HoldButton({ children, icon = "send", onConfirm, busyLabel, doneLabel, hintLabel, againLabel, errorText, retryLabel, disabled = false, className, style, ref, ...rest }) {
   useLocale();
   const [fase, setFase] = useState("livre"), [erro, setErro] = useState(null), [dica, setDica] = useState(false), [pede, setPede] = useState(false);
-  const no = useRef(null), linha = useRef(null), motor = useRef(null), confirma = useRef(onConfirm);
-  const [m] = useState(() => ({ v: 0, quadro: 0, preso: false, ocupado: false, desde: 0, dica: 0, pede: 0, pediu: 0, virtual: false, vivo: true }));
+  const no = useRef(null), linha = useRef(null), disco = useRef(null), motor = useRef(null), confirma = useRef(onConfirm);
+  const [m] = useState(() => ({ v: 0, quadro: 0, preso: false, ocupado: false, dedo: null, dica: 0, pede: 0, pediu: 0, virtual: false, vivo: true }));
   useEffect(() => { confirma.current = onConfirm; });
 
   const pinta = (v) => { m.v = v; no.current?.style.setProperty("--v", v.toFixed(4)); motor.current?.vai(v); };
-  const corre = (ate, ms, fim) => {
+  const volta = () => {
     cancelAnimationFrame(m.quadro);
     const de = m.v;
-    let antes = 0, foi = 0;
+    let desde = 0;
     const anda = (agora) => {
-      foi += antes ? Math.min(SALTO, agora - antes) : 0; antes = agora;
-      const u = Math.min(1, foi / Math.max(1, ms));
-      pinta(de + (ate - de) * (ate ? u : 1 - (1 - u) ** 3));
-      if (u < 1) m.quadro = requestAnimationFrame(anda); else fim?.();
+      desde ||= agora;
+      const u = Math.min(1, (agora - desde) / VOLTA);
+      pinta(de * (1 - u) ** 3);
+      if (u < 1) m.quadro = requestAnimationFrame(anda);
     };
     m.quadro = requestAnimationFrame(anda);
   };
@@ -43,19 +43,34 @@ export function HoldButton({ children, icon = "send", onConfirm, duration = 1300
     } catch (e) {
       m.ocupado = false;
       if (!m.vivo) return;
-      setErro((typeof errorText === "function" ? errorText(e) : errorText) ?? t("aui.ask.failed")); setFase("livre"); corre(0, VOLTA);
+      setErro((typeof errorText === "function" ? errorText(e) : errorText) ?? t("aui.ask.failed")); setFase("livre"); volta();
     }
   };
-  const desce = () => {
+  // só o disco se arrasta: o dedo no resto do sulco não o move
+  const desce = (e) => {
     if (disabled || m.ocupado || m.preso) return;
-    m.preso = true; m.desde = performance.now(); esquece(); setErro(null); setDica(false); setFase("segura");
-    corre(1, Math.max(MENOR, duration) * (1 - m.v), faz);
+    const b = no.current.getBoundingClientRect(), d = disco.current.getBoundingClientRect(), margem = d.top - b.top;
+    m.dedo = { id: e.pointerId, x: e.clientX, de: m.v, curso: Math.max(1, b.width - d.width - 2 * margem), lado: getComputedStyle(no.current).direction === "rtl" ? -1 : 1, foi: 0 };
+    if (Math.abs(e.clientX - d.left - d.width / 2) > d.width / 2 + margem) return;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* o ponteiro já saiu */ }
+    cancelAnimationFrame(m.quadro);
+    m.preso = true; esquece(); setErro(null); setDica(false); setFase("arrasta");
   };
-  const solta = (explica) => {
+  const leva = (e) => {
+    const q = m.dedo;
+    if (q?.id !== e.pointerId) return;
+    const foi = (e.clientX - q.x) * q.lado, x = q.de * q.curso + foi;
+    q.foi = Math.max(q.foi, Math.abs(foi));
     if (!m.preso) return;
-    m.preso = false; setFase("livre"); corre(0, VOLTA);
-    if (explica !== true || performance.now() - m.desde > TOQUE) return;
-    setDica(true); clearTimeout(m.dica); m.dica = setTimeout(() => setDica(false), DICA);
+    if (x >= q.curso - FOLGA) faz(); else pinta(Math.max(0, x / q.curso));
+  };
+  const solta = (e) => {
+    const q = m.dedo;
+    if (e?.pointerId !== undefined && q?.id !== e.pointerId) return; // outro dedo
+    m.dedo = null;
+    if (m.preso) { m.preso = false; setFase("livre"); volta(); }
+    if (e?.type !== "pointerup" || disabled || m.ocupado || q.foi > TOQUE) return;
+    esquece(); setErro(null); setDica(true); clearTimeout(m.dica); m.dica = setTimeout(() => setDica(false), DICA);
   };
   const clica = (e) => {
     const semDedo = m.virtual || e.detail === 0;
@@ -72,7 +87,7 @@ export function HoldButton({ children, icon = "send", onConfirm, duration = 1300
   }, []);
   useEffect(() => {
     m.vivo = true;
-    const some = () => { if (document.hidden) solta(); }; // outra aba, outro app: ninguém está segurando
+    const some = () => { if (document.hidden) solta(); }; // outra aba, outro app: ninguém está arrastando
     document.addEventListener("visibilitychange", some);
     return () => { m.vivo = false; m.preso = false; document.removeEventListener("visibilitychange", some); cancelAnimationFrame(m.quadro); clearTimeout(m.dica); clearTimeout(m.pede); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -87,14 +102,14 @@ export function HoldButton({ children, icon = "send", onConfirm, duration = 1300
         <div className="ob-prende__tampa">
           <button
             {...rest} ref={junta(no, ref)} type="button" className="ob-prende__botao" data-fase={fase} disabled={disabled} aria-busy={fase === "faz" || undefined} aria-disabled={fase === "faz" || fase === "feito" || undefined}
-            onPointerDown={(e) => { if (e.button) return; m.virtual = inventado(e.nativeEvent); if (m.virtual) return; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* o ponteiro já saiu */ } desce(); }}
-            onPointerUp={() => solta(true)} onPointerCancel={solta} onLostPointerCapture={solta} onBlur={() => { solta(); esquece(); }} onContextMenu={(e) => e.preventDefault()}
-            onKeyDown={(e) => { if (!tecla(e)) return; e.preventDefault(); if (!e.repeat) desce(); }} onKeyUp={(e) => { if (tecla(e)) { e.preventDefault(); solta(true); } }}
+            onPointerDown={(e) => { if (e.button) return; m.virtual = inventado(e.nativeEvent); if (!m.virtual) desce(e); }}
+            onPointerMove={leva} onPointerUp={solta} onPointerCancel={solta} onLostPointerCapture={solta} onBlur={() => { solta(); esquece(); }} onContextMenu={(e) => e.preventDefault()}
+            onKeyDown={(e) => { if (e.repeat && tecla(e)) e.preventDefault(); /* a tecla presa não vale por dois toques */ }}
             onClick={clica}
           >
-            <span className="ob-prende__texto"><span key={String(fase === "segura" ? "livre" : fase) + pede + dica + Boolean(erro)}>{fase === "feito" && <Desenho nome="check" />}<span>{texto}</span></span></span>
+            <span className="ob-prende__texto"><span key={String(fase === "arrasta" ? "livre" : fase) + pede + dica + Boolean(erro)}>{fase === "feito" && <Desenho nome="check" />}<span>{texto}</span></span></span>
             <span ref={linha} className="ob-prende__linha" aria-hidden="true" />
-            <span className="ob-prende__disco" aria-hidden="true">{fase === "faz" ? <Espera /> : <Desenho nome={icon} size={20} />}</span>
+            <span ref={disco} className="ob-prende__disco" aria-hidden="true">{fase === "faz" ? <Espera /> : <Desenho nome={icon} size={20} />}</span>
           </button>
         </div>
       </Gaveta>

@@ -1066,24 +1066,22 @@ export type LoadMoreProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & 
 export declare function LoadMore(props: LoadMoreProps): JSX.Element;
 
 // ---- HoldButton
-export type HoldButtonProps = Omit<ComponentPropsWithRef<"button">, "type" | "children" | "onClick" | "onPointerDown" | "onPointerUp" | "onPointerCancel" | "onLostPointerCapture" | "onBlur" | "onContextMenu" | "onKeyDown" | "onKeyUp"> & {
-    /** O gesto e o que ele faz: "Segurar para enviar" */
+export type HoldButtonProps = Omit<ComponentPropsWithRef<"button">, "type" | "children" | "onClick" | "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel" | "onLostPointerCapture" | "onBlur" | "onContextMenu" | "onKeyDown"> & {
+    /** O gesto e o que ele faz: "Arrastar para enviar" */
     children: ReactNode;
     /** O desenho do disco. Sem ele, o de enviar */
     icon?: IconName | ReactElement;
-    /** Faz, quando a pessoa segura até o fim. Se devolver uma promessa, a peça espera; se ela falhar, avisa e deixa tentar de novo */
+    /** Faz, quando a pessoa arrasta o disco até o fim. Se devolver uma promessa, a peça espera; se ela falhar, avisa e deixa tentar de novo */
     onConfirm: () => unknown;
-    /** Quanto se segura, em ms. Padrão: 1300. Nunca menos que 600 */
-    duration?: number;
     /** Enquanto faz: "Enviando". Sem ele, "Aguarde" */
     busyLabel?: string;
     /** O que se lê depois: "Enviado". Sem ele, "Pronto" */
     doneLabel?: string;
-    /** Depois de um toque curto. Sem ele, "Segure até o fim" */
+    /** Depois de um toque sem arrastar. Sem ele, "Arraste até o fim" */
     hintLabel?: string;
-    /** O segundo toque de quem usa o leitor de tela: "Toque de novo para enviar". Sem ele, "Toque de novo para confirmar" */
+    /** O segundo toque de quem usa o teclado ou o leitor de tela: "Toque de novo para enviar". Sem ele, "Toque de novo para confirmar" */
     againLabel?: string;
-    /** Depois de uma falha. Sem ele, "Segurar e tentar de novo" */
+    /** Depois de uma falha. Sem ele, "Arrastar e tentar de novo" */
     retryLabel?: string;
     /** O que houve e o que fazer. Uma função recebe o erro. Sem ele, "Não deu certo agora. Tente de novo." */
     errorText?: string | ((error: unknown) => string);

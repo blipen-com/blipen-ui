@@ -66,7 +66,7 @@ export const PECAS: Record<string, ReactNode> = {
   PricingTable: <UI.PricingTable currency="BRL" plans={[{ id: "a", name: "Pro", icon: "bolt", featured: true, price: { month: 24, year: 19 }, seats: { max: 10 }, features: ["Um"] }, { id: "b", name: "Empresa", priceLabel: "Sob consulta", action: <a href="/vendas">Falar</a> }]} onChoose={async (c) => c.total !== 0} confirmation={{ label: "Abrir", onContinue: (c) => void c.plan }} />,
   ProgressBar: <><UI.ProgressBar label="Enviando" value={null} /><UI.ProgressBar aria-label="Enviando" value={3} max={5} valueText="3 de 5" id="barra" /></>,
   ProgressTracker: <UI.ProgressTracker steps={[{ id: "a", label: "A", done: true }]} />,
-  HoldButton: <><UI.HoldButton onConfirm={nada}>Segurar</UI.HoldButton><UI.HoldButton icon="edit" onConfirm={() => Promise.reject(new Error("rede"))} duration={900} busyLabel="Assinando" doneLabel="Assinado" hintLabel="Segure" againLabel="De novo" retryLabel="Tentar" errorText={(e) => String(e)} disabled id="a" ref={createRef<HTMLButtonElement>()}>Segurar para assinar</UI.HoldButton></>,
+  HoldButton: <><UI.HoldButton onConfirm={nada}>Arrastar</UI.HoldButton><UI.HoldButton icon="edit" onConfirm={() => Promise.reject(new Error("rede"))} busyLabel="Assinando" doneLabel="Assinado" hintLabel="Arraste" againLabel="De novo" retryLabel="Tentar" errorText={(e) => String(e)} disabled id="a" ref={createRef<HTMLButtonElement>()}>Arrastar para assinar</UI.HoldButton></>,
   AmountField: <><UI.AmountField currency="BRL" balance={428000} /><UI.AmountField currency="JPY" balance={5000} value="260" onChange={(v) => v.length} steps={[100, 500]} label="Valor" error={null} name="valor" disabled ref={createRef<HTMLInputElement>()} /></>,
   PersonPicker: <><UI.PersonPicker people={[{ id: "a", name: "Nina Prado" }]} /><UI.PersonPicker people={[{ id: 1, name: "Nina Prado", shortName: "Nina P.", src: "/n.png", seed: "x" }]} value={1} onChange={(id) => id.toFixed()} onOther={nada} otherLabel="Buscar" label="Para" disabled /></>,
   Receipt: <><UI.Receipt title="R$ 1,00" /><UI.Receipt status="failed" statusLabel="Não pago" title="R$ 1,00" detail="para Nina" rows={[{ label: "Data", value: "Hoje" }]} copyable={false} onRetry={async () => {}} actions={<UI.Button>Ver</UI.Button>} tabIndex={-1} ref={createRef<HTMLElement>()} /></>,
@@ -168,7 +168,7 @@ export const errados = <>
   {/* @ts-expect-error a peça é o saldo e o valor: sem saldo, não */}
   <UI.AmountField currency="BRL" />
   {/* @ts-expect-error quem confirma é o gesto inteiro, e não o clique */}
-  <UI.HoldButton onConfirm={nada} onClick={nada}>Segurar</UI.HoldButton>
+  <UI.HoldButton onConfirm={nada} onClick={nada}>Arrastar</UI.HoldButton>
   {/* @ts-expect-error valor é número */}
   <UI.TrendChart label="Nota" labels={["jan"]} current={["1"]} />
 </>;

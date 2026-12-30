@@ -24,12 +24,12 @@ function mount(el) {
 }
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const Demo = ({ titulo, children }) => /* @__PURE__ */ h("section", null, /* @__PURE__ */ h("p", { className: "ob-muted", style: { margin: "0 0 12px", fontSize: 13 } }, titulo), children);
-mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(Demo, { titulo: "D\xE1 certo" }, /* @__PURE__ */ h(HoldButton, { busyLabel: "Enviando", doneLabel: "Enviado", againLabel: "Toque de novo para enviar", onConfirm: () => espera(1200) }, "Segurar para enviar")), /* @__PURE__ */ h(Demo, { titulo: "Falha" }, /* @__PURE__ */ h(HoldButton, { errorText: "Sem conex\xE3o. Nada foi enviado.", onConfirm: async () => {
+mount(/* @__PURE__ */ h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 36 } }, /* @__PURE__ */ h(Demo, { titulo: "D\xE1 certo" }, /* @__PURE__ */ h(HoldButton, { busyLabel: "Enviando", doneLabel: "Enviado", againLabel: "Toque de novo para enviar", onConfirm: () => espera(1200) }, "Arrastar para enviar")), /* @__PURE__ */ h(Demo, { titulo: "Falha" }, /* @__PURE__ */ h(HoldButton, { errorText: "Sem conex\xE3o. Nada foi enviado.", onConfirm: async () => {
   await espera(600);
   throw new Error("sem conex\xE3o");
-} }, "Segurar para enviar")), /* @__PURE__ */ h(Demo, { titulo: "Outro \xEDcone" }, /* @__PURE__ */ h(HoldButton, { icon: "edit", doneLabel: "Assinado", onConfirm: () => {
-} }, "Segurar para assinar")), /* @__PURE__ */ h(Demo, { titulo: "Desligado" }, /* @__PURE__ */ h(HoldButton, { disabled: true, onConfirm: () => {
-} }, "Segurar para enviar"))));
+} }, "Arrastar para enviar")), /* @__PURE__ */ h(Demo, { titulo: "Outro \xEDcone" }, /* @__PURE__ */ h(HoldButton, { icon: "edit", doneLabel: "Assinado", onConfirm: () => {
+} }, "Arrastar para assinar")), /* @__PURE__ */ h(Demo, { titulo: "Desligado" }, /* @__PURE__ */ h(HoldButton, { disabled: true, onConfirm: () => {
+} }, "Arrastar para enviar"))));
 </script>
 </body>
 </html>

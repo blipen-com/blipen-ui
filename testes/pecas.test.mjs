@@ -322,7 +322,7 @@ test("peças de envio: os textos nos seis idiomas, e só o que a pessoa pode usa
   for (const [l, [outra, feito]] of Object.entries(T)) { assert.ok(desenha("PersonPicker", { people, onOther() {} }, l).includes(`>${outra}<`), l); assert.ok(desenha("Receipt", { title: "x" }, l).includes(`<span>${feito}</span>`), l); }
   const fila = desenha("PersonPicker", { people }); assert.equal(fila.match(/tabindex="0"/gi).length, 1); assert.doesNotMatch(fila, /aria-checked="true"|Outra/); assert.match(fila, /aria-label="Nina Prado".*>Nina</s);
   assert.doesNotMatch(desenha("Receipt", { title: "x", status: "failed" }), /<button/); assert.match(desenha("Receipt", { title: "x", status: "failed", onRetry() {} }), /Tentar de novo/); assert.doesNotMatch(desenha("Receipt", { title: "x", copyable: false }), /<button/);
-  assert.match(desenha("HoldButton", { children: "Segurar", onConfirm() {} }), /<button type="button" class="ob-prende__botao" data-fase="livre"/);
+  assert.match(desenha("HoldButton", { children: "Arrastar", onConfirm() {} }), /<button type="button" class="ob-prende__botao" data-fase="livre"/);
 });
 // Conferidos com outro gerador, módulo por módulo, nas 40 versões. O resumo guarda o desenho inteiro.
 const { desenhaQr } = await import("../src/qr.js"), resumo = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);

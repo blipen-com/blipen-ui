@@ -288,10 +288,10 @@ mount(<div ${LARGO}><Demo titulo="Com a conta" total={8} /><Demo titulo="Sem tot
 P.HoldButton = [300, T`const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const Demo = ({ titulo, children }) => <section><p className="ob-muted" style={{ margin: "0 0 12px", fontSize: 13 }}>{titulo}</p>{children}</section>;
 mount(<div ${LARGO}>
-  <Demo titulo="Dá certo"><HoldButton busyLabel="Enviando" doneLabel="Enviado" againLabel="Toque de novo para enviar" onConfirm={() => espera(1200)}>Segurar para enviar</HoldButton></Demo>
-  <Demo titulo="Falha"><HoldButton errorText="Sem conexão. Nada foi enviado." onConfirm={async () => { await espera(600); throw new Error("sem conexão"); }}>Segurar para enviar</HoldButton></Demo>
-  <Demo titulo="Outro ícone"><HoldButton icon="edit" doneLabel="Assinado" onConfirm={() => {}}>Segurar para assinar</HoldButton></Demo>
-  <Demo titulo="Desligado"><HoldButton disabled onConfirm={() => {}}>Segurar para enviar</HoldButton></Demo>
+  <Demo titulo="Dá certo"><HoldButton busyLabel="Enviando" doneLabel="Enviado" againLabel="Toque de novo para enviar" onConfirm={() => espera(1200)}>Arrastar para enviar</HoldButton></Demo>
+  <Demo titulo="Falha"><HoldButton errorText="Sem conexão. Nada foi enviado." onConfirm={async () => { await espera(600); throw new Error("sem conexão"); }}>Arrastar para enviar</HoldButton></Demo>
+  <Demo titulo="Outro ícone"><HoldButton icon="edit" doneLabel="Assinado" onConfirm={() => {}}>Arrastar para assinar</HoldButton></Demo>
+  <Demo titulo="Desligado"><HoldButton disabled onConfirm={() => {}}>Arrastar para enviar</HoldButton></Demo>
 </div>);`];
 P.AmountField = [490, T`function Demo({ comeco, ...resto }) {
   const [v, setV] = React.useState(comeco);
@@ -326,7 +326,7 @@ function Demo() {
     <PersonPicker people={PESSOAS} value={quem} onChange={setQuem} />
     <AmountField currency="BRL" balance={SALDO} steps={[5000, 10000, 50000]} value={valor} onChange={setValor} />
     <Keypad letters={false} length={9} value={valor} onChange={setValor} aria-label="Valor" style={{ maxWidth: "none" }} />
-    <HoldButton busyLabel="Enviando" doneLabel="Enviado" disabled={!v || v > SALDO} onConfirm={async () => { const envio = { v, nome: PESSOAS.find((p) => p.id === quem).name }; await espera(500); setFoi(envio); }}>Segurar para enviar</HoldButton>
+    <HoldButton busyLabel="Enviando" doneLabel="Enviado" disabled={!v || v > SALDO} onConfirm={async () => { const envio = { v, nome: PESSOAS.find((p) => p.id === quem).name }; await espera(500); setFoi(envio); }}>Arrastar para enviar</HoldButton>
   </SendFlight>;
 }
 mount(<Demo />);`];

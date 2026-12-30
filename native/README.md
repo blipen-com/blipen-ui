@@ -159,7 +159,7 @@ depois do toque bate **uma vez só**.
 | `NavItem`, `TabItem`, linhas e menus | Uma batida leve, ao soltar |
 | Arrastar de um passo a outro: `ScrollSelect`, `TimeRange`, `ReorderList`, `RowActions`, `WalletCard`, `FlowChart` e `SegmentedControl` | Uma batida pequena a cada passo |
 | Uma lista com `ScrollRuler` | Uma batida pequena a cada risco: ao arrastar a régua e ao rolar a lista, com o dedo e no embalo |
-| `HoldButton` | Cresce enquanto se segura, e no fim diz se deu certo |
+| `HoldButton` | Cresce conforme o disco anda, e no fim diz se deu certo |
 | Uma ação que falhou, em `ActionButton` e `HoldButton` | A batida de erro do aparelho |
 
 As opções soltas do `SegmentedControl` (`buttons`), quando rolam, batem a cada opção que avança, com o dedo e no embalo. A fileira
@@ -220,7 +220,7 @@ O simulador do iPhone não vibra: confira em um aparelho.
 | `Button` | `aria-expanded` diz ao leitor de tela se está aberto o que o botão abre |
 | `FeatureGrid` | Os azulejos viram uma lista onde três não cabem, e com letra grande isso chega antes. No iPhone uma palavra longa não recebe hífen |
 | `FormField` | `children` é um controle só, que recebe o nome e `disabled`, ou uma função que os recebe: `{(controle) => <Grupo {...controle} />}`. O asterisco de `required` só aparece: o React Native não tem como dizer "obrigatório" ao leitor de tela |
-| `HoldButton` | `children`, `busyLabel` e `doneLabel` são texto. Segura-se com o dedo; com o leitor de tela ou um teclado físico, o primeiro toque pergunta e o segundo faz. Se o app for para trás de outro, ele solta |
+| `HoldButton` | `children`, `busyLabel` e `doneLabel` são texto. Arrasta-se o disco até o fim; tocar ou segurar só explica o gesto. Com o leitor de tela ou um teclado físico, o primeiro toque pergunta e o segundo faz. Se o app for para trás de outro, ele solta |
 | `IconButton` | `color` muda a cor do ícone. `espelhado` vira só o ícone, para um lado usar o desenho do outro |
 | `ItemMark` | `parada`: em uma lista longa, sem cor animada. `color`: a cor do ícone ou da inicial. `src` e `picture` aceitam também um `require`. `onError`: a imagem não abriu, para trocar pela inicial |
 | `NavItem` | Cada linha é uma peça solta, como na versão React no celular, e o sulco não desliza de uma para outra. Ponha as linhas dentro de `Acoes`. `count` aceita um texto. Com letra maior que a comum, o que não cabe quebra |
@@ -256,7 +256,7 @@ O simulador do iPhone não vibra: confira em um aparelho.
 <SendFlight active={enviado} onEnd={() => setTela('comprovante')} style={{ gap: 24 }}>
   <PersonPicker … />
   <AmountField … />
-  <HoldButton onConfirm={async () => { await envia(); setEnviado(true); }}>Segurar para enviar</HoldButton>
+  <HoldButton onConfirm={async () => { await envia(); setEnviado(true); }}>Arrastar para enviar</HoldButton>
 </SendFlight>
 ```
 

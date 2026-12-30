@@ -306,15 +306,16 @@ export function medidasDosApps({ v, n, usa, mov, acha, tokens, linhaBase, formas
   usa(discoDaPrende, 'width', 'var(--disco)', 'HoldButton');
   const [linhaInicio, linhaFim] = v(linhaDaPrende, 'inset-inline').split(' ').map(px);
   const [textoInicio, textoFim] = v('.ob-prende__texto', 'padding-inline').split(' ').map(px);
-  const [menorTempo, voltaDaPrende] = SEGURA(/const MENOR = (\d+), VOLTA = (\d+);/, 'os tempos do HoldButton');
-  const [toqueCurto, dica] = SEGURA(/const TOQUE = (\d+), DICA = (\d+);/, 'o toque curto do HoldButton');
+  const [voltaDaPrende] = SEGURA(/const VOLTA = (\d+);/, 'a volta do HoldButton');
+  const [toqueCurto, folga] = SEGURA(/const TOQUE = (\d+), FOLGA = (\d+);/, 'o toque curto do HoldButton');
+  const [dica] = SEGURA(/const DICA = (\d+);/, 'a explicação do HoldButton');
   const [pede, repique] = SEGURA(/const PEDE = (\d+), REPIQUE = (\d+);/, 'o segundo toque do HoldButton');
   const HoldButton = {
     altura: n(daPrende, 'height'), raio: n(daPrende, 'border-radius'), letra: texto(daPrende), desligado: Number(v(`${daPrende}:disabled`, 'opacity')), inicio: textoInicio, fim: textoFim, vao: n('.ob-prende__texto > span', 'gap'),
     disco: { tamanho: n('.ob-prende', '--disco'), margem: n(discoDaPrende, 'top'), icone: SEGURA(/nome=\{icon\} size=\{(\d+)\}/, 'o ícone do HoldButton')[0] },
     linha: { inicio: linhaInicio, fim: linhaFim, borda: SEGURA(/grosso: 4, borda: (\d+)/, 'a linha do HoldButton')[0], some: mov(linhaDaPrende, 'opacity') }, chega: mov('.ob-prende__texto > span', 'ob-voz-chega', 'animation'),
     // A volta desacelera como 1 - (1 - u)³, que em curva de Bézier é esta.
-    dura: SEGURA(/duration = (\d+)/, 'o tempo do HoldButton')[0], menor: menorTempo, volta: { duracao: voltaDaPrende, curva: [1 / 3, 1, 2 / 3, 1].map(casas) }, toque: toqueCurto, dica, pede, repique, salto: SEGURA(/const SALTO = (\d+);/, 'o salto do HoldButton')[0],
+    volta: { duracao: voltaDaPrende, curva: [1 / 3, 1, 2 / 3, 1].map(casas) }, toque: toqueCurto, folga, dica, pede, repique,
   };
 
   // AmountField
