@@ -2,6 +2,10 @@
 
 Toda versão publicada tem uma entrada aqui. Números no formato [semver](https://semver.org/lang/pt-BR/): antes da 1.0.0, uma mudança que quebra algo sobe o número do meio.
 
+## 0.1.29
+
+- Retorno tátil no React Native: o botão é uma tecla, e a escolha dá um clique só
+
 ## 0.1.28
 
 - Sai a BlipenUiMark: o logo da biblioteca é o símbolo do Blipen
