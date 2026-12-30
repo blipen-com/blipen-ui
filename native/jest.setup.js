@@ -1,9 +1,11 @@
 // O Reanimated anima no lado nativo, que não existe no Jest. Aqui cada valor vai direto ao fim.
 jest.mock('react-native-reanimated', () => {
-  const { useRef } = jest.requireActual('react');
+  const { useEffect, useRef } = jest.requireActual('react');
   const { Text, View } = jest.requireActual('react-native');
+  // Quem acompanha um valor animado é chamado a cada mudança.
+  const reacoes = new Set();
   const valor = (inicial) => {
-    const v = { value: inicial, get: () => v.value, set: (novo) => { v.value = novo; } };
+    const v = { value: inicial, get: () => v.value, set: (novo) => { v.value = novo; reacoes.forEach((reage) => reage()); } };
     return v;
   };
   // O último quadro pedido: o teste chama `quadros.passa(ms)` para o tempo correr, se ele estiver ligado.
@@ -20,6 +22,22 @@ jest.mock('react-native-reanimated', () => {
     },
     interpolateColor: (v, _entrada, [de, para]) => (v < 0.5 ? de : para),
     useAnimatedProps: (faz) => faz(),
+    useAnimatedReaction: (prepara, reage) => {
+      const r = useRef({});
+      useEffect(() => void Object.assign(r.current, { prepara, reage }));
+      useEffect(() => {
+        const vez = () => {
+          const { antes } = r.current;
+          const agora = r.current.prepara();
+          if (agora === antes) return;
+          r.current.antes = agora;
+          r.current.reage(agora, antes ?? null);
+        };
+        vez();
+        reacoes.add(vez);
+        return () => void reacoes.delete(vez);
+      }, []);
+    },
     useAnimatedStyle: (faz) => faz(),
     useDerivedValue: (faz) => valor(faz()),
     useReducedMotion: () => false,

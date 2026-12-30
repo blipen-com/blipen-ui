@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useAnimatedReaction, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useFuncoes } from '../base/funcoes';
@@ -9,7 +9,7 @@ import { anima } from '../base/movimento';
 import { pecas } from '../base/pecas';
 import { useTema } from '../base/tema';
 import { useBate } from '../base/toque';
-import { lugar, naFileira, paradas, paraMostrar, proximas, type Lugar } from './contasDaFileira';
+import { lugar, naFileira, paradas, paraMostrar, proximas, sentida, type Lugar } from './contasDaFileira';
 import { Conteudo, larguraDoNome, nomeDa, paraOLeitor, TETO, useLeitorDeTela, type Opcao, type PropsDasOpcoes } from './opcoes';
 import { Relevo } from './Relevo';
 
@@ -74,6 +74,9 @@ export function Fileira({ nome, opcoes, valor, aoEscolher, abas, desligado }: Pr
   const [comeco] = useState(() => paraMostrar(ativa, 0, todas));
   const p = useSharedValue(comeco);
   const alvo = useRef(comeco);
+  // Quem move a fileira é a mão: o dedo, ou o embalo que ele deixou. Andando sozinha, depois de um toque, ela não bate.
+  const naMao = useSharedValue(false);
+  const bateu = useSharedValue(comeco);
   // Só muda quando outras opções precisam existir na tela.
   const [faixa, setFaixa] = useState(() => faixaDe(comeco, opcoes.length));
   const quantas = opcoes.length;
@@ -85,9 +88,10 @@ export function Fileira({ nome, opcoes, valor, aoEscolher, abas, desligado }: Pr
     (i: number, ja = false) => {
       alvo.current = Math.min(ultima, Math.max(0, i));
       setCentro(alvo.current);
+      naMao.set(false);
       p.set(anima(alvo.current, P.anda, quieto || ja));
     },
-    [p, quieto, setCentro, ultima],
+    [naMao, p, quieto, setCentro, ultima],
   );
   // Escolheu outra: ela fica à vista. Mudou só a medida: a fileira continua onde está; antes de a pessoa mexer, onde a escolhida estiver.
   const antes = useRef({ valor, todas });
@@ -105,10 +109,6 @@ export function Fileira({ nome, opcoes, valor, aoEscolher, abas, desligado }: Pr
   const de = useSharedValue(0);
   const perto = useSharedValue(comeco);
   const bate = useBate();
-  const passou = useCallback((i: number) => {
-    bate('passo');
-    setCentro(i);
-  }, [bate, setCentro]);
   const pegou = useCallback(() => {
     mexida.current = true;
     aoUsar?.();
@@ -127,6 +127,8 @@ export function Fileira({ nome, opcoes, valor, aoEscolher, abas, desligado }: Pr
       cancelAnimation(p);
       de.set(absoluteX);
       perto.set(Math.round(p.get()));
+      bateu.set(Math.min(ultima, Math.max(0, Math.round(p.get()))));
+      naMao.set(true);
       scheduleOnRN(pegou);
     },
     onUpdate: ({ absoluteX }) => {
@@ -138,7 +140,7 @@ export function Fileira({ nome, opcoes, valor, aoEscolher, abas, desligado }: Pr
       const aqui = Math.round(p.get());
       if (Math.abs(aqui - perto.get()) < LONGE) return;
       perto.set(aqui);
-      scheduleOnRN(passou, aqui);
+      scheduleOnRN(setCentro, aqui);
     },
     onDeactivate: ({ canceled, velocityX }) => {
       'worklet';
@@ -147,6 +149,18 @@ export function Fileira({ nome, opcoes, valor, aoEscolher, abas, desligado }: Pr
       scheduleOnRN(parou, fim);
     },
   });
+
+  // Uma batida pequena a cada opção que avança, com o dedo e no embalo.
+  useAnimatedReaction(
+    () => p.get(),
+    (valor) => {
+      if (!naMao.get()) return;
+      const agora = sentida(valor, bateu.get(), ultima);
+      if (agora === bateu.get()) return;
+      bateu.set(agora);
+      scheduleOnRN(bate, 'passo');
+    },
+  );
 
   const toca = (j: number) => {
     aoUsar?.();

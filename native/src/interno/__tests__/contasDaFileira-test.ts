@@ -1,4 +1,4 @@
-import { cabem, lugar, paradas, paraMostrar, proximas } from '../contasDaFileira';
+import { cabem, lugar, paradas, paraMostrar, proximas, sentida } from '../contasDaFileira';
 
 const W = 354;
 const MUITOS = [40, 70, 50, 55, 80, 60, 90, 50, 130];
@@ -43,4 +43,13 @@ it('a vizinha não vem junto se a escolhida não couber inteira com ela', () => 
   const textos = [60, 300, 60];
   const todas = paradas(textos, W);
   expect(todas[paraMostrar(1, 0, todas)]!.i).toBe(1);
+});
+it('a opção só conta depois do meio do caminho, e o dedo que treme na divisa não a conta de novo', () => {
+  expect([0.4, 0.5, 0.59, 0.61, 1].map((v) => sentida(v, 0, 5))).toEqual([0, 0, 0, 1, 1]);
+  expect([0.55, 0.45, 0.41, 0.39].map((v) => sentida(v, 1, 5))).toEqual([1, 1, 1, 0]);
+  expect(sentida(3.2, 0, 5)).toBe(3);
+});
+it('puxar além da ponta não conta opção nenhuma', () => {
+  expect(sentida(-0.7, 0, 5)).toBe(0);
+  expect(sentida(5.7, 5, 5)).toBe(5);
 });

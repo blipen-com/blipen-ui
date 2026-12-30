@@ -161,6 +161,9 @@ depois do toque bate **uma vez só**.
 | `HoldButton` | Cresce enquanto se segura, e no fim diz se deu certo |
 | Uma ação que falhou, em `ActionButton` e `HoldButton` | A batida de erro do aparelho |
 
+As opções soltas do `SegmentedControl` (`buttons`), quando rolam, batem a cada opção que avança, com o dedo e no embalo. A fileira
+que anda sozinha, porque a pessoa tocou em uma opção, não bate, nem ao puxar além da ponta.
+
 Rolar a tela com o dedo em cima de um botão não bate, e uma peça desligada ou ocupada também não. Acionado pelo leitor de tela ou
 pelo teclado, sem o dedo, o botão dá só a batida de afundar. O `ColorPicker` não bate,
 porque a cor muda sem passos.

@@ -64,6 +64,16 @@ export function paraMostrar(j: number, atual: number, todas: readonly Parada[]):
   return j < k + (todas[k]?.n ?? 1) ? k : limita(j, todas.length - 1);
 }
 
+/** Quanto a fileira precisa passar do meio do caminho para contar a opção: parado bem na divisa, o dedo treme e bateria sem parar. */
+const TREME = 0.1;
+
+/** A última parada que a mão sentiu, com a fileira em `valor`. Além das pontas não há mais nenhuma. */
+export function sentida(valor: number, antes: number, ultima: number): number {
+  'worklet';
+  const q = Math.min(ultima, Math.max(0, valor));
+  return Math.abs(q - antes) > 0.5 + TREME ? Math.round(q) : antes;
+}
+
 /** Tocar em uma bolinha traz as próximas opções. */
 export function proximas(j: number, atual: number, todas: readonly Parada[]): number {
   const i = limita(Math.round(atual), todas.length - 1);

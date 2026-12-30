@@ -34,8 +34,10 @@ async function aperta(alvo: Alvo, ms = 90) {
   await fireEvent(alvo, 'pressOut');
 }
 
+// O relógio só anda para a frente: dois passos muito juntos são um só, também entre um teste e o outro.
+let relogio = Date.now();
 beforeEach(() => {
-  jest.useFakeTimers();
+  jest.useFakeTimers({ now: (relogio += 60_000) });
   mockBatidas.length = 0;
   mockPrepara.mockClear();
 });
@@ -154,5 +156,58 @@ describe('retorno tátil', () => {
     await aperta(screen.getByRole('switch'));
     expect(mockBatidas).toEqual([]);
     expect(mockPrepara).not.toHaveBeenCalled();
+  });
+});
+
+describe('a fileira do SegmentedControl', () => {
+  const { gestos } = jest.requireMock('react-native-gesture-handler') as { gestos: { pan: Record<'onActivate' | 'onUpdate' | 'onDeactivate', (e: object) => void> } };
+  const NOMES = ['Todos', 'Favoritos', 'Contas', 'Cartões', 'Notas', 'Identidades', 'Viagens', 'Documentos'];
+  const fileira = async () => {
+    await poe(<SegmentedControl aria-label="Filtro" options={NOMES.map((nome) => ({ value: nome }))} defaultValue="Todos" />);
+    await fireEvent(screen.getByLabelText('Filtro').parent!, 'layout', { nativeEvent: { layout: { width: 354 } } });
+  };
+  const comeca = () => act(async () => gestos.pan.onActivate({ absoluteX: 300 }));
+  const leva = (...xs: number[]) => act(async () => xs.forEach((absoluteX) => gestos.pan.onUpdate({ absoluteX })));
+  const solta = (velocityX: number) => act(async () => gestos.pan.onDeactivate({ canceled: false, velocityX }));
+
+  it('bate um passo a cada opção que avança com o dedo, na ida e na volta', async () => {
+    await fileira();
+    await comeca();
+    await leva(290);
+    expect(mockBatidas).toEqual([]);
+    await leva(200);
+    expect(mockBatidas).toEqual(['passo']);
+    await espera(100);
+    await leva(300);
+    expect(mockBatidas).toEqual(['passo', 'passo']);
+  });
+
+  it('bate também no embalo, depois de soltar', async () => {
+    await fileira();
+    await comeca();
+    await leva(290);
+    await solta(-500);
+    expect(mockBatidas).toEqual(['passo']);
+  });
+
+  it('puxar além da ponta não bate', async () => {
+    await fileira();
+    await comeca();
+    await leva(500, 700);
+    await solta(500);
+    expect(mockBatidas).toEqual([]);
+  });
+
+  it('andando sozinha, depois de um toque na bolinha, só o toque bate', async () => {
+    await fileira();
+    // Uma rolagem antes: o que ela deixou não pode contar para o toque.
+    await comeca();
+    await leva(200);
+    await solta(0);
+    expect(mockBatidas).toEqual(['passo']);
+    mockBatidas.length = 0;
+    await espera(100);
+    await aperta(screen.getByRole('radio', { name: 'Identidades' }));
+    expect(mockBatidas).toEqual(['escolhe']);
   });
 });
