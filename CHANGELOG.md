@@ -2,6 +2,10 @@
 
 Toda versão publicada tem uma entrada aqui. Números no formato [semver](https://semver.org/lang/pt-BR/): antes da 1.0.0, uma mudança que quebra algo sobe o número do meio.
 
+## 0.1.34
+
+- ItemMark: aceita a imagem que a pessoa escolheu
+
 ## 0.1.33
 
 - Regra: peça nova é escrita do zero, sem partir da affectUI [skip ci]
