@@ -2,6 +2,11 @@
 
 Toda versão publicada tem uma entrada aqui. Números no formato [semver](https://semver.org/lang/pt-BR/): antes da 1.0.0, uma mudança que quebra algo sobe o número do meio.
 
+## 0.2.1
+
+- ScrollRuler: classes com nome próprio, sem encolher a barra da PricingTable
+- ScrollSelect: só o botão do meio recebe o toque
+
 ## 0.2.0
 
 - HoldButton: confirma ao arrastar o disco até o fim, e não mais ao segurar
