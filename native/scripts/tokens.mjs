@@ -315,11 +315,13 @@ pecas.IconButton = {
   usa('.ob .ob-tile--lg.ob-tile--lg', 'box-shadow', 'var(--shadow-card)', 'ItemMark');
   usa('.ob .ob-tile--mark:not(.ob-tile--lg)', 'box-shadow', 'none', 'ItemMark');
   const inicial = (fontSize) => ({ fontSize, lineHeight: arredonda(fontSize * Number(v('.ob-tile', 'line-height'))), fontWeight: v('.ob-tile', 'font-weight') });
+  const placa = (seletor) => Number(acha(v(seletor, 'box-shadow'), /^0 0 0 (\d+)px var\(--placa\)$/, 'a placa do ItemMark')[0]);
   pecas.ItemMark = {
-    sm: { tamanho: n('.ob .ob-tile--sm.ob-tile--sm', 'width'), icone: sm, inicial: inicial(n('.ob .ob-tile--mark.ob-tile--sm', 'font-size')) },
-    md: { tamanho: n('.ob-tile', 'width'), icone: md, inicial: inicial(n('.ob .ob-tile--mark:not(.ob-tile--lg)', 'font-size')) },
-    lg: { tamanho: n('.ob .ob-tile--lg.ob-tile--lg', 'width'), icone: lg, inicial: inicial(n('.ob .ob-tile--lg.ob-tile--lg', 'font-size')) },
+    sm: { tamanho: n('.ob .ob-tile--sm.ob-tile--sm', 'width'), icone: sm, placa: placa('.ob-tile img[data-tone]'), inicial: inicial(n('.ob .ob-tile--mark.ob-tile--sm', 'font-size')) },
+    md: { tamanho: n('.ob-tile', 'width'), icone: md, placa: placa('.ob-tile img[data-tone]'), inicial: inicial(n('.ob .ob-tile--mark:not(.ob-tile--lg)', 'font-size')) },
+    lg: { tamanho: n('.ob .ob-tile--lg.ob-tile--lg', 'width'), icone: lg, placa: placa('.ob-tile--lg img[data-tone]'), inicial: inicial(n('.ob .ob-tile--lg.ob-tile--lg', 'font-size')) },
     raioDaImagem: n('.ob-tile img', 'border-radius'),
+    raioNaPlaca: n('.ob-tile img[data-tone]', 'border-radius'),
   };
 }
 {

@@ -4,6 +4,10 @@ import { View } from 'react-native';
 import { Acoes as Linhas, Badge, BlipenMark, Button, Dial, Icon, IconButton, iconNames, ItemMark, NavItem, Avatar, Separator, Spinner, EmptyState, LoadMore, Notice, ProgressBar, QrCode, Texto } from '../src/blipen-ui';
 import { Quadro } from './Quadro';
 
+/** Dois ícones de um ponto só: um some no tema escuro, o outro no claro. */
+const PRETO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==';
+const BRANCO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGP4DwABAQEAsTj2FAAAAABJRU5ErkJggg==';
+
 export function Acoes() {
   const [preso, setPreso] = useState(true);
   const [ocupado, setOcupado] = useState(false);
@@ -61,6 +65,8 @@ export function Acoes() {
         <ItemMark initial="B" />
         <ItemMark icon="key" size="lg" />
         <ItemMark icon="key" color="accent" />
+        <ItemMark src={PRETO} srcTone="dark" />
+        <ItemMark src={BRANCO} srcTone="light" />
         <BlipenMark size={28} />
         <Spinner label="Carregando" />
         <Spinner size={28} />

@@ -114,6 +114,12 @@
 .ob-tile--sm { width: 28px; height: 28px; font-size: 12px; }
 .ob-tile--lg { width: 56px; height: 56px; font-size: 22px; }
 .ob-tile img { display: block; border-radius: 3px; }
+/* O ícone escuro demais, ou claro demais, ganha uma placa só no tema em que some. Ela cresce para fora: o ícone não muda de tamanho nem de lugar. */
+:root, [data-theme="dark"] { --placa-dark: var(--color-ink); --placa-light: transparent; }
+[data-theme="light"] { --placa-dark: transparent; --placa-light: var(--color-ink); }
+.ob-tile img[data-tone] { --placa: var(--placa-dark); border-radius: 4px; background: var(--placa); box-shadow: 0 0 0 4px var(--placa); }
+.ob-tile img[data-tone="light"] { --placa: var(--placa-light); }
+.ob-tile--lg img[data-tone] { box-shadow: 0 0 0 6px var(--placa); }
 /* ---------- Lista ---------- */
 
 .ob-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }

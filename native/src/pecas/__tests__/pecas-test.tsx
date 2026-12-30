@@ -4,7 +4,7 @@ import type { SharedValue } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import {
-  Acoes, ActionButton, AtrasDoVeu, Avatar, Badge, BlipenMark, BlipenUI, Button, Calendar, CallPanel, Checkbox, CodeScanner, ColorPicker, Conversation, DayList, DayStrip, Dial, DockBar, EmptyState, FeatureGrid, FlowChart, FormField, Icon, IconButton, ItemMark, NavItem, OtpInput, PostCard, ProgressBar, ReorderList, RowActions, ScrollSelect, SegmentedControl, Select, Separator, ShareChart, Spinner, StepDialog, Switch, TabBar, TabItem, TagInput, Tela, TextArea, TextField, ThemeSwitch, TimedRequest, TimeRange, VoiceBar, VoiceDial, WalletCard, type FuncoesDoApp, type Tema,
+  Acoes, ActionButton, AtrasDoVeu, Avatar, Badge, BlipenMark, BlipenUI, Button, Calendar, CallPanel, Checkbox, CodeScanner, ColorPicker, Conversation, DayList, DayStrip, Dial, DockBar, EmptyState, FeatureGrid, FlowChart, FormField, Icon, IconButton, ItemMark, NavItem, OtpInput, PostCard, ProgressBar, ReorderList, RowActions, ScrollSelect, SegmentedControl, Select, Separator, ShareChart, Spinner, StepDialog, Switch, TabBar, TabItem, TagInput, Tela, TextArea, TextField, ThemeSwitch, TimedRequest, TimeRange, tokens, VoiceBar, VoiceDial, WalletCard, type FuncoesDoApp, type Tema,
 } from '../../index';
 
 const TELA = { frame: { x: 0, y: 0, width: 320, height: 640 }, insets: { top: 0, bottom: 0, left: 0, right: 0 } };
@@ -44,6 +44,7 @@ const TODAS: [string, ReactElement][] = [
   ['Icon', <Icon key="x" name="check" />],
   ['IconButton', <IconButton key="x" icon="x" label="Fechar" />],
   ['ItemMark', <ItemMark key="x" initial="B" />],
+  ['ItemMark com placa', <ItemMark key="x" src="https://exemplo.com/icone.png" srcTone="light" />],
   ['NavItem', <Acoes key="x"><NavItem icon="check" label="Tudo" count={1284} current /><NavItem icon="x">Outra</NavItem></Acoes>],
   ['OtpInput', <OtpInput key="x" separator onResend={() => {}} />],
   ['ProgressBar', <ProgressBar key="x" value={40} label="Envio" />],
@@ -327,6 +328,16 @@ it('NavItem: diz o nome com a conta e se é o lugar aberto', async () => {
   expect(linha.props.accessibilityState.selected).toBe(true);
   await toca(linha);
   expect(onClick).toHaveBeenCalledTimes(1);
+});
+
+it('ItemMark: a placa só aparece no tema em que o ícone some', async () => {
+  const fundo = async (srcTone: 'dark' | 'light' | undefined, tema: Tema) => {
+    const { toJSON, unmount } = await monta(<ItemMark src="https://exemplo.com/icone.png" srcTone={srcTone} />, { tema });
+    const tem = JSON.stringify(toJSON()).includes(`"backgroundColor":"${tokens.cor[tema].ink}"`);
+    await unmount();
+    return tem;
+  };
+  expect([await fundo('dark', 'dark'), await fundo('dark', 'light'), await fundo('light', 'light'), await fundo('light', 'dark'), await fundo(undefined, 'dark')]).toEqual([true, false, true, false, false]);
 });
 
 it('Button: diz se está aberto o que ele abre', async () => {

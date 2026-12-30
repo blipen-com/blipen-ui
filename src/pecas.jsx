@@ -151,12 +151,12 @@ export function BlipenMark({ size = 16, ...rest }) {
 }
 
 /** A marca de um item: o ícone do site (`src`), o ícone da categoria (`icon`) ou a inicial. */
-export function ItemMark({ initial, icon, src, size = "md" }) {
+export function ItemMark({ initial, icon, src, srcTone, size = "md" }) {
   const px = size === "lg" ? 30 : size === "sm" ? 18 : 22;
   const cls = "ob-tile ob-tile--mark" + (size !== "md" ? " ob-tile--" + size : "");
   return (
     <span className={cls} aria-hidden="true">
-      {src ? <img src={src} alt="" width={px} height={px} /> : icon ? <Icon name={icon} size={px} /> : initial}
+      {src ? <img src={src} alt="" width={px} height={px} data-tone={srcTone} /> : icon ? <Icon name={icon} size={px} /> : initial}
     </span>
   );
 }

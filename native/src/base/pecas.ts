@@ -345,6 +345,7 @@ export const pecas = {
     sm: {
       tamanho: 32,
       icone: 18,
+      placa: 4,
       inicial: {
         fontSize: 15,
         lineHeight: 15,
@@ -354,6 +355,7 @@ export const pecas = {
     md: {
       tamanho: 40,
       icone: 22,
+      placa: 4,
       inicial: {
         fontSize: 17,
         lineHeight: 17,
@@ -363,6 +365,7 @@ export const pecas = {
     lg: {
       tamanho: 72,
       icone: 30,
+      placa: 6,
       inicial: {
         fontSize: 26,
         lineHeight: 26,
@@ -370,6 +373,7 @@ export const pecas = {
       },
     },
     raioDaImagem: 3,
+    raioNaPlaca: 4,
   },
   Checkbox: {
     caixa: 26,
