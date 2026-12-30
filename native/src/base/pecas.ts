@@ -372,6 +372,10 @@ export const pecas = {
         fontWeight: '700',
       },
     },
+    foto: {
+      sm: 24,
+      md: 28,
+    },
     raioDaImagem: 3,
     raioNaPlaca: 4,
   },

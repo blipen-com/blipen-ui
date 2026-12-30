@@ -119,6 +119,10 @@
 .ob-tile img[data-tone] { --placa: var(--placa-dark); border-radius: 4px; background: var(--placa); box-shadow: 0 0 0 4px var(--placa); }
 .ob-tile img[data-tone="light"] { --placa: var(--placa-light); }
 .ob-tile--lg img[data-tone] { box-shadow: 0 0 0 6px var(--placa); }
+/* A imagem que a pessoa escolheu não é um ícone solto: enche um círculo, cortada pelo meio. Na grande, o círculo inteiro. */
+.ob-tile .ob-tile__foto { width: 28px; height: 28px; border-radius: 999px; object-fit: cover; }
+.ob-tile--sm .ob-tile__foto { width: 24px; height: 24px; }
+.ob-tile--lg .ob-tile__foto { width: 100%; height: 100%; }
 /* ---------- Lista ---------- */
 
 .ob-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }

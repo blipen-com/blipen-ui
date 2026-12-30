@@ -1872,7 +1872,7 @@ export type IconProps = Omit<ComponentPropsWithoutRef<"svg">, "name" | "children
 export declare function Icon(props: IconProps): JSX.Element;
 export type BlipenMarkProps = Omit<ComponentPropsWithoutRef<"svg">, "children"> & { /** Altura em px */ size?: number };
 export declare function BlipenMark(props: BlipenMarkProps): JSX.Element;
-export type ItemMarkProps = { initial?: string; icon?: IconName; /** Ícone do site */ src?: string; /** O ícone some no fundo escuro ("dark") ou no claro ("light"): nesse tema, ganha uma placa */ srcTone?: "dark" | "light"; size?: "sm" | "md" | "lg" };
+export type ItemMarkProps = { initial?: string; icon?: IconName; /** Ícone do site */ src?: string; /** O ícone some no fundo escuro ("dark") ou no claro ("light"): nesse tema, ganha uma placa */ srcTone?: "dark" | "light"; /** A imagem que a pessoa escolheu para o item. Enche o círculo e vale mais que o resto */ picture?: string; size?: "sm" | "md" | "lg" };
 export declare function ItemMark(props: ItemMarkProps): JSX.Element;
 export type TabItemProps = { icon: IconName | ReactElement; label: ReactNode; current?: boolean; /** Contagem sobre o ícone */ badge?: number | string } & Omit<ComponentPropsWithoutRef<"button">, "children" | "type">;
 /** Uma aba da barra de baixo do app mobile. */

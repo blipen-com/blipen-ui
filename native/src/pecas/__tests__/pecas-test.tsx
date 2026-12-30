@@ -45,6 +45,7 @@ const TODAS: [string, ReactElement][] = [
   ['IconButton', <IconButton key="x" icon="x" label="Fechar" />],
   ['ItemMark', <ItemMark key="x" initial="B" />],
   ['ItemMark com placa', <ItemMark key="x" src="https://exemplo.com/icone.png" srcTone="light" />],
+  ['ItemMark com a imagem da pessoa', <ItemMark key="x" picture="https://exemplo.com/praia.jpg" size="lg" />],
   ['NavItem', <Acoes key="x"><NavItem icon="check" label="Tudo" count={1284} current /><NavItem icon="x">Outra</NavItem></Acoes>],
   ['OtpInput', <OtpInput key="x" separator onResend={() => {}} />],
   ['ProgressBar', <ProgressBar key="x" value={40} label="Envio" />],
@@ -338,6 +339,17 @@ it('ItemMark: a placa só aparece no tema em que o ícone some', async () => {
     return tem;
   };
   expect([await fundo('dark', 'dark'), await fundo('dark', 'light'), await fundo('light', 'light'), await fundo('light', 'dark'), await fundo(undefined, 'dark')]).toEqual([true, false, true, false, false]);
+});
+
+it('ItemMark: a imagem da pessoa vale mais que o ícone do site e enche o círculo', async () => {
+  for (const [size, lado] of [['sm', 24], ['md', 28], ['lg', 72]] as const) {
+    const { toJSON, unmount } = await monta(<ItemMark size={size} src="https://exemplo.com/icone.png" srcTone="dark" picture="https://exemplo.com/praia.jpg" />, { tema: 'dark' });
+    const arvore = JSON.stringify(toJSON());
+    expect(arvore).toContain('praia.jpg');
+    expect(arvore).not.toContain('icone.png');
+    expect(arvore).toContain(`"width":${lado},"height":${lado},"borderRadius":${lado / 2}`);
+    await unmount();
+  }
 });
 
 it('Button: diz se está aberto o que ele abre', async () => {

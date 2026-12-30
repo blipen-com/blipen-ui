@@ -46,7 +46,7 @@ export const PECAS: Record<string, ReactNode> = {
   GoalGauge: <UI.GoalGauge label="Vendas" value={null} goal={120} max={150} goalLabel="Alvo" format={(n) => n.toFixed()} id="meta" />,
   Icon: <UI.Icon name="face" size={20} strokeWidth="2.2" className="x" />,
   IconButton: <UI.IconButton icon="copy" label="Copiar" pressed />,
-  ItemMark: <><UI.ItemMark initial="B" size="lg" /><UI.ItemMark src="/icone.png" srcTone="dark" /></>,
+  ItemMark: <><UI.ItemMark initial="B" size="lg" /><UI.ItemMark src="/icone.png" srcTone="dark" /><UI.ItemMark picture="/praia.jpg" size="sm" /></>,
   Kbd: <UI.Kbd keys={["mod", "K"]} platform="mac" />,
   Keypad: <UI.Keypad value="04" length={6} letters={false} action={{ icon: "fingerprint", label: "Usar a digital", onClick: nada }} onChange={(v) => v.length} onComplete={(v) => v.slice(1)} disabled className="x" />,
   Loading: <UI.Loading label="Carregando"><UI.Skeleton line /></UI.Loading>,

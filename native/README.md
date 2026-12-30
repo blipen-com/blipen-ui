@@ -222,7 +222,7 @@ O simulador do iPhone não vibra: confira em um aparelho.
 | `FormField` | `children` é um controle só, que recebe o nome e `disabled`, ou uma função que os recebe: `{(controle) => <Grupo {...controle} />}`. O asterisco de `required` só aparece: o React Native não tem como dizer "obrigatório" ao leitor de tela |
 | `HoldButton` | `children`, `busyLabel` e `doneLabel` são texto. Segura-se com o dedo; com o leitor de tela ou um teclado físico, o primeiro toque pergunta e o segundo faz. Se o app for para trás de outro, ele solta |
 | `IconButton` | `color` muda a cor do ícone. `espelhado` vira só o ícone, para um lado usar o desenho do outro |
-| `ItemMark` | `parada`: em uma lista longa, sem cor animada. `color`: a cor do ícone ou da inicial. `src` aceita também um `require`. `onError`: a imagem não abriu, para trocar pela inicial |
+| `ItemMark` | `parada`: em uma lista longa, sem cor animada. `color`: a cor do ícone ou da inicial. `src` e `picture` aceitam também um `require`. `onError`: a imagem não abriu, para trocar pela inicial |
 | `NavItem` | Cada linha é uma peça solta, como na versão React no celular, e o sulco não desliza de uma para outra. Ponha as linhas dentro de `Acoes`. `count` aceita um texto. Com letra maior que a comum, o que não cabe quebra |
 | `LocaleRoot` | Ao trocar o idioma, refaz os textos sem desmontar a tela. O que já foi digitado fica |
 | `LoadMore` | O botão tem sempre a altura de toque. Os avisos são falados pela peça, no iPhone e no Android. Em uma lista longa (`FlatList`, `FlashList`), ponha-a no rodapé: `ListFooterComponent` |
