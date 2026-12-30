@@ -2,6 +2,10 @@
 
 Toda versão publicada tem uma entrada aqui. Números no formato [semver](https://semver.org/lang/pt-BR/): antes da 1.0.0, uma mudança que quebra algo sobe o número do meio.
 
+## 0.1.32
+
+- SegmentedControl no React Native: a fileira que rola bate a cada opção
+
 ## 0.1.31
 
 - ItemMark: o ícone do site ganha uma placa só no tema em que some
